@@ -56,7 +56,7 @@ export default function TicketCard({
       )}
 
       {owner && repoName && (
-        <div className="mb-1 font-mono text-xs text-muted-foreground/70">
+        <div className="absolute right-4 top-4 font-mono text-xs text-muted-foreground/70">
           {owner}/{repoName}
         </div>
       )}
