@@ -6,12 +6,14 @@ import { Eye, EyeOff } from "lucide-react";
 interface PasswordInputProps {
   label?: string;
   id?: string;
+  name?: string;
   placeholder?: string;
 }
 
 export default function PasswordInput({
   label = "Password",
   id = "password",
+  name,
   placeholder,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
@@ -24,6 +26,7 @@ export default function PasswordInput({
       <div className="relative">
         <input
           id={id}
+          name={name ?? id}
           type={visible ? "text" : "password"}
           placeholder={placeholder}
           className="h-10 w-full border border-border bg-secondary px-3 pr-10 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/30 transition-all"
