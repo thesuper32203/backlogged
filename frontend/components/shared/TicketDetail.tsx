@@ -1,0 +1,120 @@
+import Link from "next/link";
+import { Lock } from "lucide-react";
+import AppHeader from "@/components/dashboard/AppHeader";
+
+type Difficulty = "easy" | "medium" | "hard";
+
+const difficultyDots: Record<Difficulty, string> = {
+  easy: "●○○",
+  medium: "●●○",
+  hard: "●●●",
+};
+
+export interface TicketDetailData {
+  slug: string;
+  title: string;
+  description: string;
+  acceptanceCriteria: string;
+  type: string;
+  surface: string;
+  difficulty: Difficulty;
+  owner?: string;
+  repoName?: string;
+  explainMd: string;
+  files: { name: string; locked: boolean }[];
+}
+
+interface TicketDetailProps {
+  ticket: TicketDetailData;
+  mode: "auth" | "public";
+  username?: string;
+}
+
+export default function TicketDetail({ ticket, mode, username }: TicketDetailProps) {
+  const backHref = mode === "auth" ? "/app/tickets" : "/tickets";
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <AppHeader mode={mode} username={username} />
+
+      <main className="mx-auto w-full max-w-[800px] flex-1 px-6 py-10">
+        <Link
+          href={backHref}
+          className="mb-8 inline-flex font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          ← Back to tickets
+        </Link>
+
+        <div className="mb-6">
+          {ticket.owner && ticket.repoName && (
+            <p className="mb-2 font-mono text-xs text-muted-foreground/70">
+              {ticket.owner}/{ticket.repoName}
+            </p>
+          )}
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{ticket.slug}</span>
+            <span title={ticket.difficulty}>{difficultyDots[ticket.difficulty]}</span>
+            <span>{ticket.difficulty}</span>
+            <span>·</span>
+            <span>{ticket.type}</span>
+            <span>·</span>
+            <span>{ticket.surface}</span>
+          </div>
+          <h1 className="font-sans text-2xl font-semibold text-foreground leading-snug">
+            {ticket.title}
+          </h1>
+        </div>
+
+        <div className="flex flex-col gap-8">
+          <section>
+            <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Description
+            </h2>
+            <p className="font-sans text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+              {ticket.description}
+            </p>
+          </section>
+
+          <section>
+            <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Acceptance Criteria
+            </h2>
+            <p className="font-sans text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+              {ticket.acceptanceCriteria}
+            </p>
+          </section>
+
+          {ticket.files.length > 0 && (
+            <section>
+              <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Files
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {ticket.files.map((file) => (
+                  <span
+                    key={file.name}
+                    className="inline-flex items-center gap-1 border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground"
+                  >
+                    {file.name}
+                    {file.locked && <Lock size={10} className="text-muted-foreground/60" />}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {ticket.explainMd && (
+            <section>
+              <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Codebase Overview
+              </h2>
+              <pre className="rounded border border-border bg-card p-4 font-mono text-xs text-foreground leading-relaxed whitespace-pre-wrap overflow-x-auto">
+                {ticket.explainMd}
+              </pre>
+            </section>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -49,8 +49,9 @@ export default function BrowsePage({ mode, username, tickets }: BrowsePageProps)
   const hasMore = visibleCount < allFiltered.length;
 
   function cardHref(slug: string) {
-    const path = `/app/tickets/${slug.toLowerCase()}`;
-    return mode === "auth" ? path : `/login?redirect=${path}`;
+    return mode === "auth"
+      ? `/app/tickets/${slug.toLowerCase()}`
+      : `/tickets/${slug.toLowerCase()}`;
   }
 
   return (

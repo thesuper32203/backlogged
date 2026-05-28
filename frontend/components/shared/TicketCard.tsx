@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { Lock, ArrowRight } from "lucide-react";
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -81,27 +81,30 @@ export default function TicketCard({
         {excerpt}
       </p>
 
-      <div className="flex flex-wrap gap-2">
-        {files.map((file) => (
-          <span
-            key={file.name}
-            className="inline-flex items-center gap-1 border border-border px-2 py-0.5 text-xs text-muted-foreground"
+      <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {files.map((file) => (
+            <span
+              key={file.name}
+              className="inline-flex items-center gap-1 border border-border px-2 py-0.5 text-xs text-muted-foreground"
+            >
+              {file.name}
+              {file.locked && <Lock size={10} className="text-muted-foreground/60" />}
+            </span>
+          ))}
+        </div>
+
+        {href && (
+          <Link
+            href={href}
+            className="inline-flex shrink-0 items-center gap-1 border border-border px-3 py-1 font-mono text-xs text-muted-foreground hover:border-foreground/40 hover:text-foreground transition-colors"
           >
-            {file.name}
-            {file.locked && <Lock size={10} className="text-muted-foreground/60" />}
-          </span>
-        ))}
+            Learn more <ArrowRight size={11} />
+          </Link>
+        )}
       </div>
     </div>
   );
-
-  if (href) {
-    return (
-      <Link href={href} className="group block">
-        {inner}
-      </Link>
-    );
-  }
 
   return inner;
 }
