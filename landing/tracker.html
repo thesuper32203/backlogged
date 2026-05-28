@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waitlist Tracker — Backlogged</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital,wght@0,400;1,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --ink-soft: #4a4a4a;
+      --muted: #7a7a7a;
+      --paper: #ffffff;
+      --paper-2: #f6f4ef;
+      --rule: #e6e3dc;
+      --yc: #ff6600;
+      --yc-soft: #ffe9d8;
+      --yc-ink: #b34800;
+      --green: #1a7f4b;
+      --green-soft: #d6f0e3;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper-2); font-family: 'Space Grotesk', system-ui, sans-serif; color: var(--ink); min-height: 100vh; }
+
+    /* ── Nav ── */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper-2);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .wordmark {
+      font-family: 'Instrument Serif', serif;
+      font-size: 24px; font-style: italic; letter-spacing: -0.025em;
+      text-decoration: none; color: var(--ink);
+    }
+    .wordmark .dot {
+      display: inline-block; width: 6px; height: 6px;
+      background: var(--yc); border-radius: 50%;
+      vertical-align: 5px; margin-left: 2px;
+    }
+    .nav-right {
+      display: flex; align-items: center; gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    }
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 10px;
+      background: var(--green-soft);
+      border: 1px solid var(--green);
+      border-radius: 20px;
+      color: var(--green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      animation: pulse-green 1.8s ease-out infinite;
+    }
+    @keyframes pulse-green {
+      0%   { box-shadow: 0 0 0 0 rgba(26,127,75,.5); }
+      70%  { box-shadow: 0 0 0 8px rgba(26,127,75,0); }
+      100% { box-shadow: 0 0 0 0 rgba(26,127,75,0); }
+    }
+    .live-badge.disconnected { background: #f5f5f5; border-color: var(--muted); color: var(--muted); }
+    .live-badge.disconnected .live-dot { background: var(--muted); animation: none; }
+
+    /* ── Main layout ── */
+    .main { max-width: 1100px; margin: 0 auto; padding: 48px 48px 80px; }
+
+    /* ── Stat cards ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--ink); border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .stat-card .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .stat-card .value {
+      font-family: 'Instrument Serif', serif;
+      font-size: 44px; line-height: 1; letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .stat-card.highlight .value { color: var(--yc); }
+    .stat-card .sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: #fff;
+      border: 1px solid var(--ink); border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .table-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .table-head .ttl {
+      font-family: 'Instrument Serif', serif;
+      font-size: 20px;
+    }
+    .table-head .filters {
+      display: flex; gap: 8px;
+    }
+    .filter-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 5px 12px; border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: var(--paper-2); color: var(--muted);
+      cursor: pointer; transition: all 0.12s;
+    }
+    .filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted);
+      padding: 12px 24px; text-align: left;
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper-2);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--rule);
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--paper-2); }
+    tbody tr.new-row { animation: flash-in 1.2s ease-out; }
+    @keyframes flash-in {
+      0%   { background: var(--yc-soft); }
+      100% { background: transparent; }
+    }
+    td {
+      padding: 14px 24px;
+      font-size: 14px; color: var(--ink);
+      vertical-align: middle;
+    }
+    td.email {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+    td.app-col .app-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 4px;
+      border: 1px solid;
+    }
+    .app-tag.backlogged  { background: var(--yc-soft);   color: var(--yc-ink);  border-color: var(--yc);  }
+    .app-tag.pantryflow  { background: #e8f0ff;           color: #3355cc;         border-color: #99aaee;   }
+    .app-tag.cuttrack    { background: #f0ffe8;           color: #2d6b1a;         border-color: #88cc66;   }
+    .app-tag.unknown     { background: var(--paper-2);    color: var(--muted);    border-color: var(--rule);}
+    td.time-col {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: var(--muted);
+    }
+
+    .empty-state {
+      padding: 60px 24px;
+      text-align: center;
+      font-family: 'Instrument Serif', serif;
+      font-style: italic; font-size: 20px;
+      color: var(--muted);
+    }
+
+    .loading-row td {
+      padding: 40px 24px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="wordmark" href="/">Backlogged<span class="dot"></span></a>
+  <div class="nav-right">
+    <span>Waitlist tracker</span>
+    <div class="live-badge disconnected" id="live-badge">
+      <span class="live-dot"></span>
+      <span id="live-label">Connecting…</span>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="stats">
+    <div class="stat-card highlight">
+      <div class="label">Total signups</div>
+      <div class="value" id="stat-total">—</div>
+      <div class="sub">across all apps</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Backlogged</div>
+      <div class="value" id="stat-backlogged">—</div>
+      <div class="sub">waitlist</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Pantryflow</div>
+      <div class="value" id="stat-pantryflow">—</div>
+      <div class="sub">waitlist</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Cut Track</div>
+      <div class="value" id="stat-cuttrack">—</div>
+      <div class="sub">waitlist</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-head">
+      <div class="ttl">All signups</div>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="backlogged">Backlogged</button>
+        <button class="filter-btn" data-filter="pantryflow">Pantryflow</button>
+        <button class="filter-btn" data-filter="cuttrack">Cut Track</button>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>App</th>
+          <th>Signed up</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr class="loading-row"><td colspan="3">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  const SUPABASE_URL = 'https://tadhudgmmzzspvafvxqw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_1uTUBqFfK6RWYkIAMTKVKQ_UE22WrHN';
+
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let allRows = [];
+  let activeFilter = 'all';
+
+  // ── Stats ──────────────────────────────────────────────
+  function updateStats() {
+    const byApp = name => allRows.filter(r => normalizeApp(r.app) === name).length;
+    document.getElementById('stat-total').textContent      = allRows.length;
+    document.getElementById('stat-backlogged').textContent = byApp('backlogged');
+    document.getElementById('stat-pantryflow').textContent = byApp('pantryflow');
+    document.getElementById('stat-cuttrack').textContent   = byApp('cuttrack');
+  }
+
+  // ── Normalize app name ─────────────────────────────────
+  function normalizeApp(raw) {
+    const s = (raw || '').toLowerCase().replace(/[\s-]/g, '');
+    if (s.includes('backlog')) return 'backlogged';
+    if (s.includes('pantry')) return 'pantryflow';
+    if (s.includes('cut') || s.includes('track')) return 'cuttrack';
+    return 'unknown';
+  }
+
+  function appLabel(raw) {
+    const n = normalizeApp(raw);
+    return { backlogged: 'Backlogged', pantryflow: 'Pantryflow', cuttrack: 'Cut Track', unknown: 'Unknown' }[n];
+  }
+
+  // ── Time formatting ────────────────────────────────────
+  function formatTime(iso) {
+    const d = new Date(iso);
+    const now = new Date();
+    const diff = (now - d) / 1000;
+    if (diff < 60)    return 'just now';
+    if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  // ── Render table ───────────────────────────────────────
+  function renderTable(highlight = null) {
+    const rows = activeFilter === 'all'
+      ? allRows
+      : allRows.filter(r => normalizeApp(r.app) === activeFilter);
+
+    const tbody = document.getElementById('table-body');
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3"><div class="empty-state">No signups yet.</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const app = normalizeApp(r.app);
+      const isNew = highlight && r.id === highlight;
+      return `
+        <tr class="${isNew ? 'new-row' : ''}">
+          <td class="email">${escHtml(r.email)}</td>
+          <td class="app-col"><span class="app-tag ${app}">${appLabel(r.app)}</span></td>
+          <td class="time-col">${formatTime(r.created_at)}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Filters ────────────────────────────────────────────
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderTable();
+    });
+  });
+
+  // ── Initial load ───────────────────────────────────────
+  async function loadAll() {
+    const { data, error } = await db
+      .from('waitlist')
+      .select('id, email, app, created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error(error);
+      document.getElementById('table-body').innerHTML =
+        `<tr class="loading-row"><td colspan="3">Failed to load — ${escHtml(error.message)}</td></tr>`;
+      return;
+    }
+
+    allRows = data;
+    updateStats();
+    renderTable();
+  }
+
+  // ── Realtime subscription ──────────────────────────────
+  function subscribeRealtime() {
+    const badge = document.getElementById('live-badge');
+    const label = document.getElementById('live-label');
+
+    db.channel('waitlist-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'waitlist' }, payload => {
+        const row = payload.new;
+        allRows.unshift(row);
+        updateStats();
+        renderTable(row.id);
+      })
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          badge.classList.remove('disconnected');
+          label.textContent = 'Live';
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          badge.classList.add('disconnected');
+          label.textContent = 'Disconnected';
+        }
+      });
+  }
+
+  loadAll();
+  subscribeRealtime();
+
+  // Refresh relative timestamps every minute
+  setInterval(() => renderTable(), 60_000);
+</script>
+
+</body>
+</html>

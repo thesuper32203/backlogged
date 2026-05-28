@@ -43,7 +43,7 @@ export default function TicketCard({
   return (
     <div className="relative rounded-lg border border-border bg-card p-5 font-mono text-sm">
       {completed && (
-        <span className="absolute right-4 top-4 rounded-full bg-primary px-2 py-0.5 text-xs font-sans font-medium text-primary-foreground">
+        <span className="absolute right-4 top-4 bg-primary px-2 py-0.5 text-xs font-sans font-medium text-primary-foreground">
           completed
         </span>
       )}
@@ -72,7 +72,7 @@ export default function TicketCard({
         {files.map((file) => (
           <span
             key={file.name}
-            className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-xs text-muted-foreground"
+            className="inline-flex items-center gap-1 border border-border px-2 py-0.5 text-xs text-muted-foreground"
           >
             {file.name}
             {file.locked && <Lock size={10} className="text-muted-foreground/60" />}

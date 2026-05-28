@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Backlogged — Close real tickets in production-grade codebases</title>
+  <meta name="description" content="Read pull requests, debug legacy systems, and earn senior reviews on every commit." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital,wght@0,400;1,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --ink-soft: #4a4a4a;
+      --muted: #7a7a7a;
+      --paper: #ffffff;
+      --paper-2: #f6f4ef;
+      --rule: #e6e3dc;
+      --yc: #ff6600;
+      --yc-soft: #ffe9d8;
+      --yc-ink: #b34800;
+    }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--paper-2);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 56px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper-2);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .wordmark {
+      font-family: 'Instrument Serif', serif;
+      font-size: 30px; line-height: 1; letter-spacing: -0.025em;
+      font-weight: 400; font-style: italic;
+      text-decoration: none; color: var(--ink);
+    }
+    .wordmark .dot {
+      display: inline-block; width: 7px; height: 7px;
+      background: var(--yc); border-radius: 50%;
+      vertical-align: 6px; margin-left: 2px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--ink-soft); text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: 13px;
+      padding: 8px 14px;
+      background: var(--ink); color: #fff;
+      border-radius: 8px; text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .nav-cta:hover { opacity: 0.82; }
+
+    /* ── Hero ── */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 56px;
+      padding: 72px 56px 80px;
+      align-items: start;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 22px;
+    }
+    .eyebrow::before {
+      content: ""; display: inline-block;
+      width: 8px; height: 8px; background: var(--yc); border-radius: 2px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 76px; line-height: 0.98; letter-spacing: -0.025em;
+      margin: 0 0 22px; color: var(--ink);
+    }
+    h1 .accent { color: var(--yc); font-style: italic; }
+    .subhead {
+      font-family: 'Instrument Serif', serif; font-style: italic;
+      font-size: 24px; line-height: 1.3;
+      color: var(--ink-soft); max-width: 36ch; margin: 0;
+    }
+
+    /* ── Email form ── */
+    .form { margin-top: 38px; max-width: 520px; }
+    .form-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ink);
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pulse {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--yc); flex-shrink: 0;
+      animation: pulse 1.8s ease-out infinite;
+    }
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(255,102,0,.55); }
+      70%  { box-shadow: 0 0 0 12px rgba(255,102,0,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,102,0,0); }
+    }
+    .field {
+      display: flex;
+      border: 1px solid var(--ink); border-radius: 12px;
+      background: #fff; overflow: hidden;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .field input {
+      flex: 1 1 auto; min-width: 0;
+      border: 0; outline: 0; background: transparent;
+      font-family: 'Space Grotesk', sans-serif; font-size: 16px;
+      padding: 18px; color: var(--ink);
+    }
+    .field input::placeholder { color: #a8a59e; }
+    .field button {
+      border: 0; cursor: pointer;
+      background: var(--yc); color: #fff;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px;
+      padding: 0 24px; border-left: 1px solid var(--ink);
+      white-space: nowrap; transition: background 0.15s;
+    }
+    .field button:hover:not(:disabled) { background: #e55a00; }
+    .field button:disabled { background: #cfcbc2; cursor: default; }
+    .form-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--muted);
+    }
+    .form-foot .count { color: var(--ink); }
+    .form-foot .count b { color: var(--yc); font-weight: 600; }
+
+    /* ── Success state ── */
+    .success {
+      margin-top: 38px; max-width: 520px;
+      padding: 22px;
+      border: 1px solid var(--ink); border-radius: 12px;
+      background: var(--yc); color: #fff;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: none;
+    }
+    .success.visible { display: block; }
+    .success .ok {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; opacity: .9;
+    }
+    .success .msg {
+      font-family: 'Instrument Serif', serif; font-style: italic;
+      font-size: 26px; line-height: 1.2; margin-top: 6px;
+    }
+    .success .em {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; margin-top: 10px; opacity: .9;
+    }
+
+    /* ── Tree panel ── */
+    .tree-panel {
+      background: #fff;
+      border: 1px solid var(--ink); border-radius: 16px;
+      padding: 22px 22px 30px;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .tree-panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 2px 4px 18px;
+      border-bottom: 1px dashed var(--rule); margin-bottom: 18px;
+    }
+    .tree-panel-head .ttl { font-family: 'Instrument Serif', serif; font-size: 22px; }
+    .tree-panel-head .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    }
+
+    .tree {
+      position: relative; width: 460px; height: 700px; margin: 0 auto;
+    }
+    .tree svg.wires {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    .node {
+      position: absolute; width: 120px; height: 44px; border-radius: 9px;
+      background: var(--paper-2); border: 1px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 0 8px; box-sizing: border-box;
+    }
+    .node .lbl {
+      font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 12.5px;
+      color: var(--ink); white-space: nowrap;
+    }
+    .node .bar {
+      position: absolute; left: 8px; right: 8px; bottom: 6px;
+      height: 3px; border-radius: 2px; background: rgba(0,0,0,.08); overflow: hidden;
+    }
+    .node .bar-fill { height: 100%; background: var(--yc); }
+    .node.done { background: var(--yc); }
+    .node.done .lbl { color: #fff; }
+    .node.done .bar { background: rgba(255,255,255,.35); }
+    .node.done .bar-fill { background: #fff; }
+    .node.active { background: var(--yc-soft); }
+    .node.active .lbl { color: var(--yc-ink); }
+
+    /* ── Legend ── */
+    .legend {
+      margin: 24px auto 0;
+      display: flex; gap: 18px; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase;
+    }
+    .legend .sw {
+      display: inline-block; width: 12px; height: 12px;
+      border: 1px solid var(--ink); border-radius: 3px;
+      vertical-align: -2px; margin-right: 6px;
+    }
+    .legend .sw.done   { background: var(--yc); }
+    .legend .sw.active { background: var(--yc-soft); }
+    .legend .sw.todo   { background: var(--paper-2); }
+
+    /* ── Footer ── */
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 26px 56px;
+      border-top: 1px solid var(--rule);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .footer a { color: var(--ink-soft); text-decoration: none; margin-left: 18px; }
+    .footer a:hover { color: var(--ink); }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="wordmark" href="#">Backlogged<span class="dot"></span></a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#tracks">Tracks</a>
+    <a href="#about">About</a>
+    <a class="nav-cta" href="#waitlist">Join waitlist</a>
+  </div>
+</nav>
+
+<section class="hero" id="waitlist">
+  <div>
+    <div class="eyebrow">// Launching Q3 2026 · Waitlist open</div>
+    <h1>Close <span class="accent">real tickets</span> in production-grade codebases.</h1>
+    <p class="subhead">Read pull requests, debug legacy systems, and earn senior reviews on every commit.</p>
+
+    <form class="form" id="email-form" novalidate>
+      <div class="form-label">
+        <span class="pulse" aria-hidden="true"></span>
+        Get notified at launch
+      </div>
+      <div class="field">
+        <input type="email" inputmode="email" autocomplete="email"
+               placeholder="you@company.dev"
+               id="email-input" aria-label="Email address" />
+        <button type="submit" id="notify-btn" disabled>Notify me →</button>
+      </div>
+      <div class="form-foot">
+        <span>No spam. One email at launch.</span>
+        <span class="count"><b id="signup-count">—</b> on the list</span>
+      </div>
+    </form>
+
+    <div class="success" id="success-state" role="status" aria-live="polite">
+      <div class="ok">✓ You're on the list</div>
+      <div class="msg">We'll email you the moment Backlogged opens.</div>
+      <div class="em" id="success-email"></div>
+    </div>
+  </div>
+
+  <aside class="tree-panel">
+    <div class="tree-panel-head">
+      <div class="ttl">A peek at the roadmap</div>
+      <div class="tag">// 15 problem types</div>
+    </div>
+
+    <div class="tree">
+      <svg class="wires" viewBox="0 0 460 700" preserveAspectRatio="none">
+        <path d="M 230 44 C 230 68, 120 68, 120 92"   fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 230 44 C 230 68, 340 68, 340 92"   fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 120 136 C 120 160, 70 160, 70 184"  fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 120 136 C 120 160, 230 160, 230 184" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 340 136 C 340 160, 230 160, 230 184" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 340 136 C 340 160, 390 160, 390 184" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 70 228 C 70 252, 230 252, 230 276"   fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 230 228 C 230 252, 230 252, 230 276" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 390 228 C 390 252, 230 252, 230 276" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 230 320 C 230 344, 120 344, 120 368" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 230 320 C 230 344, 340 344, 340 368" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 120 412 C 120 436, 70 436, 70 460"   fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 120 412 C 120 436, 230 436, 230 460" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 340 412 C 340 436, 230 436, 230 460" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 340 412 C 340 436, 390 436, 390 460" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 70 504 C 70 528, 120 528, 120 552"   fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 230 504 C 230 528, 120 528, 120 552" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 230 504 C 230 528, 340 528, 340 552" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 390 504 C 390 528, 340 528, 340 552" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 120 596 C 120 620, 230 620, 230 644" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 340 596 C 340 620, 230 620, 230 644" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+
+      <div class="node done"   style="left:170px;top:0">   <div class="lbl">Hotfixes</div>      <div class="bar"><div class="bar-fill" style="width:100%"></div></div></div>
+      <div class="node done"   style="left:60px;top:92px">  <div class="lbl">Bug Fixes</div>     <div class="bar"><div class="bar-fill" style="width:100%"></div></div></div>
+      <div class="node active" style="left:280px;top:92px"> <div class="lbl">Debugging</div>     <div class="bar"><div class="bar-fill" style="width:60%"></div></div></div>
+      <div class="node done"   style="left:10px;top:184px"> <div class="lbl">UI Glitches</div>   <div class="bar"><div class="bar-fill" style="width:100%"></div></div></div>
+      <div class="node active" style="left:170px;top:184px"><div class="lbl">Logic Bugs</div>    <div class="bar"><div class="bar-fill" style="width:40%"></div></div></div>
+      <div class="node"        style="left:330px;top:184px"><div class="lbl">Edge Cases</div>    <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:170px;top:276px"><div class="lbl">New Features</div>  <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:60px;top:368px"> <div class="lbl">UI Components</div> <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:280px;top:368px"><div class="lbl">API Endpoints</div> <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:10px;top:460px"> <div class="lbl">Test Coverage</div> <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:170px;top:460px"><div class="lbl">Performance</div>   <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:330px;top:460px"><div class="lbl">Caching</div>       <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:60px;top:552px"> <div class="lbl">Refactors</div>     <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:280px;top:552px"><div class="lbl">Migrations</div>    <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+      <div class="node"        style="left:170px;top:644px"><div class="lbl">System Design</div> <div class="bar"><div class="bar-fill" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="legend">
+      <span><span class="sw done"></span>Done</span>
+      <span><span class="sw active"></span>In&nbsp;progress</span>
+      <span><span class="sw todo"></span>Locked</span>
+    </div>
+  </aside>
+</section>
+
+<footer class="footer">
+  <span>© 2026 Backlogged</span>
+  <span>
+    <a href="#">Twitter</a>
+    <a href="#">GitHub</a>
+    <a href="#">Privacy</a>
+  </span>
+</footer>
+
+<script>
+  const SUPABASE_URL = 'https://tadhudgmmzzspvafvxqw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_1uTUBqFfK6RWYkIAMTKVKQ_UE22WrHN';
+
+  async function fetchCount() {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/waitlist?app=eq.backlogged&select=id`,
+        { headers: { 'apikey': SUPABASE_KEY, 'Prefer': 'count=exact', 'Range-Unit': 'items', 'Range': '0-0' } }
+      );
+      const range = res.headers.get('Content-Range');
+      const total = range ? parseInt(range.split('/')[1], 10) : null;
+      if (!isNaN(total)) {
+        document.getElementById('signup-count').textContent = total.toLocaleString();
+      }
+    } catch {}
+  }
+  fetchCount();
+
+  const input   = document.getElementById('email-input');
+  const btn     = document.getElementById('notify-btn');
+  const form    = document.getElementById('email-form');
+  const success = document.getElementById('success-state');
+  const successEmail = document.getElementById('success-email');
+
+  const isValid = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+  input.addEventListener('input', () => { btn.disabled = !isValid(input.value); });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!isValid(input.value)) return;
+
+    const email = input.value.trim();
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal',
+        },
+        body: JSON.stringify({ email, app: 'backlogged' }),
+      });
+
+      if (!res.ok && res.status !== 409) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+    } catch (err) {
+      console.error('Waitlist insert failed:', err);
+    }
+
+    successEmail.textContent = '→ ' + email;
+    form.style.display = 'none';
+    success.classList.add('visible');
+    fetchCount();
+  });
+</script>
+
+</body>
+</html>

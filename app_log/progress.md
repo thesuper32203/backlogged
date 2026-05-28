@@ -9,6 +9,11 @@
 - Files created: `frontend/design.md`, `frontend/tokens.css`, `frontend/.hallmark/log.json`
 - Replaced shadcn default palette with custom brutal-yc OKLCH tokens anchored on #ff4000 (YC orange). Set --radius: 0rem globally (zero border-radius everywhere). Hero headline scaled to clamp(3rem,8vw,6.5rem) left-aligned. Step numbers become orange. Auth card gets 2px orange top rule. All bg-zinc-* hardcodes replaced with token-based bg-secondary/bg-card.
 
+## 2026-05-28 — Hallmark yc-editorial full shift (studied-DNA from YC)
+- Files changed: `frontend/app/layout.tsx`, `frontend/app/globals.css`, `frontend/tokens.css`, `frontend/design.md`, `frontend/components/landing/HeroSection.tsx`, `frontend/components/landing/LandingFooter.tsx`
+- Auto-adapted (no edits needed): all other landing, auth, and shared components
+- Full theme shift from dark brutal-yc → light yc-editorial. Palette: warm cream paper oklch(0.96 0.012 88), near-black ink, orange scarcity (logo mark only). Added Cormorant Garamond (next/font/google, normal + italic) as display face for hero. Removed `dark` class from html element. Remapped --primary → near-black CTA, --accent → ghost hover bg (not orange). HeroSection redesigned as centered Cormorant Garamond manifesto with inline italic `<em>`. LandingFooter rebuilt as true black footer with Product/Account/Legal link columns and orange wordmark. design.md updated to yc-editorial theme with orange discipline doctrine.
+
 ## 2026-05-28 — Pipeline scaffold
 - Files changed: `pipeline/__init__.py`, `pipeline/search.py`, `pipeline/fetcher.py`, `pipeline/explainer.py`, `pipeline/ticket_gen.py`, `pipeline/db.py`, `run_pipeline.py`, `requirements.txt`
 - Created the full ticket ingestion pipeline scaffold: GitHub repo search/filter, file fetching, ExplainThisRepo wrapper, Gemini ticket generation, and Postgres insert with validation guards. Entry point is `run_pipeline.py`.
