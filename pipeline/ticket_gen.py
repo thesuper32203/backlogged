@@ -1,9 +1,43 @@
 import json
 import logging
 import os
+import re
 import time
 
 log = logging.getLogger(__name__)
+
+_IMAGE_EXT_PAT = r"[^\s\"'()]+\.(?:png|jpe?g|gif|svg|webp|ico|bmp|avif|tiff?)"
+_PLACEHOLDER_URL = "https://placehold.co/400x300"
+
+
+def _replace_image_refs(content: str) -> str:
+    """Swap image paths in frontend code with a neutral placeholder URL."""
+    # src="./foo.png" or src='foo.png'
+    content = re.sub(
+        rf'(src=)["\']({_IMAGE_EXT_PAT})["\']',
+        rf'\1"{_PLACEHOLDER_URL}"',
+        content, flags=re.IGNORECASE,
+    )
+    # CSS url(...) / url("...") / url('...')
+    content = re.sub(
+        rf'url\(["\']?({_IMAGE_EXT_PAT})["\']?\)',
+        f'url("{_PLACEHOLDER_URL}")',
+        content, flags=re.IGNORECASE,
+    )
+    # import Foo from './foo.png'
+    content = re.sub(
+        rf'(import\s+\w+\s+from\s+)["\']({_IMAGE_EXT_PAT})["\']',
+        rf'\1"{_PLACEHOLDER_URL}"',
+        content, flags=re.IGNORECASE,
+    )
+    # require('./foo.png')
+    content = re.sub(
+        rf'require\(["\']({_IMAGE_EXT_PAT})["\']?\)',
+        f'"{_PLACEHOLDER_URL}"',
+        content, flags=re.IGNORECASE,
+    )
+    return content
+
 
 # Max chars of file content sent to the LLM per repo.
 # ~120k chars ≈ ~30k tokens — fits comfortably in most free-tier context windows.
@@ -224,7 +258,7 @@ def generate_tickets(explain_md: str, files: list[dict], retries: int = 1) -> li
     trimmed = _trim_files_to_budget(files)
     if len(trimmed) < len(files):
         log.info("Trimmed file list from %d to %d files to fit token budget", len(files), len(trimmed))
-    file_contents = "\n\n".join(f"### {f['path']}\n{f['content']}" for f in trimmed)
+    file_contents = "\n\n".join(f"### {f['path']}\n{_replace_image_refs(f['content'])}" for f in trimmed)
     prompt = f"{SYSTEM_PROMPT}\n\n{USER_PROMPT_TEMPLATE.format(explain_md=explain_md, file_contents=file_contents)}"
 
     model = os.getenv("LLM_MODEL") or _PROVIDER_DEFAULTS[provider]
