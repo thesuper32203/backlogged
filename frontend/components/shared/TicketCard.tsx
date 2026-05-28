@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Lock } from "lucide-react";
 
 type Difficulty = "easy" | "medium" | "hard";
@@ -16,6 +17,7 @@ interface TicketCardProps {
   excerpt: string;
   files: TicketFile[];
   completed?: boolean;
+  href?: string;
 }
 
 const difficultyDots: Record<Difficulty, string> = {
@@ -39,9 +41,10 @@ export default function TicketCard({
   excerpt,
   files,
   completed = false,
+  href,
 }: TicketCardProps) {
-  return (
-    <div className="relative rounded-lg border border-border bg-card p-5 font-mono text-sm">
+  const inner = (
+    <div className="relative rounded-lg border border-border bg-card p-5 font-mono text-sm group-hover:border-foreground/30 transition-colors">
       {completed && (
         <span className="absolute right-4 top-4 bg-primary px-2 py-0.5 text-xs font-sans font-medium text-primary-foreground">
           completed
@@ -81,4 +84,14 @@ export default function TicketCard({
       </div>
     </div>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className="group block">
+        {inner}
+      </Link>
+    );
+  }
+
+  return inner;
 }
