@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import TicketCard from "@/components/shared/TicketCard";
 import AppHeader from "@/components/dashboard/AppHeader";
-import { MOCK_TICKETS, filterAndSort, type MockTicket } from "@/lib/mock-tickets";
+import { filterAndSort, type Ticket } from "@/lib/mock-tickets";
 
 const PAGE_SIZE = 4;
 
@@ -17,9 +17,10 @@ const SORT_OPTIONS = [
 interface BrowsePageProps {
   mode: "auth" | "public";
   username?: string;
+  tickets: Ticket[];
 }
 
-export default function BrowsePage({ mode, username }: BrowsePageProps) {
+export default function BrowsePage({ mode, username, tickets }: BrowsePageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -43,7 +44,7 @@ export default function BrowsePage({ mode, username }: BrowsePageProps) {
     [router, searchParams]
   );
 
-  const allFiltered: MockTicket[] = filterAndSort(MOCK_TICKETS, { hideCompleted, sort });
+  const allFiltered: Ticket[] = filterAndSort(tickets, { hideCompleted, sort });
   const visible = allFiltered.slice(0, visibleCount);
   const hasMore = visibleCount < allFiltered.length;
 

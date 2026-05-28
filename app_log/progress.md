@@ -1,5 +1,13 @@
 # Progress Log
 
+## 2026-05-28 — Wire ticket browser to real Supabase data
+- Files changed: `frontend/lib/mock-tickets.ts`, `frontend/components/dashboard/BrowsePage.tsx`, `frontend/app/tickets/page.tsx`, `frontend/app/app/tickets/page.tsx`
+- Removed MOCK_TICKETS constant; renamed MockTicket → Ticket. Both page server components now fetch from `tickets` + `ticket_files` tables via Supabase. Auth page also queries `completed_tickets` to mark completed state per user. Mapping: description → excerpt, !editable → locked. Public page uses anon read policy (already permissive). Type-checked clean.
+
+## 2026-05-28 — Supabase auth fully wired
+- Files changed: `frontend/lib/supabase/{client,server,middleware}.ts`, `frontend/proxy.ts`, `frontend/app/actions/auth.ts`, `frontend/app/auth/callback/route.ts`, `frontend/components/auth/{LoginForm,SignupForm,ForgotPasswordForm,ResetPasswordForm,ResendEmailForm,GoogleButton}.tsx`, `frontend/components/auth/PasswordInput.tsx`, all auth pages, `frontend/components/dashboard/{AppHeader,BrowsePage}.tsx`, `frontend/app/app/tickets/page.tsx`
+- Installed @supabase/supabase-js + @supabase/ssr. Created browser/server/proxy Supabase clients. Added proxy.ts (Next.js 16) to protect /app/* routes and redirect authed users away from /login+/signup. Server Actions for signIn, signUp, signOut, resetPassword, updatePassword, resendVerification. OAuth callback route handler. Replaced GitHubButton with GoogleButton. Extracted all forms as client components using useActionState. AppHeader sign out wired. /app/tickets fetches username from profiles table. Resend button styled orange.
+
 ## 2026-05-28 — Auth pages static UI
 - Files changed: `frontend/components/auth/AuthShell.tsx`, `AuthInput.tsx`, `PasswordInput.tsx`, `InlineError.tsx`, `GitHubButton.tsx`, `AuthDivider.tsx`, `frontend/app/login/page.tsx`, `signup/page.tsx`, `auth/forgot-password/page.tsx`, `auth/verify-sent/page.tsx`, `auth/reset/page.tsx`, `auth/verify/page.tsx`
 - Created 6 shared auth components and 6 route pages covering the full auth flow; static UI only, no Supabase wired yet. Fixed lucide-react v1 breaking change (Github icon removed — replaced with inline SVG).
