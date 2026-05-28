@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-05-28 — Auth pages static UI
+- Files changed: `frontend/components/auth/AuthShell.tsx`, `AuthInput.tsx`, `PasswordInput.tsx`, `InlineError.tsx`, `GitHubButton.tsx`, `AuthDivider.tsx`, `frontend/app/login/page.tsx`, `signup/page.tsx`, `auth/forgot-password/page.tsx`, `auth/verify-sent/page.tsx`, `auth/reset/page.tsx`, `auth/verify/page.tsx`
+- Created 6 shared auth components and 6 route pages covering the full auth flow; static UI only, no Supabase wired yet. Fixed lucide-react v1 breaking change (Github icon removed — replaced with inline SVG).
+
 <!-- Append entries here. Format:
 ## YYYY-MM-DD — short title
 - Files changed: <list>
