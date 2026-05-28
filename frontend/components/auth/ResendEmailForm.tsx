@@ -16,7 +16,7 @@ export default function ResendEmailForm({ email }: Props) {
       <button
         type="submit"
         disabled={pending}
-        className="h-10 w-full rounded-lg border border-border bg-zinc-800 px-4 text-sm font-medium text-foreground hover:bg-zinc-700 transition-colors disabled:opacity-60"
+        className="h-10 w-full rounded-lg bg-orange px-4 text-sm font-medium text-orange-foreground hover:opacity-90 transition-opacity disabled:opacity-60"
       >
         {pending ? "Sending…" : "Resend email"}
       </button>

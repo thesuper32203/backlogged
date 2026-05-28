@@ -16,9 +16,10 @@ const SORT_OPTIONS = [
 
 interface BrowsePageProps {
   mode: "auth" | "public";
+  username?: string;
 }
 
-export default function BrowsePage({ mode }: BrowsePageProps) {
+export default function BrowsePage({ mode, username }: BrowsePageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -53,7 +54,7 @@ export default function BrowsePage({ mode }: BrowsePageProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader mode={mode} username={mode === "auth" ? "user_a8f2" : undefined} />
+      <AppHeader mode={mode} username={mode === "auth" ? username : undefined} />
 
       <main className="mx-auto w-full max-w-[960px] flex-1 px-6 py-10">
         <div className="mb-6 flex items-center justify-between border-b border-border pb-4">

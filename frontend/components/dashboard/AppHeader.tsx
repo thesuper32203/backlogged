@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { signOut } from "@/app/actions/auth";
 
 interface AppHeaderProps {
   mode: "auth" | "public";
@@ -17,7 +18,7 @@ export default function AppHeader({ mode, username }: AppHeaderProps) {
       <div className="mx-auto flex max-w-[960px] items-center justify-between px-6 py-4">
         <Link
           href={mode === "auth" ? "/app/tickets" : "/"}
-          className="font-mono text-sm font-semibold tracking-tight text-foreground"
+          className="font-mono text-sm font-semibold tracking-tight text-orange"
         >
           backlogged
         </Link>
@@ -33,12 +34,14 @@ export default function AppHeader({ mode, username }: AppHeaderProps) {
             </button>
             {menuOpen && (
               <div className="absolute right-0 top-full mt-1 w-32 border border-border bg-background shadow-sm z-10">
-                <button
-                  className="block w-full px-4 py-2 text-left font-mono text-xs text-foreground hover:bg-muted transition-colors"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Sign out
-                </button>
+                <form action={signOut}>
+                  <button
+                    type="submit"
+                    className="block w-full px-4 py-2 text-left font-mono text-xs text-foreground hover:bg-muted transition-colors"
+                  >
+                    Sign out
+                  </button>
+                </form>
               </div>
             )}
           </div>
@@ -52,7 +55,7 @@ export default function AppHeader({ mode, username }: AppHeaderProps) {
             </Link>
             <Link
               href="/signup"
-              className="font-mono text-xs bg-foreground text-background px-3 py-1.5 hover:opacity-80 transition-opacity"
+              className="font-mono text-xs bg-orange text-orange-foreground px-3 py-1.5 hover:opacity-90 transition-opacity"
             >
               Sign up
             </Link>
