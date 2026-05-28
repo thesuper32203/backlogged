@@ -20,19 +20,19 @@ export default function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="border-t border-border px-4 py-20 sm:py-24"
+      className="border-t border-border px-4 py-20 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-12 text-center text-2xl font-bold text-foreground sm:text-3xl">
+        <h2 className="mb-12 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
           How it works
         </h2>
         <div className="grid gap-8 sm:grid-cols-3">
           {steps.map((step) => (
             <div key={step.number} className="flex flex-col gap-3">
-              <span className="font-mono text-4xl font-bold text-muted-foreground/30">
+              <span className="font-mono text-4xl font-black text-primary">
                 {step.number}
               </span>
-              <h3 className="text-lg font-semibold text-foreground">
+              <h3 className="text-base font-bold text-foreground">
                 {step.heading}
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">

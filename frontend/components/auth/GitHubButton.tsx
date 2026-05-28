@@ -16,7 +16,7 @@ export default function GitHubButton({
   return (
     <button
       type="button"
-      className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-zinc-800 px-4 text-sm font-medium text-foreground hover:bg-zinc-700 transition-colors"
+      className="flex h-10 w-full items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
     >
       <GitHubIcon />
       {label}
