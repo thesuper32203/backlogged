@@ -12,7 +12,7 @@ export default async function PublicTicketsPage() {
   const supabase = await createClient();
   const { data: rows } = await supabase
     .from("tickets")
-    .select("slug, title, description, type, surface, difficulty, created_at, ticket_files(file_path, editable)")
+    .select("slug, title, description, type, surface, difficulty, created_at, owner, repo_name, ticket_files(file_path, editable)")
     .order("created_at", { ascending: false });
 
   const tickets: Ticket[] = (rows ?? []).map((row: {
@@ -23,6 +23,8 @@ export default async function PublicTicketsPage() {
     surface: string;
     difficulty: string | null;
     created_at: string | null;
+    owner: string | null;
+    repo_name: string | null;
     ticket_files: { file_path: string; editable: boolean }[];
   }) => ({
     slug: row.slug,
@@ -34,6 +36,8 @@ export default async function PublicTicketsPage() {
     files: (row.ticket_files ?? []).map((f) => ({ name: f.file_path, locked: !f.editable })),
     completed: false,
     createdAt: row.created_at ?? new Date().toISOString(),
+    owner: row.owner ?? undefined,
+    repoName: row.repo_name ?? undefined,
   }));
 
   return (

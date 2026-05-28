@@ -18,6 +18,8 @@ interface TicketCardProps {
   files: TicketFile[];
   completed?: boolean;
   href?: string;
+  owner?: string;
+  repoName?: string;
 }
 
 const difficultyDots: Record<Difficulty, string> = {
@@ -42,6 +44,8 @@ export default function TicketCard({
   files,
   completed = false,
   href,
+  owner,
+  repoName,
 }: TicketCardProps) {
   const inner = (
     <div className="relative rounded-lg border border-border bg-card p-5 font-mono text-sm group-hover:border-foreground/30 transition-colors">
@@ -49,6 +53,12 @@ export default function TicketCard({
         <span className="absolute right-4 top-4 bg-primary px-2 py-0.5 text-xs font-sans font-medium text-primary-foreground">
           completed
         </span>
+      )}
+
+      {owner && repoName && (
+        <div className="mb-1 font-mono text-xs text-muted-foreground/70">
+          {owner}/{repoName}
+        </div>
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">

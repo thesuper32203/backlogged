@@ -25,7 +25,7 @@ export default async function AppTicketsPage() {
   const [{ data: rows }, { data: completedRows }] = await Promise.all([
     supabase
       .from("tickets")
-      .select("id, slug, title, description, type, surface, difficulty, created_at, ticket_files(file_path, editable)")
+      .select("id, slug, title, description, type, surface, difficulty, created_at, owner, repo_name, ticket_files(file_path, editable)")
       .order("created_at", { ascending: false }),
     user
       ? supabase.from("completed_tickets").select("ticket_id").eq("user_id", user.id)
@@ -43,6 +43,8 @@ export default async function AppTicketsPage() {
     surface: string;
     difficulty: string | null;
     created_at: string | null;
+    owner: string | null;
+    repo_name: string | null;
     ticket_files: { file_path: string; editable: boolean }[];
   }) => ({
     slug: row.slug,
@@ -54,6 +56,8 @@ export default async function AppTicketsPage() {
     files: (row.ticket_files ?? []).map((f) => ({ name: f.file_path, locked: !f.editable })),
     completed: completedIds.has(row.id),
     createdAt: row.created_at ?? new Date().toISOString(),
+    owner: row.owner ?? undefined,
+    repoName: row.repo_name ?? undefined,
   }));
 
   return (

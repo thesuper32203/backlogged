@@ -114,6 +114,8 @@ export default function BrowsePage({ mode, username, tickets }: BrowsePageProps)
                 files={ticket.files}
                 completed={mode === "auth" ? ticket.completed : false}
                 href={cardHref(ticket.slug)}
+                owner={ticket.owner}
+                repoName={ticket.repoName}
               />
             ))}
           </div>

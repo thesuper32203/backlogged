@@ -10,6 +10,8 @@ export interface Ticket {
   files: { name: string; locked: boolean }[];
   completed: boolean;
   createdAt: string;
+  owner?: string;
+  repoName?: string;
 }
 
 const SORT_DIFFICULTY: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
