@@ -1,0 +1,84 @@
+import { Lock } from "lucide-react";
+
+type Difficulty = "easy" | "medium" | "hard";
+
+interface TicketFile {
+  name: string;
+  locked: boolean;
+}
+
+interface TicketCardProps {
+  slug: string;
+  difficulty: Difficulty;
+  type: string;
+  surface: string;
+  title: string;
+  excerpt: string;
+  files: TicketFile[];
+  completed?: boolean;
+}
+
+const difficultyDots: Record<Difficulty, string> = {
+  easy: "●○○",
+  medium: "●●○",
+  hard: "●●●",
+};
+
+const difficultyLabel: Record<Difficulty, string> = {
+  easy: "easy",
+  medium: "medium",
+  hard: "hard",
+};
+
+export default function TicketCard({
+  slug,
+  difficulty,
+  type,
+  surface,
+  title,
+  excerpt,
+  files,
+  completed = false,
+}: TicketCardProps) {
+  return (
+    <div className="relative rounded-lg border border-border bg-card p-5 font-mono text-sm">
+      {completed && (
+        <span className="absolute right-4 top-4 rounded-full bg-primary px-2 py-0.5 text-xs font-sans font-medium text-primary-foreground">
+          completed
+        </span>
+      )}
+
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+        <span className="text-foreground font-medium">{slug}</span>
+        <span title={difficultyLabel[difficulty]}>
+          {difficultyDots[difficulty]}
+        </span>
+        <span>{difficulty}</span>
+        <span>·</span>
+        <span>{type}</span>
+        <span>·</span>
+        <span>{surface}</span>
+      </div>
+
+      <h3 className="mb-2 font-sans text-base font-semibold text-foreground leading-snug">
+        {title}
+      </h3>
+
+      <p className="mb-4 text-muted-foreground leading-relaxed font-sans text-sm">
+        {excerpt}
+      </p>
+
+      <div className="flex flex-wrap gap-2">
+        {files.map((file) => (
+          <span
+            key={file.name}
+            className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-xs text-muted-foreground"
+          >
+            {file.name}
+            {file.locked && <Lock size={10} className="text-muted-foreground/60" />}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

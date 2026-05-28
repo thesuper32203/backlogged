@@ -1,0 +1,161 @@
+# Progress Log
+
+<!-- Append entries here. Format:
+## YYYY-MM-DD — short title
+- Files changed: <list>
+- What changed and why
+-->
+
+## 2026-05-28 — Frontend scaffold + landing page
+- Files changed: frontend/ (Next.js 16 app, full scaffold), .claude/launch.json, app_log/progress.md
+- Scaffolded Next.js 16.2.6 app with Tailwind + shadcn/ui (base-ui variant) in frontend/
+- Built marketing landing page (/) with 7 sections: nav, hero, how-it-works, sample ticket, audience, final CTA, footer
+- Key discovery: Next.js 16 shadcn Button uses @base-ui/react/button — no asChild prop; use buttonVariants on Link instead
+- Dark mode forced via `dark` class on <html>; verified body background is near-black oklch(0.145 0 0)
+- TicketCard is a shared component (components/shared/) to be reused on /tickets
+
+## 2026-05-27 — Design doc session: arch overview, MVP scope, execution-layer split
+
+- Files created: `arch-overview.md`, `mvp-scope.md`, `file-routing.md`, `frontend-execution.md`, `backend-execution.md`
+- Files deleted: `implementation-guide.md`
+- Files modified: `arch-overview.md` (twice — once to fold in resolved open questions, once to repoint links), `mvp-scope.md` (link repointing)
+
+### What changed and why
+
+1. **Wrote `arch-overview.md`** — single source of truth for how the system fits together. Covers product summary, ASCII component diagram, the two distinct runtime paths (user-facing app vs. offline admin pipeline), single-ticket lifecycle, tech stack table, cross-doc references. Used **backlogged** throughout — confirmed with user that "Moss" in the prompt was a temp name to be replaced.
+
+2. **Resolved all open questions in `arch-overview.md`** through clarifying rounds with the user:
+   - Auth: **Supabase Auth** (paired with Supabase Postgres in one project)
+   - Marketing site: **same React app**, `/` is marketing, `/app/*` is the product
+   - Hosting: **Vercel (frontend) + Fly.io (FastAPI + Judge0) + Supabase (Postgres + Auth)** — all free to start, Judge0 needs ~$5–10/mo Fly VM only when deployed
+   - Frontend framework: **Next.js (App Router)** — chosen over Vite because marketing + app share a codebase and SSR helps the landing page
+   - User progress model: **`completed_tickets (user_id, ticket_id, completed_at)`** — no leaderboard/streak/XP in v1
+   - Pipeline trigger: **local CLI** (`python run_pipeline.py`), manual review before tickets go live
+   - Pipeline language scope: **Python, Java, JavaScript** initial targets
+   - All folded into the tech stack table; Open Questions section now empty.
+
+3. **Wrote `mvp-scope.md`** — what ships in v1, what explicitly doesn't.
+   - Hard call: **MVP is frontend-only.** Reasoning captured in a comparison table — backend/full-stack require paid Fly infra for Judge0, frontend ships on $0.
+   - 9-step build sequence: schema → seed pipeline → app skeleton → auth → browser → workspace → submit/grade → results → marketing.
+   - Out-of-scope table covers profiles, leaderboards, streaks/XP, filters, AI review, payments, teams, comments, submission history UI, mobile workspace, admin web UI, extra OAuth providers.
+   - **Launch threshold: 20 reviewed frontend tickets across 4–6 repos** spanning at least 2 of the 3 target languages.
+   - 8 binary success criteria, including a launch-week pipeline ingest to prove the content engine works on fresh repos.
+
+4. **Split `implementation-guide.md` (800 lines) into three problem-scoped docs**:
+   - `file-routing.md` — shared layer: ticket config, file extraction endpoint, editor (CodeMirror) setup, submission validation, full DB schema. Added `completed_tickets` to the schema.
+   - `frontend-execution.md` — Sandpack rendering, scenario JSON shape, check types, grading flow under Playwright headless. The only execution doc live in MVP.
+   - `backend-execution.md` — Judge0 setup, backend test cases, full-stack chaining. Marked **v2 — not built yet** at the top per user's call.
+   - Sandpack and Judge0 content are now fully separated, per the user's ask.
+   - Deleted `implementation-guide.md`. Updated 6 cross-references in `arch-overview.md` and `mvp-scope.md` to point at the new files.
+
+### State at end of session
+
+- Design docs complete: `arch-overview.md`, `mvp-scope.md`, `file-routing.md`, `frontend-execution.md`, `backend-execution.md`.
+- Two more design docs planned but not yet written: `arch-auth.md`, `page-ticket-workspace.md`.
+- No code written yet. Next session can either continue the design pass (auth + workspace docs) or start step 1 of the build sequence (Supabase project + schema migration).
+
+## 2026-05-27 — Design docs continued: auth + workspace page
+
+- Files created: `arch-auth.md`, `page-ticket-workspace.md`
+- Files modified: `arch-auth.md` (folded in 5 resolved questions), `page-ticket-workspace.md` (folded in 4 resolved questions)
+
+### What changed and why
+
+1. **Wrote `arch-auth.md`** — authentication architecture doc.
+   - Provider table (Supabase / Clerk / Auth0 / NextAuth) with Supabase Auth marked as locked.
+   - User model: Supabase owns `auth.users`; we own `public.profiles` (FK to auth.users.id). Postgres trigger creates a profile row on first sign-in.
+   - Session strategy: JWT via `@supabase/ssr`, httpOnly cookies, stateless verification on FastAPI with shared JWT secret.
+   - Route + API boundary tables (public vs auth-required). Anonymous browsing of `/tickets` and `/tickets/:id`; auth gates `/app/*` and file/submit endpoints.
+   - Admin model: no in-app `is_admin` flag for MVP. Pipeline uses Supabase service role key directly.
+
+2. **Resolved 5 open questions in `arch-auth.md`**:
+   - Email verification: **required** for email/password signups. GitHub OAuth bypasses. Full sign-up flow diagram added.
+   - Password reset: in-app at `/auth/reset` (not Supabase hosted UI). Flow diagram added.
+   - Username generation: auto-generated as `user_<first 8 chars of UUID>` via Postgres trigger; SQL included.
+   - Account deletion: moved to "Out of Scope for MVP" section. v2 work for GDPR/CCPA compliance.
+   - Rate limits: concrete MVP defaults table — public/IP 60/min, auth/sub 120/min, submit/sub 10/hr per ticket + 60/hr global, auth endpoints 10 per 15min/IP. In-memory single-instance; Redis when scaled out.
+
+3. **Wrote `page-ticket-workspace.md`** — the workspace page where users solve tickets.
+   - 3-column desktop layout (ticket panel / editor / Sandpack preview) + bottom results drawer. ASCII wireframe.
+   - 11-component tree with one-line responsibilities each. Uses Sandpack's compound API (Provider + CodeEditor + Preview) so panels stay separate; Sandpack's editor is CodeMirror under the hood.
+   - State: no global store. Sandpack owns file content; `useReducer` for submission state machine; URL hash for active tab.
+   - Autosave: `localStorage` only, debounced 1s. Server-side drafts rejected for MVP.
+   - 7-state submit button machine: idle / submitting / grading / done / error / rate-limited. Rate-limit countdown derived from `Retry-After` header.
+   - 9-state error table (404, 403, network failure, Sandpack build error, 429 rate limit, 5xx not recorded, grader timeout per-scenario, lost connection, stale JWT, draft conflict).
+   - v2 variants: backend → `TerminalPane` instead of `SandpackPreview`; full-stack → tabbed shell. Component tree absorbs both without redesign.
+   - Mobile: desktop-only at <1024px viewport, with a block screen + back-to-catalog link.
+
+4. **Resolved 4 open questions in `page-ticket-workspace.md`**:
+   - "Run" button: rejected. Submit is the only grading action for MVP.
+   - Draft retention: **7 days untouched**. Added `updatedAt` timestamp to draft schema, eviction on mount + lightweight sweep on app startup.
+   - Keyboard shortcut: **Cmd+Enter / Ctrl+Enter** registered globally on the workspace page, no-op when button is disabled. Hint chip in the button label for discoverability.
+   - Difficulty dot visual: three-dot pattern — `●○○` easy / `●●○` medium / `●●●` hard. Filled = accent color, empty = muted-foreground. Reused on ticket cards in `/tickets` and `/app/tickets`.
+
+### State at end of session
+
+- **All four design docs are complete with zero open questions:** `arch-overview.md`, `mvp-scope.md`, `arch-auth.md`, `page-ticket-workspace.md`.
+- Execution-layer docs also complete: `file-routing.md`, `frontend-execution.md`, `backend-execution.md` (v2-banner).
+- No code written yet. Next session can begin step 1 of the MVP build sequence: create the Supabase project and apply the schema from `file-routing.md` + the `profiles` table from `arch-auth.md`.
+
+## 2026-05-28 — Design docs continued: landing, auth pages, dashboard
+
+- Files created: `page-landing.md`, `page-auth.md`, `page-dashboard.md`
+- Files modified: `arch-auth.md` (route boundary + rate limit table), `page-auth.md` (folded in 4 resolved questions), `page-dashboard.md` (folded in 2 resolved questions + 1 already-resolved removed)
+
+### What changed and why
+
+1. **Wrote `page-landing.md`** — public landing page at `/`.
+   - 5-section layout: sticky nav → hero → 3-step how-it-works → real sample ticket → audience paragraph → final CTA → footer. ASCII wireframe.
+   - Primary CTA is **"Browse tickets"**, not "Sign up" — anonymous catalog is gated behind nothing, lowest friction.
+   - Sample ticket card is a real reviewed ticket (not a mock) and reuses the same `<TicketCard>` component used on `/tickets` and `/app/tickets`. Truth-first.
+   - Nav adapts server-side based on Supabase session — logged-in users see "Open dashboard" instead of "Log in / Sign up" with no flash.
+   - Fully mobile-responsive at 3 breakpoints. SSR for SEO.
+   - Performance budget: LCP <1.5s, CLS <0.05, <200KB, ≤8 requests. Achievable because no third-party scripts (no analytics, chat, or cookie banner in v1).
+   - Out of scope: testimonials, demo video, pricing, blog, alumni logos, waitlist, animations, dark mode, i18n, CMS.
+   - 4 open questions: domain (`.dev` not purchased), Privacy/Terms legal copy, OG image, which seed ticket to feature.
+
+2. **Wrote `page-auth.md`** — all seven auth routes as one page-design doc.
+   - Routes covered: `/signup`, `/auth/verify-sent`, `/login`, `/auth/forgot-password`, `/auth/reset`, `/auth/verify`, `/auth/callback`.
+   - Single `<AuthShell>` wrapper (logo + centered 400px card + helper links below).
+   - Submit-flow diagram per page with success and specific error branches.
+   - Security defaults baked in: vague failed-login wording, enumeration-resistant forgot-password response, `?redirect=` validated as same-origin, all pages `noindex,nofollow`.
+   - Inline errors, never modal. One `<InlineError>` slot per form.
+   - Show/hide password toggle on all password fields (full accessibility spec — focusable button, `aria-label` toggles state, `aria-pressed`, keyboard reachable).
+   - Fully mobile-responsive (no mobile gate on auth flow).
+
+3. **Resolved 4 open questions in `page-auth.md`**:
+   - `/auth/verify-sent`: **promoted to a separate page** rather than a sub-section. Added to `arch-auth.md` route boundary too. Email passed via `?email=` query param; resend button has 60s cooldown.
+   - Forgot-password rate limit: **4 per minute per email address** on top of the general per-IP auth-endpoint cap. Added as new row in `arch-auth.md` rate-limit table. Submit-flow diagram now shows the over-limit error path explicitly.
+   - Show-password accessibility: full `<PasswordInput>` accessibility section added — focusable button with state-dependent `aria-label`, `aria-pressed`, Space/Enter activation.
+   - Inline vs toast for "Password updated" success: **inline banner**. After `/auth/reset` redirects to `/login?reset=success`, login card renders a persistent banner above the form with `role="status"`. Survives refresh; clears on first successful login.
+
+4. **Wrote `page-dashboard.md`** — the authenticated ticket feed at `/app/tickets`.
+   - Two pages, one route component: `/app/tickets` (authenticated) and `/tickets` (public) share `<DashboardPage>` via a `mode` prop. Differences captured in a table.
+   - 3-row layout: app header → stats row (v2) → list toolbar (filters + sort) → ticket list → load-more.
+   - **MVP vs v2 cut is explicit** — v1 ships only Hide-completed toggle + sort + Load more. Stats row + 4 filter dropdowns + mobile bottom-sheet are v2. Same component tree; v2 drops in three components without restructuring.
+   - All filter, sort, and pagination state in URL params. Deep-linkable filtered views.
+   - Cursor-based pagination (not offset) — pipeline inserts new tickets continuously, offset would shift mid-scroll.
+   - Stats query and ticket-list query are independent — stats failure doesn't blank the list.
+   - First authenticated page that needed `<AppHeader>` (logo + username + Sign out menu). Used everywhere in `/app/*` except the workspace.
+
+5. **Resolved 3 open questions in `page-dashboard.md`**:
+   - `tickets.slug` column: **already explicit** in `file-routing.md`'s schema (with `ticket_slug_seq` auto-generating `TICK-NNN`). My open question was incorrect — removed.
+   - Recommended sort algorithm: **defined a 6-component weighted score** — in-progress boost (+50), language match (+20), difficulty band match (+25) or adjacent (+10), variety bonus (+5 if type differs from last completed), recency tail (+1/week newer than 30 days, capped at +10). Current band derived from last 5 completions. Tie-break by `created_at DESC`. MVP behavior at zero completions: score collapses to "easy first, then newest" — a sensible day-one default that ships as-is.
+   - Stats refresh cadence: **`router.refresh()` on `visibilitychange`, throttled to once per 30s**, plus natural refresh on Next.js back/forward and on workspace-back-after-passing-submit. No polling. No Supabase Realtime in v2 first cut.
+
+### State at end of session
+
+- **All ten design docs are now complete with zero open questions across the entire project:**
+  1. `arch-overview.md`
+  2. `mvp-scope.md`
+  3. `arch-auth.md`
+  4. `page-landing.md`
+  5. `page-auth.md`
+  6. `page-ticket-workspace.md`
+  7. `page-dashboard.md`
+  8. `file-routing.md`
+  9. `frontend-execution.md`
+  10. `backend-execution.md` (v2 banner)
+- Plus pre-existing: `BACKLOGGED_PIPELINE.md`, `rules.md`, `ticket template.md`.
+- No application code yet. The design pass is complete.
+- Next session: MVP Step 1 — create the Supabase project, apply schema from `file-routing.md` + `profiles` table from `arch-auth.md`, configure verify/reset redirect URLs.
