@@ -65,6 +65,17 @@ export default function TicketDetail({ ticket, mode, username }: TicketDetailPro
           </h1>
         </div>
 
+        {mode === "auth" && (
+          <div className="mb-8">
+            <Link
+              href={`/app/tickets/${ticket.slug}/code`}
+              className="inline-flex items-center gap-2 bg-orange px-5 py-2.5 font-mono text-xs font-semibold text-orange-foreground hover:opacity-90 transition-opacity"
+            >
+              Start Coding →
+            </Link>
+          </div>
+        )}
+
         <div className="flex flex-col gap-8">
           <section>
             <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">

@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-05-28 — Coding space UI
+- Files changed: `frontend/components/shared/CodingSpace.tsx` (new), `frontend/app/app/tickets/[slug]/code/page.tsx` (new), `frontend/components/shared/TicketDetail.tsx`
+- Created split-panel coding workspace at `/app/tickets/[slug]/code`: left panel shows ticket objective + acceptance criteria + Submit button; right panel has file tabs (with lock icons for read-only files), full file path breadcrumb, and code display area. Clicking a tab swaps the displayed file content. Added "Start Coding →" CTA button to TicketDetail in auth mode. No execution logic wired yet — UI only.
+
 ## 2026-05-28 — Wire ticket browser to real Supabase data
 - Files changed: `frontend/lib/mock-tickets.ts`, `frontend/components/dashboard/BrowsePage.tsx`, `frontend/app/tickets/page.tsx`, `frontend/app/app/tickets/page.tsx`
 - Removed MOCK_TICKETS constant; renamed MockTicket → Ticket. Both page server components now fetch from `tickets` + `ticket_files` tables via Supabase. Auth page also queries `completed_tickets` to mark completed state per user. Mapping: description → excerpt, !editable → locked. Public page uses anon read policy (already permissive). Type-checked clean.
