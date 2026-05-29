@@ -2,7 +2,16 @@
 
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
-import { Lock, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Lock,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  File,
+  Folder,
+  FolderOpen,
+  X,
+} from "lucide-react";
 import CodeMirror from "@uiw/react-codemirror";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { javascript } from "@codemirror/lang-javascript";
@@ -89,6 +98,133 @@ const SANDPACK_TEMPLATES = new Set([
   "astro",
 ]);
 
+// --- File tree ---
+
+type TreeFile = { kind: "file"; name: string; path: string; editable: boolean };
+type TreeFolder = { kind: "folder"; name: string; children: TreeNode[] };
+type TreeNode = TreeFile | TreeFolder;
+
+function buildFileTree(
+  files: FileEntry[],
+  supportingFiles: SupportingFile[],
+): TreeNode[] {
+  const allEntries = [
+    ...supportingFiles.map((f) => ({
+      path: f.path.replace(/^\//, ""),
+      editable: false,
+    })),
+    ...files.map((f) => ({ path: f.path.replace(/^\//, ""), editable: f.editable })),
+  ];
+
+  const root: Record<string, any> = {};
+
+  for (const { path, editable } of allEntries) {
+    const parts = path.split("/");
+    let node = root;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!node[parts[i]]) node[parts[i]] = { __folder: true, children: {} };
+      node = node[parts[i]].children;
+    }
+    node[parts[parts.length - 1]] = { __file: true, path, editable };
+  }
+
+  function toTree(node: Record<string, any>): TreeNode[] {
+    return Object.entries(node)
+      .map(([name, value]) => {
+        if (value.__file) {
+          return {
+            kind: "file" as const,
+            name,
+            path: value.path,
+            editable: value.editable,
+          };
+        }
+        return {
+          kind: "folder" as const,
+          name,
+          children: toTree(value.children),
+        };
+      })
+      .sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+  }
+
+  return toTree(root);
+}
+
+function FileTreeNode({
+  node,
+  depth,
+  activeFilePath,
+  onOpen,
+}: {
+  node: TreeNode;
+  depth: number;
+  activeFilePath: string | null;
+  onOpen: (path: string) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const indent = 8 + depth * 12;
+
+  if (node.kind === "file") {
+    const isActive =
+      node.path.replace(/^\//, "") === activeFilePath?.replace(/^\//, "");
+    return (
+      <button
+        onClick={() => onOpen(node.path)}
+        className={`flex w-full items-center gap-1.5 py-[3px] font-mono text-[11px] transition-colors ${
+          isActive
+            ? "bg-white/[0.08] text-white"
+            : "text-[#abb2bf] hover:bg-white/[0.04]"
+        }`}
+        style={{ paddingLeft: `${indent}px`, paddingRight: "8px" }}
+      >
+        <File size={12} className="shrink-0 text-[#7d8a9a]" />
+        <span className="truncate">{node.name}</span>
+        {!node.editable && (
+          <Lock size={9} className="ml-auto shrink-0 text-[#4a5568]" />
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center gap-1 py-[3px] font-mono text-[11px] text-[#abb2bf] transition-colors hover:bg-white/[0.04]"
+        style={{ paddingLeft: `${indent - 4}px`, paddingRight: "8px" }}
+      >
+        {open ? (
+          <ChevronDown size={12} className="shrink-0 text-[#6b7280]" />
+        ) : (
+          <ChevronRight size={12} className="shrink-0 text-[#6b7280]" />
+        )}
+        {open ? (
+          <FolderOpen size={12} className="shrink-0 text-[#dcb67a]" />
+        ) : (
+          <Folder size={12} className="shrink-0 text-[#dcb67a]" />
+        )}
+        <span>{node.name}</span>
+      </button>
+      {open &&
+        node.children.map((child, i) => (
+          <FileTreeNode
+            key={child.kind === "file" ? child.path : child.name + i}
+            node={child}
+            depth={depth + 1}
+            activeFilePath={activeFilePath}
+            onOpen={onOpen}
+          />
+        ))}
+    </div>
+  );
+}
+
+// --- Main component ---
+
 export default function CodingSpace({
   slug,
   title,
@@ -102,50 +238,110 @@ export default function CodingSpace({
   template,
   username,
 }: Props) {
-  const [activeIndex, setActiveIndex] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>("code");
   const [panelOpen, setPanelOpen] = useState(true);
-  const fileContentsRef = useRef<string[]>(files.map((f) => f.content));
+
+  const [openTabs, setOpenTabs] = useState<string[]>(() =>
+    files.map((f) => f.path),
+  );
+  const [activeFilePath, setActiveFilePath] = useState<string | null>(
+    () => files[0]?.path ?? null,
+  );
+
+  const fileContentsRef = useRef<Record<string, string>>(
+    Object.fromEntries(files.map((f) => [f.path, f.content])),
+  );
+
+  const fileByPath = useMemo(() => {
+    const map: Record<string, FileEntry> = {};
+    files.forEach((f) => {
+      map[f.path] = f;
+    });
+    return map;
+  }, [files]);
+
+  const supportingByPath = useMemo(() => {
+    const map: Record<string, SupportingFile> = {};
+    supportingFiles.forEach((f) => {
+      map[f.path] = f;
+    });
+    return map;
+  }, [supportingFiles]);
+
+  const getFileContent = useCallback(
+    (path: string): string => {
+      if (fileByPath[path]) {
+        return fileContentsRef.current[path] ?? fileByPath[path].content;
+      }
+      return supportingByPath[path]?.content ?? "";
+    },
+    [fileByPath, supportingByPath],
+  );
+
+  const isEditable = useCallback(
+    (path: string): boolean => fileByPath[path]?.editable ?? false,
+    [fileByPath],
+  );
 
   const buildSandpackFiles = useCallback(
-    (editorContents: string[]) => {
+    (editorContents: Record<string, string>) => {
       const entries: Record<string, string> = {};
       for (const s of supportingFiles) {
         entries[normalizeSandpackPath(s.path)] = s.content;
       }
-      files.forEach((f, i) => {
-        entries[normalizeSandpackPath(f.path)] = editorContents[i] ?? f.content;
-      });
+      for (const f of files) {
+        entries[normalizeSandpackPath(f.path)] =
+          editorContents[f.path] ?? f.content;
+      }
       return entries;
     },
     [files, supportingFiles],
   );
 
   const [sandpackFiles, setSandpackFiles] = useState<Record<string, string>>(
-    () => buildSandpackFiles(files.map((f) => f.content)),
+    () =>
+      buildSandpackFiles(Object.fromEntries(files.map((f) => [f.path, f.content]))),
   );
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    fileContentsRef.current = files.map((f) => f.content);
-    setSandpackFiles(buildSandpackFiles(files.map((f) => f.content)));
+    fileContentsRef.current = Object.fromEntries(
+      files.map((f) => [f.path, f.content]),
+    );
+    setSandpackFiles(buildSandpackFiles(fileContentsRef.current));
+    setOpenTabs(files.map((f) => f.path));
+    setActiveFilePath(files[0]?.path ?? null);
   }, [files, buildSandpackFiles]);
 
-  const activeFile = files[activeIndex] ?? null;
-
-  const handleTabChange = useCallback((i: number) => {
-    setActiveIndex(i);
+  const handleOpenFile = useCallback((path: string) => {
+    setOpenTabs((prev) => (prev.includes(path) ? prev : [...prev, path]));
+    setActiveFilePath(path);
   }, []);
+
+  const handleCloseTab = useCallback(
+    (path: string, e: React.MouseEvent) => {
+      e.stopPropagation();
+      const remaining = openTabs.filter((p) => p !== path);
+      setOpenTabs(remaining);
+      setActiveFilePath((prev) => {
+        if (prev !== path) return prev;
+        const idx = openTabs.indexOf(path);
+        return remaining[Math.min(idx, remaining.length - 1)] ?? null;
+      });
+    },
+    [openTabs],
+  );
 
   const handleChange = useCallback(
     (value: string) => {
-      fileContentsRef.current[activeIndex] = value;
+      if (!activeFilePath || !fileByPath[activeFilePath]) return;
+      fileContentsRef.current[activeFilePath] = value;
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       debounceTimer.current = setTimeout(() => {
         setSandpackFiles(buildSandpackFiles(fileContentsRef.current));
       }, 300);
     },
-    [activeIndex, buildSandpackFiles],
+    [activeFilePath, fileByPath, buildSandpackFiles],
   );
 
   useEffect(() => {
@@ -155,10 +351,15 @@ export default function CodingSpace({
   }, []);
 
   const extensions = useMemo(() => {
-    const lang = activeFile ? getLanguage(activeFile.path) : null;
+    const lang = activeFilePath ? getLanguage(activeFilePath) : null;
     const base = [EditorView.lineWrapping];
     return lang ? [...base, lang] : base;
-  }, [activeFile]);
+  }, [activeFilePath]);
+
+  const fileTree = useMemo(
+    () => buildFileTree(files, supportingFiles),
+    [files, supportingFiles],
+  );
 
   const sandpackTemplate = SANDPACK_TEMPLATES.has(template)
     ? (template as Parameters<typeof SandpackProvider>[0]["template"])
@@ -170,7 +371,11 @@ export default function CodingSpace({
 
       <div className="flex flex-1 overflow-hidden">
         {/* Left: Objective panel */}
-        <aside className={`shrink-0 border-r border-border flex flex-col overflow-hidden transition-all duration-200 ${panelOpen ? "w-[300px]" : "w-[40px]"}`}>
+        <aside
+          className={`shrink-0 border-r border-border flex flex-col overflow-hidden transition-all duration-200 ${
+            panelOpen ? "w-[300px]" : "w-[40px]"
+          }`}
+        >
           {panelOpen ? (
             <>
               <div className="border-b border-border px-4 py-2.5 flex items-center justify-between">
@@ -241,7 +446,27 @@ export default function CodingSpace({
           )}
         </aside>
 
-        {/* Right: Editor / Preview panel */}
+        {/* File explorer (code mode only) */}
+        {viewMode === "code" && (
+          <div className="w-[180px] shrink-0 border-r border-border bg-[#1e2227] flex flex-col overflow-hidden">
+            <div className="border-b border-white/[0.06] px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4b5563]">
+              Explorer
+            </div>
+            <div className="flex-1 overflow-y-auto py-1">
+              {fileTree.map((node, i) => (
+                <FileTreeNode
+                  key={node.kind === "file" ? node.path : node.name + i}
+                  node={node}
+                  depth={0}
+                  activeFilePath={activeFilePath}
+                  onOpen={handleOpenFile}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Right: Editor / Preview */}
         <main className="flex flex-1 flex-col overflow-hidden">
           {/* Mode toggle */}
           <div className="flex items-stretch border-b border-border shrink-0 bg-background">
@@ -274,42 +499,52 @@ export default function CodingSpace({
             <>
               {/* File tabs */}
               <div className="flex items-stretch border-b border-border overflow-x-auto shrink-0 bg-background">
-                {files.map((file, i) => {
-                  const fileName = file.path.split("/").pop() ?? file.path;
-                  const isActive = i === activeIndex;
+                {openTabs.map((path) => {
+                  const fileName = path.split("/").pop() ?? path;
+                  const isActive = path === activeFilePath;
+                  const editable = isEditable(path);
                   return (
-                    <button
-                      key={file.path}
-                      onClick={() => handleTabChange(i)}
-                      className={`flex items-center gap-1.5 border-r border-border px-4 py-2.5 font-mono text-xs shrink-0 transition-colors ${
+                    <div
+                      key={path}
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveFilePath(path)}
+                      className={`group flex cursor-pointer items-center gap-1.5 border-r border-border px-3 py-2.5 font-mono text-xs shrink-0 transition-colors ${
                         isActive
                           ? "bg-[#282c34] text-white border-b-2 border-b-orange"
                           : "text-muted-foreground hover:text-foreground hover:bg-card/60"
                       }`}
                     >
                       {fileName}
-                      {!file.editable && (
+                      {!editable && (
                         <Lock size={10} className="text-muted-foreground/50" />
                       )}
-                    </button>
+                      <button
+                        onClick={(e) => handleCloseTab(path, e)}
+                        className="ml-0.5 rounded p-0.5 opacity-0 transition-all hover:bg-white/10 group-hover:opacity-100"
+                        title="Close"
+                      >
+                        <X size={10} />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
 
-              {/* Full file path breadcrumb */}
+              {/* Breadcrumb */}
               <div className="border-b border-border px-4 py-1 font-mono text-[10px] text-muted-foreground/60 shrink-0 bg-[#282c34]">
-                {activeFile?.path}
+                {activeFilePath ?? ""}
               </div>
 
-              {/* CodeMirror editor */}
+              {/* Editor */}
               <div className="flex-1 overflow-hidden">
-                {activeFile ? (
+                {activeFilePath ? (
                   <CodeMirror
-                    key={activeFile.path}
-                    value={fileContentsRef.current[activeIndex] ?? ""}
+                    key={activeFilePath}
+                    value={getFileContent(activeFilePath)}
                     theme={oneDark}
                     extensions={extensions}
-                    readOnly={!activeFile.editable}
+                    readOnly={!isEditable(activeFilePath)}
                     onChange={handleChange}
                     style={{ height: "100%", fontSize: "13px" }}
                     height="100%"
@@ -323,7 +558,7 @@ export default function CodingSpace({
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center font-mono text-xs text-muted-foreground">
-                    No files attached to this ticket.
+                    Select a file from the explorer.
                   </div>
                 )}
               </div>
