@@ -26,7 +26,10 @@ export default function HeroSection() {
         </p>
 
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <Link href="/tickets" className={cn(buttonVariants({ size: "lg" }))}>
+          <Link
+            href="/tickets"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-11 px-8 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
+          >
             Browse tickets
           </Link>
           <a

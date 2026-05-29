@@ -26,6 +26,7 @@ export default async function AppTicketsPage() {
     supabase
       .from("tickets")
       .select("id, slug, title, description, type, surface, difficulty, created_at, owner, repo_name, ticket_files(file_path, editable)")
+      .eq("surface", "frontend")
       .order("created_at", { ascending: false }),
     user
       ? supabase.from("completed_tickets").select("ticket_id").eq("user_id", user.id)

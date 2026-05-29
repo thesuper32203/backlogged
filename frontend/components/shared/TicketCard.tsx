@@ -22,17 +22,25 @@ interface TicketCardProps {
   repoName?: string;
 }
 
-const difficultyDots: Record<Difficulty, string> = {
-  easy: "●○○",
-  medium: "●●○",
-  hard: "●●●",
+const difficultyConfig: Record<Difficulty, { filled: number; color: string }> = {
+  easy:   { filled: 1, color: "bg-emerald-500" },
+  medium: { filled: 2, color: "bg-amber-400" },
+  hard:   { filled: 3, color: "bg-red-500" },
 };
 
-const difficultyLabel: Record<Difficulty, string> = {
-  easy: "easy",
-  medium: "medium",
-  hard: "hard",
-};
+function DifficultyDots({ difficulty }: { difficulty: Difficulty }) {
+  const { filled, color } = difficultyConfig[difficulty];
+  return (
+    <span className="inline-flex items-center gap-0.5" title={difficulty}>
+      {[1, 2, 3].map((i) => (
+        <span
+          key={i}
+          className={`inline-block h-2 w-2 rounded-full ${i <= filled ? color : "bg-muted-foreground/25"}`}
+        />
+      ))}
+    </span>
+  );
+}
 
 export default function TicketCard({
   slug,
@@ -63,9 +71,7 @@ export default function TicketCard({
 
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
         <span className="text-foreground font-medium">{slug}</span>
-        <span title={difficultyLabel[difficulty]}>
-          {difficultyDots[difficulty]}
-        </span>
+        <DifficultyDots difficulty={difficulty} />
         <span>{difficulty}</span>
         <span>·</span>
         <span>{type}</span>
