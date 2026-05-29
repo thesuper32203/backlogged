@@ -1,5 +1,13 @@
 # Progress Log
 
+## 2026-05-29 — Duplicate email check on signup
+- Files changed: `frontend/app/actions/auth.ts`, `frontend/components/auth/SignupForm.tsx`
+- `signUp` now detects when Supabase silently accepts a duplicate email (identities array is empty) and returns a sentinel error `EMAIL_ALREADY_EXISTS`. `SignupForm` renders a friendly inline message with a "Log in instead?" link to `/login` for that case.
+
+## 2026-05-29 — Sandpack live preview wired into CodingSpace
+- Files changed: `frontend/components/shared/CodingSpace.tsx`, `frontend/app/app/tickets/[slug]/code/page.tsx`, `frontend/package.json` (added `@codesandbox/sandpack-react`)
+- Added a Code/Preview toggle to the main panel of CodingSpace. Preview tab mounts `SandpackProvider` with `SandpackPreview` + `SandpackConsole`, fed by the editor's files. CodeMirror edits push into Sandpack state on a 300ms debounce so the iframe re-renders live. Template comes from `tickets.codebase.template` (per-ticket override), falling back to `vanilla`. Validated against a whitelist of known Sandpack templates before being passed to the provider. File paths are normalized to leading-slash form for Sandpack.
+
 ## 2026-05-28 — Coding space UI
 - Files changed: `frontend/components/shared/CodingSpace.tsx` (new), `frontend/app/app/tickets/[slug]/code/page.tsx` (new), `frontend/components/shared/TicketDetail.tsx`
 - Created split-panel coding workspace at `/app/tickets/[slug]/code`: left panel shows ticket objective + acceptance criteria + Submit button; right panel has file tabs (with lock icons for read-only files), full file path breadcrumb, and code display area. Clicking a tab swaps the displayed file content. Added "Start Coding →" CTA button to TicketDetail in auth mode. No execution logic wired yet — UI only.

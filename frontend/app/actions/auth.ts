@@ -24,7 +24,7 @@ export async function signUp(
 ): Promise<AuthState> {
   const supabase = await createClient();
   const email = formData.get("email") as string;
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password: formData.get("password") as string,
     options: {
@@ -32,6 +32,10 @@ export async function signUp(
     },
   });
   if (error) return { error: error.message };
+  // Supabase returns an empty identities array when the email is already registered
+  if (data.user?.identities?.length === 0) {
+    return { error: "EMAIL_ALREADY_EXISTS" };
+  }
   redirect(`/auth/verify-sent?email=${encodeURIComponent(email)}`);
 }
 

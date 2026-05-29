@@ -20,7 +20,18 @@ export default function SignupForm() {
         <AuthInput label="Email" name="email" type="email" placeholder="you@example.com" />
         <PasswordInput id="password" name="password" />
 
-        {state?.error && <InlineError message={state.error} />}
+        {state?.error && (
+          state.error === "EMAIL_ALREADY_EXISTS" ? (
+            <p className="text-sm text-destructive">
+              An account with that email already exists.{" "}
+              <Link href="/login" className="underline underline-offset-4 hover:text-destructive/80">
+                Log in instead?
+              </Link>
+            </p>
+          ) : (
+            <InlineError message={state.error} />
+          )
+        )}
 
         <button
           type="submit"
