@@ -20,6 +20,8 @@ export interface TicketDetailData {
   difficulty: Difficulty;
   owner?: string;
   repoName?: string;
+  repoUrl?: string;
+  repoStars?: number;
   explainMd: string;
   files: { name: string; locked: boolean }[];
 }
@@ -47,9 +49,23 @@ export default function TicketDetail({ ticket, mode, username }: TicketDetailPro
 
         <div className="mb-6">
           {ticket.owner && ticket.repoName && (
-            <p className="mb-2 font-mono text-xs text-muted-foreground/70">
-              {ticket.owner}/{ticket.repoName}
-            </p>
+            <div className="mb-2 flex items-center gap-3 font-mono text-xs text-muted-foreground/70">
+              {ticket.repoUrl ? (
+                <a
+                  href={ticket.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground transition-colors"
+                >
+                  {ticket.owner}/{ticket.repoName} ↗
+                </a>
+              ) : (
+                <span>{ticket.owner}/{ticket.repoName}</span>
+              )}
+              {ticket.repoStars != null && (
+                <span>⭐ {ticket.repoStars.toLocaleString()} stars</span>
+              )}
+            </div>
           )}
           <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{ticket.slug}</span>

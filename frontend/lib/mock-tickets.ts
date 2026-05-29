@@ -12,6 +12,8 @@ export interface Ticket {
   createdAt: string;
   owner?: string;
   repoName?: string;
+  repoUrl?: string;
+  repoStars?: number;
 }
 
 const SORT_DIFFICULTY: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };

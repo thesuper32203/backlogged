@@ -125,8 +125,8 @@ def insert_challenge(
                     type, surface, difficulty,
                     sandpack_template, backend_language,
                     codebase, explain_md, license,
-                    owner, repo_name
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    owner, repo_name, repo_url, repo_stars
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id, slug;
                 """,
                 (
@@ -143,6 +143,8 @@ def insert_challenge(
                     (repo.get("license") or {}).get("spdx_id"),
                     owner,
                     repo_name,
+                    repo.get("html_url"),
+                    repo.get("stargazers_count"),
                 ),
             )
             ticket_id, slug = cur.fetchone()

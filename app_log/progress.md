@@ -1,5 +1,14 @@
 # Progress Log
 
+## 2026-05-29 — Store repo URL + star count on tickets
+- Files changed: `migrations/add_repo_url_stars_to_tickets.sql` (new), `pipeline/db.py`, `frontend/lib/mock-tickets.ts`, `frontend/components/shared/TicketCard.tsx`, `frontend/components/shared/TicketDetail.tsx`, `frontend/components/dashboard/BrowsePage.tsx`, all four ticket page routes
+- Added `repo_url TEXT` and `repo_stars INTEGER` columns to `tickets`. Pipeline now writes `repo["html_url"]` and `repo["stargazers_count"]` at insert time. Frontend shows ⭐ star count on ticket cards and on detail page; detail page shows the repo name as a clickable link (↗) to GitHub.
+- **DB migration required**: run `migrations/add_repo_url_stars_to_tickets.sql` against Supabase before deploying.
+
+## 2026-05-29 — Deployed frontend to Vercel
+- Files changed: `frontend/.vercel/` (created by CLI)
+- Deployed `frontend/` as `backlogged-finished` project on Vercel; set env vars `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`; production URL: https://backlogged-finished.vercel.app
+
 ## 2026-05-29 — Duplicate email check on signup
 - Files changed: `frontend/app/actions/auth.ts`, `frontend/components/auth/SignupForm.tsx`
 - `signUp` now detects when Supabase silently accepts a duplicate email (identities array is empty) and returns a sentinel error `EMAIL_ALREADY_EXISTS`. `SignupForm` renders a friendly inline message with a "Log in instead?" link to `/login` for that case.

@@ -20,6 +20,7 @@ interface TicketCardProps {
   href?: string;
   owner?: string;
   repoName?: string;
+  repoStars?: number;
 }
 
 const difficultyConfig: Record<Difficulty, { filled: number; color: string }> = {
@@ -54,6 +55,7 @@ export default function TicketCard({
   href,
   owner,
   repoName,
+  repoStars,
 }: TicketCardProps) {
   const inner = (
     <div className="relative rounded-lg border border-border bg-card p-5 font-mono text-sm group-hover:border-foreground/30 transition-colors">
@@ -64,8 +66,11 @@ export default function TicketCard({
       )}
 
       {owner && repoName && (
-        <div className="absolute right-4 top-4 font-mono text-xs text-muted-foreground/70">
-          {owner}/{repoName}
+        <div className="absolute right-4 top-4 flex items-center gap-2 font-mono text-xs text-muted-foreground/70">
+          {repoStars != null && (
+            <span>⭐ {repoStars >= 1000 ? `${(repoStars / 1000).toFixed(1)}k` : repoStars}</span>
+          )}
+          <span>{owner}/{repoName}</span>
         </div>
       )}
 

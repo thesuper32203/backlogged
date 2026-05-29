@@ -117,6 +117,7 @@ export default function BrowsePage({ mode, username, tickets }: BrowsePageProps)
                 href={cardHref(ticket.slug)}
                 owner={ticket.owner}
                 repoName={ticket.repoName}
+                repoStars={ticket.repoStars}
               />
             ))}
           </div>

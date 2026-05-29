@@ -13,7 +13,7 @@ export default async function PublicTicketPage({ params }: Props) {
 
   const { data: row } = await supabase
     .from("tickets")
-    .select("slug, title, description, acceptance_criteria, type, surface, difficulty, owner, repo_name, explain_md, ticket_files(file_path, editable)")
+    .select("slug, title, description, acceptance_criteria, type, surface, difficulty, owner, repo_name, repo_url, repo_stars, explain_md, ticket_files(file_path, editable)")
     .ilike("slug", slug)
     .single();
 
@@ -29,6 +29,8 @@ export default async function PublicTicketPage({ params }: Props) {
     difficulty: (row.difficulty ?? "easy") as Difficulty,
     owner: row.owner ?? undefined,
     repoName: row.repo_name ?? undefined,
+    repoUrl: row.repo_url ?? undefined,
+    repoStars: row.repo_stars ?? undefined,
     explainMd: row.explain_md ?? "",
     files: (row.ticket_files ?? []).map((f: { file_path: string; editable: boolean }) => ({
       name: f.file_path,
