@@ -20,7 +20,7 @@ from pipeline.search import (
 )
 from pipeline.ticket_gen import generate_tickets
 
-load_dotenv(find_dotenv())
+load_dotenv(find_dotenv(), override=True)
 logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
 # silence noisy HTTP-level logs from requests/urllib3/httpx/httpcore
 logging.getLogger("urllib3").setLevel(logging.WARNING)
