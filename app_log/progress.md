@@ -1,5 +1,13 @@
 # Progress Log
 
+## 2026-05-29 — Frontend repo sourcing for Sandpack
+- Files changed: `pipeline/search.py`, `pipeline/fetcher.py`, `run_pipeline.py`
+- Added `--frontend`, `--dry-run`, `--limit` flags to `run_pipeline.py` for safe candidate scouting
+- `search_frontend_repos()` runs topic-focused queries (react-component, vue-components, etc.) then a broad JS/TS language fallback, deduped by full_name
+- `validate_frontend_repo()` checks for a Sandpack entry point, rejects next.config/action.yml/CLI bin, rejects server/CLI deps (express, commander, etc.)
+- `validate_sandpack_entry()` and `_should_fetch_frontend()` in fetcher cap frontend repos at 80 files and skip test/coverage/storybook dirs
+- Dry-run of 30 repos yields ~5 quality React UI component candidates (react-colorful, react-email-editor, echarts-for-react, react-intersection-observer)
+
 ## 2026-05-29 — Store repo URL + star count on tickets
 - Files changed: `migrations/add_repo_url_stars_to_tickets.sql` (new), `pipeline/db.py`, `frontend/lib/mock-tickets.ts`, `frontend/components/shared/TicketCard.tsx`, `frontend/components/shared/TicketDetail.tsx`, `frontend/components/dashboard/BrowsePage.tsx`, all four ticket page routes
 - Added `repo_url TEXT` and `repo_stars INTEGER` columns to `tickets`. Pipeline now writes `repo["html_url"]` and `repo["stargazers_count"]` at insert time. Frontend shows ⭐ star count on ticket cards and on detail page; detail page shows the repo name as a clickable link (↗) to GitHub.
@@ -206,3 +214,8 @@
 - Plus pre-existing: `BACKLOGGED_PIPELINE.md`, `rules.md`, `ticket template.md`.
 - No application code yet. The design pass is complete.
 - Next session: MVP Step 1 — create the Supabase project, apply schema from `file-routing.md` + `profiles` table from `arch-auth.md`, configure verify/reset redirect URLs.
+
+
+## 2026-05-29 — File explorer sidebar in coding space
+- Files changed: frontend/components/shared/CodingSpace.tsx
+- Added a 180px VS Code-style file tree panel between the problem panel and editor (code mode only). Parses all file paths (editable + supporting) into a folder/file tree with collapsible folders. Clicking a file opens it as a closeable tab at the top. Editable files start pre-opened; supporting files open on demand. Active file path now drives editor state instead of numeric index, enabling any file to be viewed.

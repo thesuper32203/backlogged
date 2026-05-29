@@ -19,8 +19,27 @@ SKIP_EXTENSIONS = (
 )
 MAX_FILE_BYTES = 100_000
 
+_FRONTEND_SKIP_PREFIXES = SKIP_PREFIXES + (
+    ".next", "coverage", "storybook-static", "public",
+    "__tests__", "cypress", "e2e", "playwright", "out",
+)
+_FRONTEND_SKIP_BASENAME_FRAGMENTS = (".test.", ".spec.", ".stories.", ".story.")
 
-def fetch_repo_files(owner: str, repo: str, branch: str = "HEAD") -> list[dict]:
+# Entry points Sandpack can boot from
+_SANDPACK_ENTRY_PATHS = {
+    "src/index.tsx", "src/index.jsx", "src/index.ts", "src/index.js",
+    "src/App.tsx", "src/App.jsx", "src/app.tsx", "src/app.jsx",
+    "src/main.ts", "src/main.js", "src/main.tsx", "src/main.jsx",
+    "index.html", "src/index.html",
+}
+
+
+def validate_sandpack_entry(files: list[dict]) -> bool:
+    """Return True if fetched files contain at least one Sandpack entry point."""
+    return bool({f["path"] for f in files} & _SANDPACK_ENTRY_PATHS)
+
+
+def fetch_repo_files(owner: str, repo: str, branch: str = "HEAD", mode: str = "default") -> list[dict]:
     tree_url = f"https://api.github.com/repos/{owner}/{repo}/git/trees/{branch}?recursive=1"
     log.info("    Fetching tree for %s/%s @ %s", owner, repo, branch)
     resp = requests.get(tree_url, headers=_headers())
@@ -28,17 +47,18 @@ def fetch_repo_files(owner: str, repo: str, branch: str = "HEAD") -> list[dict]:
     tree = resp.json().get("tree", [])
     log.info("    Tree has %d total entries", len(tree))
 
+    picker = _should_fetch_frontend if mode == "frontend" else _should_fetch
+    file_cap = 80 if mode == "frontend" else 300
+
     blobs = [
         item for item in tree
-        if item["type"] == "blob" and _should_fetch(item["path"]) and item.get("size", 0) <= MAX_FILE_BYTES
+        if item["type"] == "blob" and picker(item["path"]) and item.get("size", 0) <= MAX_FILE_BYTES
     ]
     skipped = len(tree) - len(blobs)
     log.info("    %d blobs to fetch (%d skipped — binary/build/too large)", len(blobs), skipped)
 
-    # has_good_structure rejects repos with >300 files — bail early to avoid
-    # fetching hundreds of files only to discard the repo immediately after.
-    if len(blobs) > 300:
-        log.info("    Repo has %d eligible files (>300 cap) — aborting fetch early", len(blobs))
+    if len(blobs) > file_cap:
+        log.info("    Repo has %d eligible files (>%d cap) — aborting fetch early", len(blobs), file_cap)
         return []
 
     files = []
@@ -57,6 +77,17 @@ def _should_fetch(path: str) -> bool:
     if any(path.startswith(prefix) for prefix in SKIP_PREFIXES):
         return False
     if any(path.endswith(ext) for ext in SKIP_EXTENSIONS):
+        return False
+    return True
+
+
+def _should_fetch_frontend(path: str) -> bool:
+    if any(path.startswith(prefix) for prefix in _FRONTEND_SKIP_PREFIXES):
+        return False
+    if any(path.endswith(ext) for ext in SKIP_EXTENSIONS):
+        return False
+    basename = path.split("/")[-1].lower()
+    if any(frag in basename for frag in _FRONTEND_SKIP_BASENAME_FRAGMENTS):
         return False
     return True
 

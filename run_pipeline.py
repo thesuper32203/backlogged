@@ -1,3 +1,4 @@
+import argparse
 import logging
 import os
 import time
@@ -7,8 +8,16 @@ from dotenv import find_dotenv, load_dotenv
 
 from pipeline.db import TicketValidationError, insert_challenge
 from pipeline.explainer import explain_repo
-from pipeline.fetcher import fetch_repo_files
-from pipeline.search import has_good_structure, passes_quality_filter, search_quality_repos
+from pipeline.fetcher import fetch_repo_files, validate_sandpack_entry
+from pipeline.search import (
+    has_good_frontend_structure,
+    has_good_structure,
+    passes_frontend_quality_filter,
+    passes_quality_filter,
+    search_frontend_repos,
+    search_quality_repos,
+    validate_frontend_repo,
+)
 from pipeline.ticket_gen import generate_tickets
 
 load_dotenv(find_dotenv())
@@ -22,7 +31,7 @@ log = logging.getLogger(__name__)
 
 
 def _banner(msg: str) -> None:
-    print(f"\n{'─' * 60}\n  {msg}\n{'─' * 60}")
+    print(f"\n{'-' * 60}\n  {msg}\n{'-' * 60}")
 
 
 def _already_ingested(conn, owner: str, repo_name: str) -> bool:
@@ -56,37 +65,82 @@ def _record_skip(conn, repo: dict, status: str) -> None:
 
 
 def main():
-    _banner("Connecting to database...")
-    conn = psycopg2.connect(os.environ["DATABASE_URL"])
-    log.info("Database connection established")
+    parser = argparse.ArgumentParser(description="Run the backlogged ingestion pipeline")
+    parser.add_argument("--frontend", action="store_true", help="Search for Sandpack-runnable JS/TS repos")
+    parser.add_argument("--dry-run", action="store_true", help="Log candidates without writing to DB")
+    parser.add_argument("--limit", type=int, default=30, help="Max repos to fetch from GitHub search (default: 30)")
+    args = parser.parse_args()
 
-    _banner("Searching GitHub for quality Python repos...")
-    repos = search_quality_repos(language="python")
+    conn = None
+    if not args.dry_run:
+        _banner("Connecting to database...")
+        conn = psycopg2.connect(os.environ["DATABASE_URL"])
+        log.info("Database connection established")
+
+    if args.frontend:
+        _banner(f"Searching GitHub for Sandpack-runnable frontend repos (limit={args.limit})...")
+        repos = search_frontend_repos(per_page=args.limit)
+    else:
+        _banner(f"Searching GitHub for quality Python repos (limit={args.limit})...")
+        repos = search_quality_repos(language="python", per_page=args.limit)
     log.info("Found %d repos from GitHub search", len(repos))
 
     for i, repo in enumerate(repos, 1):
         name = repo["full_name"]
-        print(f"\n[{i}/{len(repos)}] Processing {name} ★{repo.get('stargazers_count', 0)}")
+        print(f"\n[{i}/{len(repos)}] Processing {name}  stars={repo.get('stargazers_count', 0)}")
 
-        if _already_ingested(conn, repo["owner"]["login"], repo["name"]):
+        if conn and _already_ingested(conn, repo["owner"]["login"], repo["name"]):
             log.info("  SKIP %s — already ingested", name)
             continue
 
-        if not passes_quality_filter(repo):
+        quality_ok = (
+            passes_frontend_quality_filter(repo)
+            if args.frontend
+            else passes_quality_filter(repo)
+        )
+        if not quality_ok:
             log.info("  SKIP %s — failed quality filter", name)
-            _record_skip(conn, repo, "failed_quality")
+            if conn:
+                _record_skip(conn, repo, "failed_quality")
             continue
         log.info("  ✓ quality filter passed")
 
+        if args.frontend:
+            passes, reason = validate_frontend_repo(repo["owner"]["login"], repo["name"])
+            if not passes:
+                log.info("  SKIP %s — %s", name, reason)
+                if conn:
+                    _record_skip(conn, repo, "failed_sandpack_validation")
+                continue
+            log.info("  ✓ Sandpack validation passed")
+
+        if args.dry_run:
+            license_id = (repo.get("license") or {}).get("spdx_id", "?")
+            print(f"  [DRY RUN] would ingest {name}  stars={repo.get('stargazers_count')}  [{license_id}]")
+            continue
+
         log.info("  Fetching files from GitHub...")
-        files = fetch_repo_files(repo["owner"]["login"], repo["name"])
+        files = fetch_repo_files(
+            repo["owner"]["login"], repo["name"],
+            mode="frontend" if args.frontend else "default",
+        )
         log.info("  Fetched %d files (%s chars total)", len(files), f"{sum(len(f['content']) for f in files):,}")
 
-        if not has_good_structure(files):
-            log.info("  SKIP %s — poor structure (needs tests + readme + entrypoint)", name)
+        structure_ok = (
+            has_good_frontend_structure(files)
+            if args.frontend
+            else has_good_structure(files)
+        )
+        if not structure_ok:
+            log.info("  SKIP %s — poor structure", name)
             _record_skip(conn, repo, "failed_structure")
             continue
         log.info("  ✓ structure check passed")
+
+        if args.frontend and not validate_sandpack_entry(files):
+            log.info("  SKIP %s — no Sandpack entry point in fetched files", name)
+            _record_skip(conn, repo, "failed_sandpack_entry")
+            continue
 
         log.info("  Running ExplainThisRepo...")
         explain_md = explain_repo(
@@ -119,7 +173,7 @@ def main():
             log.info("  ✓ inserted → %s", slug)
             inserted += 1
 
-        print(f"  ✅ Ingested {name} — {inserted}/{len(tickets)} tickets added")
+        print(f"  Ingested {name} — {inserted}/{len(tickets)} tickets added")
 
         wait = 30
         for remaining in range(wait, 0, -5):
@@ -127,7 +181,8 @@ def main():
             time.sleep(5)
         print()
 
-    conn.close()
+    if conn:
+        conn.close()
     _banner("Pipeline complete")
 
 
