@@ -12,7 +12,10 @@ export default function FinalCTASection() {
         >
           Ready to ship your first PR?
         </h2>
-        <Link href="/tickets" className={cn(buttonVariants({ size: "lg" }))}>
+        <Link
+          href="/tickets"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-11 px-8 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
+        >
           Browse tickets →
         </Link>
       </div>

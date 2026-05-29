@@ -18,7 +18,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
       <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="font-mono text-base font-semibold text-foreground tracking-tight"
+          className="font-mono text-base font-semibold tracking-tight text-orange"
         >
           backlogged
         </Link>
@@ -48,7 +48,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
               </Link>
               <Link
                 href="/signup"
-                className={cn(buttonVariants({ size: "sm" }))}
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-9 px-4 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
               >
                 Sign up
               </Link>

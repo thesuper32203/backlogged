@@ -21,12 +21,12 @@ export default function AuthShell({ children, helperLinks }: AuthShellProps) {
 
       <Link
         href="/"
-        className="mb-8 font-mono text-lg font-bold text-foreground tracking-tight"
+        className="mb-8 font-mono text-lg font-bold text-orange tracking-tight"
       >
         backlogged
       </Link>
 
-      <div className="w-full max-w-[400px] border border-border border-t-2 border-t-primary bg-card p-8">
+      <div className="w-full max-w-[400px] border border-border border-t-2 border-t-orange bg-card p-8">
         {children}
       </div>
 

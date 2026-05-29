@@ -13,6 +13,7 @@ export default async function PublicTicketsPage() {
   const { data: rows } = await supabase
     .from("tickets")
     .select("slug, title, description, type, surface, difficulty, created_at, owner, repo_name, ticket_files(file_path, editable)")
+    .eq("surface", "frontend")
     .order("created_at", { ascending: false });
 
   const tickets: Ticket[] = (rows ?? []).map((row: {
