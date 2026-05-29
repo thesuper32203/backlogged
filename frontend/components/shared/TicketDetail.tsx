@@ -26,11 +26,25 @@ function CollapsibleSection({ title, children, defaultOpen = true }: { title: st
 
 type Difficulty = "easy" | "medium" | "hard";
 
-const difficultyDots: Record<Difficulty, string> = {
-  easy: "●○○",
-  medium: "●●○",
-  hard: "●●●",
+const difficultyConfig: Record<Difficulty, { filled: number; color: string; label: string }> = {
+  easy:   { filled: 1, color: "bg-emerald-500", label: "text-emerald-500" },
+  medium: { filled: 2, color: "bg-amber-400",   label: "text-amber-400"   },
+  hard:   { filled: 3, color: "bg-red-500",     label: "text-red-500"     },
 };
+
+function DifficultyDots({ difficulty }: { difficulty: Difficulty }) {
+  const { filled, color } = difficultyConfig[difficulty];
+  return (
+    <span className="inline-flex items-center gap-0.5" title={difficulty}>
+      {[1, 2, 3].map((i) => (
+        <span
+          key={i}
+          className={`inline-block h-2 w-2 rounded-full ${i <= filled ? color : "bg-muted-foreground/25"}`}
+        />
+      ))}
+    </span>
+  );
+}
 
 export interface TicketDetailData {
   slug: string;
@@ -91,8 +105,8 @@ export default function TicketDetail({ ticket, mode, username }: TicketDetailPro
           )}
           <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{ticket.slug}</span>
-            <span title={ticket.difficulty}>{difficultyDots[ticket.difficulty]}</span>
-            <span>{ticket.difficulty}</span>
+            <DifficultyDots difficulty={ticket.difficulty} />
+            <span className={difficultyConfig[ticket.difficulty].label}>{ticket.difficulty}</span>
             <span>·</span>
             <span>{ticket.type}</span>
             <span>·</span>
