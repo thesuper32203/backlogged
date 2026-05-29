@@ -1,6 +1,28 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { Lock, ChevronDown } from "lucide-react";
 import AppHeader from "@/components/dashboard/AppHeader";
+
+function CollapsibleSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="mb-3 flex w-full items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ChevronDown
+          size={12}
+          className={`transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
+        />
+        {title}
+      </button>
+      {open && children}
+    </section>
+  );
+}
 
 type Difficulty = "easy" | "medium" | "hard";
 
@@ -93,29 +115,20 @@ export default function TicketDetail({ ticket, mode, username }: TicketDetailPro
         )}
 
         <div className="flex flex-col gap-8">
-          <section>
-            <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Description
-            </h2>
+          <CollapsibleSection title="Description">
             <p className="font-sans text-sm text-foreground leading-relaxed whitespace-pre-wrap">
               {ticket.description}
             </p>
-          </section>
+          </CollapsibleSection>
 
-          <section>
-            <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Acceptance Criteria
-            </h2>
+          <CollapsibleSection title="Acceptance Criteria">
             <p className="font-sans text-sm text-foreground leading-relaxed whitespace-pre-wrap">
               {ticket.acceptanceCriteria}
             </p>
-          </section>
+          </CollapsibleSection>
 
           {ticket.files.length > 0 && (
-            <section>
-              <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                Files
-              </h2>
+            <CollapsibleSection title="Files">
               <div className="flex flex-wrap gap-2">
                 {ticket.files.map((file) => (
                   <span
@@ -127,18 +140,15 @@ export default function TicketDetail({ ticket, mode, username }: TicketDetailPro
                   </span>
                 ))}
               </div>
-            </section>
+            </CollapsibleSection>
           )}
 
           {ticket.explainMd && (
-            <section>
-              <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                Codebase Overview
-              </h2>
+            <CollapsibleSection title="Codebase Overview" defaultOpen={false}>
               <pre className="rounded border border-border bg-card p-4 font-mono text-xs text-foreground leading-relaxed whitespace-pre-wrap overflow-x-auto">
                 {ticket.explainMd}
               </pre>
-            </section>
+            </CollapsibleSection>
           )}
         </div>
       </main>

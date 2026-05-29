@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { Lock, ChevronLeft, ChevronRight } from "lucide-react";
 import CodeMirror from "@uiw/react-codemirror";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { javascript } from "@codemirror/lang-javascript";
@@ -104,6 +104,7 @@ export default function CodingSpace({
 }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>("code");
+  const [panelOpen, setPanelOpen] = useState(true);
   const fileContentsRef = useRef<string[]>(files.map((f) => f.content));
 
   const buildSandpackFiles = useCallback(
@@ -169,56 +170,75 @@ export default function CodingSpace({
 
       <div className="flex flex-1 overflow-hidden">
         {/* Left: Objective panel */}
-        <aside className="w-[300px] shrink-0 border-r border-border flex flex-col overflow-hidden">
-          <div className="border-b border-border px-4 py-2.5">
-            <Link
-              href={`/app/tickets/${slug}`}
-              className="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+        <aside className={`shrink-0 border-r border-border flex flex-col overflow-hidden transition-all duration-200 ${panelOpen ? "w-[300px]" : "w-[40px]"}`}>
+          {panelOpen ? (
+            <>
+              <div className="border-b border-border px-4 py-2.5 flex items-center justify-between">
+                <Link
+                  href={`/app/tickets/${slug}`}
+                  className="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  ← back to ticket
+                </Link>
+                <button
+                  onClick={() => setPanelOpen(false)}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  title="Hide problem"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-6">
+                <div>
+                  <div className="mb-1.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">{slug}</span>
+                    <span title={difficulty}>{difficultyDots[difficulty]}</span>
+                  </div>
+                  <div className="mb-3 flex flex-wrap gap-x-2 font-mono text-xs text-muted-foreground">
+                    <span>{type}</span>
+                    <span>·</span>
+                    <span>{surface}</span>
+                  </div>
+                  <h1 className="font-sans text-sm font-semibold text-foreground leading-snug">
+                    {title}
+                  </h1>
+                </div>
+
+                <section>
+                  <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                    Objective
+                  </h2>
+                  <p className="font-sans text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
+                    {description}
+                  </p>
+                </section>
+
+                <section>
+                  <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                    Acceptance Criteria
+                  </h2>
+                  <p className="font-sans text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
+                    {acceptanceCriteria}
+                  </p>
+                </section>
+              </div>
+
+              <div className="border-t border-border p-4">
+                <button className="w-full bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground hover:opacity-90 transition-opacity">
+                  Submit →
+                </button>
+              </div>
+            </>
+          ) : (
+            <button
+              onClick={() => setPanelOpen(true)}
+              className="flex h-full w-full flex-col items-center pt-3 gap-2 text-muted-foreground hover:text-foreground transition-colors"
+              title="Show problem"
             >
-              ← back to ticket
-            </Link>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-6">
-            <div>
-              <div className="mb-1.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">{slug}</span>
-                <span title={difficulty}>{difficultyDots[difficulty]}</span>
-              </div>
-              <div className="mb-3 flex flex-wrap gap-x-2 font-mono text-xs text-muted-foreground">
-                <span>{type}</span>
-                <span>·</span>
-                <span>{surface}</span>
-              </div>
-              <h1 className="font-sans text-sm font-semibold text-foreground leading-snug">
-                {title}
-              </h1>
-            </div>
-
-            <section>
-              <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                Objective
-              </h2>
-              <p className="font-sans text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-                {description}
-              </p>
-            </section>
-
-            <section>
-              <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                Acceptance Criteria
-              </h2>
-              <p className="font-sans text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-                {acceptanceCriteria}
-              </p>
-            </section>
-          </div>
-
-          <div className="border-t border-border p-4">
-            <button className="w-full bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground hover:opacity-90 transition-opacity">
-              Submit →
+              <ChevronRight size={14} />
             </button>
-          </div>
+          )}
         </aside>
 
         {/* Right: Editor / Preview panel */}
