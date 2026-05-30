@@ -34,7 +34,7 @@ export default function LandingFooter() {
                 Product
               </span>
               <a
-                href="/tickets"
+                href="/challenges"
                 className="text-sm transition-opacity hover:opacity-60"
               >
                 Browse tickets

@@ -1,0 +1,26 @@
+{
+  "name": "backlogged-pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "issuecode mining pipeline, publisher, and grader for backlogged",
+  "scripts": {
+    "spike": "node --experimental-strip-types packages/validator/src/spike.ts",
+    "mine": "node --experimental-strip-types packages/validator/src/mine.ts",
+    "auto": "node --experimental-strip-types packages/validator/src/auto.ts",
+    "publish": "node --experimental-strip-types packages/publisher/src/publish.ts",
+    "grader": "node --experimental-strip-types packages/grader/src/server.ts"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "typescript": "^5.6.0"
+  }
+}

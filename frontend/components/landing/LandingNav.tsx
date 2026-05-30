@@ -26,14 +26,14 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
         {/* Desktop nav */}
         <div className="hidden sm:flex items-center gap-2">
           <Link
-            href="/tickets"
+            href="/challenges"
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
           >
             Browse tickets
           </Link>
           {isAuthenticated ? (
             <Link
-              href="/app/tickets"
+              href="/app/challenges"
               className={cn(buttonVariants({ size: "sm" }))}
             >
               Open dashboard
@@ -70,7 +70,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
       {mobileOpen && (
         <div className="sm:hidden border-t border-border bg-background px-4 py-3 flex flex-col gap-2">
           <Link
-            href="/tickets"
+            href="/challenges"
             className="py-2 text-sm text-foreground"
             onClick={() => setMobileOpen(false)}
           >
@@ -78,7 +78,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
           </Link>
           {isAuthenticated ? (
             <Link
-              href="/app/tickets"
+              href="/app/challenges"
               className="py-2 text-sm text-foreground"
               onClick={() => setMobileOpen(false)}
             >

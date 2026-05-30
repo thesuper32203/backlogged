@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import {
-  Lock,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -11,6 +10,8 @@ import {
   Folder,
   FolderOpen,
   X,
+  Check,
+  Loader2,
 } from "lucide-react";
 import CodeMirror from "@uiw/react-codemirror";
 import { oneDark } from "@codemirror/theme-one-dark";
@@ -20,12 +21,9 @@ import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
 import { json } from "@codemirror/lang-json";
 import { EditorView } from "@codemirror/view";
-import {
-  SandpackProvider,
-  SandpackPreview,
-} from "@codesandbox/sandpack-react";
 import AppHeader from "@/components/dashboard/AppHeader";
-import type { Difficulty } from "@/lib/mock-tickets";
+import { fetchBrokenFile, runTests, submitSolution, type GradeResponse } from "@/lib/grader";
+import type { Difficulty } from "@/lib/challenges";
 
 const difficultyDots: Record<Difficulty, string> = {
   easy: "●○○",
@@ -38,6 +36,8 @@ function getLanguage(path: string) {
   switch (ext) {
     case "js":
     case "jsx":
+    case "mjs":
+    case "cjs":
       return javascript({ jsx: true });
     case "ts":
     case "tsx":
@@ -58,92 +58,44 @@ function getLanguage(path: string) {
 interface FileEntry {
   path: string;
   editable: boolean;
-  content: string;
-}
-
-interface SupportingFile {
-  path: string;
-  content: string;
 }
 
 interface Props {
-  slug: string;
+  challengeId: string;
   title: string;
   description: string;
-  acceptanceCriteria: string;
+  proofTests: string[];
   difficulty: Difficulty;
-  type: string;
-  surface: string;
+  language?: string;
+  repoFullName?: string;
   files: FileEntry[];
-  supportingFiles: SupportingFile[];
-  template: string;
   username: string;
 }
 
-type ViewMode = "code" | "preview";
-
-const SANDPACK_TEMPLATES = new Set([
-  "vanilla",
-  "vanilla-ts",
-  "react",
-  "react-ts",
-  "vue",
-  "vue-ts",
-  "angular",
-  "svelte",
-  "solid",
-  "static",
-  "nextjs",
-  "node",
-  "astro",
-]);
-
 // --- File tree ---
 
-type TreeFile = { kind: "file"; name: string; path: string; editable: boolean };
+type TreeFile = { kind: "file"; name: string; path: string };
 type TreeFolder = { kind: "folder"; name: string; children: TreeNode[] };
 type TreeNode = TreeFile | TreeFolder;
 
-function buildFileTree(
-  files: FileEntry[],
-  supportingFiles: SupportingFile[],
-): TreeNode[] {
-  const allEntries = [
-    ...supportingFiles.map((f) => ({
-      path: f.path.replace(/^\//, ""),
-      editable: false,
-    })),
-    ...files.map((f) => ({ path: f.path.replace(/^\//, ""), editable: f.editable })),
-  ];
-
+function buildFileTree(files: FileEntry[]): TreeNode[] {
   const root: Record<string, any> = {};
-
-  for (const { path, editable } of allEntries) {
-    const parts = path.split("/");
+  for (const { path } of files) {
+    const clean = path.replace(/^\//, "");
+    const parts = clean.split("/");
     let node = root;
     for (let i = 0; i < parts.length - 1; i++) {
       if (!node[parts[i]]) node[parts[i]] = { __folder: true, children: {} };
       node = node[parts[i]].children;
     }
-    node[parts[parts.length - 1]] = { __file: true, path, editable };
+    node[parts[parts.length - 1]] = { __file: true, path: clean };
   }
 
   function toTree(node: Record<string, any>): TreeNode[] {
     return Object.entries(node)
       .map(([name, value]) => {
-        if (value.__file) {
-          return {
-            kind: "file" as const,
-            name,
-            path: value.path,
-            editable: value.editable,
-          };
-        }
-        return {
-          kind: "folder" as const,
-          name,
-          children: toTree(value.children),
-        };
+        if (value.__file) return { kind: "file" as const, name, path: value.path };
+        return { kind: "folder" as const, name, children: toTree(value.children) };
       })
       .sort((a, b) => {
         if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
@@ -169,23 +121,17 @@ function FileTreeNode({
   const indent = 8 + depth * 12;
 
   if (node.kind === "file") {
-    const isActive =
-      node.path.replace(/^\//, "") === activeFilePath?.replace(/^\//, "");
+    const isActive = node.path.replace(/^\//, "") === activeFilePath?.replace(/^\//, "");
     return (
       <button
         onClick={() => onOpen(node.path)}
         className={`flex w-full items-center gap-1.5 py-[3px] font-mono text-[11px] transition-colors ${
-          isActive
-            ? "bg-white/[0.08] text-white"
-            : "text-[#abb2bf] hover:bg-white/[0.04]"
+          isActive ? "bg-white/[0.08] text-white" : "text-[#abb2bf] hover:bg-white/[0.04]"
         }`}
         style={{ paddingLeft: `${indent}px`, paddingRight: "8px" }}
       >
         <File size={12} className="shrink-0 text-[#7d8a9a]" />
         <span className="truncate">{node.name}</span>
-        {!node.editable && (
-          <Lock size={9} className="ml-auto shrink-0 text-[#4a5568]" />
-        )}
       </button>
     );
   }
@@ -226,92 +172,59 @@ function FileTreeNode({
 // --- Main component ---
 
 export default function CodingSpace({
-  slug,
+  challengeId,
   title,
   description,
-  acceptanceCriteria,
+  proofTests,
   difficulty,
-  type,
-  surface,
+  language,
+  repoFullName,
   files,
-  supportingFiles,
-  template,
   username,
 }: Props) {
-  const [viewMode, setViewMode] = useState<ViewMode>("code");
   const [panelOpen, setPanelOpen] = useState(true);
+  const [fileContents, setFileContents] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [openTabs, setOpenTabs] = useState<string[]>(() =>
-    files.map((f) => f.path),
-  );
-  const [activeFilePath, setActiveFilePath] = useState<string | null>(
-    () => files[0]?.path ?? null,
-  );
+  const [openTabs, setOpenTabs] = useState<string[]>(() => files.map((f) => f.path));
+  const [activeFilePath, setActiveFilePath] = useState<string | null>(() => files[0]?.path ?? null);
 
-  const fileContentsRef = useRef<Record<string, string>>(
-    Object.fromEntries(files.map((f) => [f.path, f.content])),
-  );
+  const [running, setRunning] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<GradeResponse | null>(null);
+  const [referenceDiff, setReferenceDiff] = useState<string | null>(null);
+
+  // Seed the editor with each visible file's broken-snapshot contents from the grader.
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    Promise.all(
+      files.map(async (f) => [f.path, await fetchBrokenFile(challengeId, f.path)] as const)
+    )
+      .then((pairs) => {
+        if (cancelled) return;
+        setFileContents(Object.fromEntries(pairs));
+        setLoading(false);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setLoadError(e?.message ?? "Could not load files from the grader.");
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [challengeId, files]);
 
   const fileByPath = useMemo(() => {
     const map: Record<string, FileEntry> = {};
-    files.forEach((f) => {
-      map[f.path] = f;
-    });
+    files.forEach((f) => (map[f.path] = f));
     return map;
   }, [files]);
 
-  const supportingByPath = useMemo(() => {
-    const map: Record<string, SupportingFile> = {};
-    supportingFiles.forEach((f) => {
-      map[f.path] = f;
-    });
-    return map;
-  }, [supportingFiles]);
-
-  const getFileContent = useCallback(
-    (path: string): string => {
-      if (fileByPath[path]) {
-        return fileContentsRef.current[path] ?? fileByPath[path].content;
-      }
-      return supportingByPath[path]?.content ?? "";
-    },
-    [fileByPath, supportingByPath],
-  );
-
-  const isEditable = useCallback(
-    (path: string): boolean => fileByPath[path]?.editable ?? false,
-    [fileByPath],
-  );
-
-  const buildSandpackFiles = useCallback(
-    (editorContents: Record<string, string>) => {
-      const entries: Record<string, string> = {};
-      for (const s of supportingFiles) {
-        entries[normalizeSandpackPath(s.path)] = s.content;
-      }
-      for (const f of files) {
-        entries[normalizeSandpackPath(f.path)] =
-          editorContents[f.path] ?? f.content;
-      }
-      return entries;
-    },
-    [files, supportingFiles],
-  );
-
-  const [sandpackFiles, setSandpackFiles] = useState<Record<string, string>>(
-    () =>
-      buildSandpackFiles(Object.fromEntries(files.map((f) => [f.path, f.content]))),
-  );
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    fileContentsRef.current = Object.fromEntries(
-      files.map((f) => [f.path, f.content]),
-    );
-    setSandpackFiles(buildSandpackFiles(fileContentsRef.current));
-    setOpenTabs(files.map((f) => f.path));
-    setActiveFilePath(files[0]?.path ?? null);
-  }, [files, buildSandpackFiles]);
+  const isEditable = useCallback((path: string) => fileByPath[path]?.editable ?? false, [fileByPath]);
 
   const handleOpenFile = useCallback((path: string) => {
     setOpenTabs((prev) => (prev.includes(path) ? prev : [...prev, path]));
@@ -321,34 +234,26 @@ export default function CodingSpace({
   const handleCloseTab = useCallback(
     (path: string, e: React.MouseEvent) => {
       e.stopPropagation();
-      const remaining = openTabs.filter((p) => p !== path);
-      setOpenTabs(remaining);
-      setActiveFilePath((prev) => {
-        if (prev !== path) return prev;
-        const idx = openTabs.indexOf(path);
-        return remaining[Math.min(idx, remaining.length - 1)] ?? null;
+      setOpenTabs((prev) => {
+        const remaining = prev.filter((p) => p !== path);
+        setActiveFilePath((cur) => {
+          if (cur !== path) return cur;
+          const idx = prev.indexOf(path);
+          return remaining[Math.min(idx, remaining.length - 1)] ?? null;
+        });
+        return remaining;
       });
     },
-    [openTabs],
+    []
   );
 
   const handleChange = useCallback(
     (value: string) => {
-      if (!activeFilePath || !fileByPath[activeFilePath]) return;
-      fileContentsRef.current[activeFilePath] = value;
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
-      debounceTimer.current = setTimeout(() => {
-        setSandpackFiles(buildSandpackFiles(fileContentsRef.current));
-      }, 300);
+      if (!activeFilePath || !isEditable(activeFilePath)) return;
+      setFileContents((prev) => ({ ...prev, [activeFilePath]: value }));
     },
-    [activeFilePath, fileByPath, buildSandpackFiles],
+    [activeFilePath, isEditable]
   );
-
-  useEffect(() => {
-    return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    };
-  }, []);
 
   const extensions = useMemo(() => {
     const lang = activeFilePath ? getLanguage(activeFilePath) : null;
@@ -356,14 +261,41 @@ export default function CodingSpace({
     return lang ? [...base, lang] : base;
   }, [activeFilePath]);
 
-  const fileTree = useMemo(
-    () => buildFileTree(files, supportingFiles),
-    [files, supportingFiles],
+  const fileTree = useMemo(() => buildFileTree(files), [files]);
+
+  const collectFiles = useCallback(
+    () => Object.fromEntries(files.map((f) => [f.path, fileContents[f.path] ?? ""])),
+    [files, fileContents]
   );
 
-  const sandpackTemplate = SANDPACK_TEMPLATES.has(template)
-    ? (template as Parameters<typeof SandpackProvider>[0]["template"])
-    : "vanilla";
+  const onRun = useCallback(async () => {
+    setRunning(true);
+    setReferenceDiff(null);
+    try {
+      setResult(await runTests(challengeId, collectFiles()));
+    } finally {
+      setRunning(false);
+    }
+  }, [challengeId, collectFiles]);
+
+  const onSubmit = useCallback(async () => {
+    setSubmitting(true);
+    try {
+      const r = await submitSolution(challengeId, collectFiles());
+      setResult(r);
+      setReferenceDiff(r.referenceDiff ?? null);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [challengeId, collectFiles]);
+
+  const proofStatus = useMemo(() => {
+    const map = new Map<string, boolean>();
+    result?.proofTests.forEach((p) => map.set(p.title, p.passed));
+    return map;
+  }, [result]);
+
+  const busy = running || submitting;
 
   return (
     <div className="flex h-screen flex-col bg-background overflow-hidden">
@@ -373,17 +305,17 @@ export default function CodingSpace({
         {/* Left: Objective panel */}
         <aside
           className={`shrink-0 border-r border-border flex flex-col overflow-hidden transition-all duration-200 ${
-            panelOpen ? "w-[300px]" : "w-[40px]"
+            panelOpen ? "w-[320px]" : "w-[40px]"
           }`}
         >
           {panelOpen ? (
             <>
               <div className="border-b border-border px-4 py-2.5 flex items-center justify-between">
                 <Link
-                  href={`/app/tickets/${slug}`}
+                  href={`/app/challenges/${challengeId}`}
                   className="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  ← back to ticket
+                  ← back to challenge
                 </Link>
                 <button
                   onClick={() => setPanelOpen(false)}
@@ -397,22 +329,24 @@ export default function CodingSpace({
               <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-6">
                 <div>
                   <div className="mb-1.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">{slug}</span>
                     <span title={difficulty}>{difficultyDots[difficulty]}</span>
+                    <span>{difficulty}</span>
+                    {language && (
+                      <>
+                        <span>·</span>
+                        <span>{language}</span>
+                      </>
+                    )}
                   </div>
-                  <div className="mb-3 flex flex-wrap gap-x-2 font-mono text-xs text-muted-foreground">
-                    <span>{type}</span>
-                    <span>·</span>
-                    <span>{surface}</span>
-                  </div>
-                  <h1 className="font-sans text-sm font-semibold text-foreground leading-snug">
-                    {title}
-                  </h1>
+                  {repoFullName && (
+                    <div className="mb-2 font-mono text-[11px] text-muted-foreground/60">{repoFullName}</div>
+                  )}
+                  <h1 className="font-sans text-sm font-semibold text-foreground leading-snug">{title}</h1>
                 </div>
 
                 <section>
                   <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                    Objective
+                    The bug
                   </h2>
                   <p className="font-sans text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
                     {description}
@@ -421,17 +355,83 @@ export default function CodingSpace({
 
                 <section>
                   <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                    Acceptance Criteria
+                    Tests to pass
                   </h2>
-                  <p className="font-sans text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-                    {acceptanceCriteria}
-                  </p>
+                  <ul className="flex flex-col gap-1.5">
+                    {proofTests.map((t) => {
+                      const status = proofStatus.get(t);
+                      return (
+                        <li key={t} className="flex items-start gap-2 font-mono text-[11px] leading-relaxed">
+                          <span className="mt-0.5 shrink-0">
+                            {status === true ? (
+                              <Check size={12} className="text-emerald-500" />
+                            ) : status === false ? (
+                              <X size={12} className="text-red-500" />
+                            ) : (
+                              <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground/30" />
+                            )}
+                          </span>
+                          <span className={status === true ? "text-emerald-400" : "text-foreground/80"}>{t}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </section>
+
+                {result && (
+                  <section>
+                    <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                      Result
+                    </h2>
+                    <div
+                      className={`rounded border px-3 py-2 font-mono text-xs ${
+                        result.outcome === "passed"
+                          ? "border-emerald-500/40 text-emerald-400"
+                          : result.outcome === "failed"
+                            ? "border-amber-500/40 text-amber-400"
+                            : "border-red-500/40 text-red-400"
+                      }`}
+                    >
+                      {result.outcome === "passed" && "All tests pass ✓"}
+                      {result.outcome === "failed" && "Not there yet — some tests still fail."}
+                      {result.outcome === "error" && `Grader error: ${result.error ?? "see logs"}`}
+                      {result.newFailures.length > 0 && (
+                        <div className="mt-1 text-muted-foreground">
+                          You broke: {result.newFailures.join(", ")}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                {referenceDiff && (
+                  <section>
+                    <h2 className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                      Reference fix
+                    </h2>
+                    <pre className="rounded border border-border bg-card p-3 font-mono text-[10px] text-foreground/90 leading-relaxed overflow-x-auto max-h-64">
+                      {referenceDiff}
+                    </pre>
+                  </section>
+                )}
               </div>
 
-              <div className="border-t border-border p-4">
-                <button className="w-full bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground hover:opacity-90 transition-opacity">
-                  Submit →
+              <div className="border-t border-border p-4 flex gap-2">
+                <button
+                  onClick={onRun}
+                  disabled={busy || loading}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 border border-border px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-card disabled:opacity-50 transition-colors"
+                >
+                  {running && <Loader2 size={12} className="animate-spin" />}
+                  Run tests
+                </button>
+                <button
+                  onClick={onSubmit}
+                  disabled={busy || loading}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
+                >
+                  {submitting && <Loader2 size={12} className="animate-spin" />}
+                  Submit
                 </button>
               </div>
             </>
@@ -446,146 +446,99 @@ export default function CodingSpace({
           )}
         </aside>
 
-        {/* File explorer (code mode only) */}
-        {viewMode === "code" && (
-          <div className="w-[180px] shrink-0 border-r border-border bg-[#1e2227] flex flex-col overflow-hidden">
-            <div className="border-b border-white/[0.06] px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4b5563]">
-              Explorer
-            </div>
-            <div className="flex-1 overflow-y-auto py-1">
-              {fileTree.map((node, i) => (
-                <FileTreeNode
-                  key={node.kind === "file" ? node.path : node.name + i}
-                  node={node}
-                  depth={0}
-                  activeFilePath={activeFilePath}
-                  onOpen={handleOpenFile}
-                />
-              ))}
-            </div>
+        {/* File explorer */}
+        <div className="w-[180px] shrink-0 border-r border-border bg-[#1e2227] flex flex-col overflow-hidden">
+          <div className="border-b border-white/[0.06] px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4b5563]">
+            Explorer
           </div>
-        )}
+          <div className="flex-1 overflow-y-auto py-1">
+            {fileTree.map((node, i) => (
+              <FileTreeNode
+                key={node.kind === "file" ? node.path : node.name + i}
+                node={node}
+                depth={0}
+                activeFilePath={activeFilePath}
+                onOpen={handleOpenFile}
+              />
+            ))}
+          </div>
+        </div>
 
-        {/* Right: Editor / Preview */}
+        {/* Right: Editor */}
         <main className="flex flex-1 flex-col overflow-hidden">
-          {/* Mode toggle */}
-          <div className="flex items-stretch border-b border-border shrink-0 bg-background">
-            <button
-              onClick={() => setViewMode("code")}
-              className={`px-4 py-2.5 font-mono text-xs transition-colors border-r border-border ${
-                viewMode === "code"
-                  ? "bg-[#282c34] text-white border-b-2 border-b-orange"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Code
-            </button>
-            <button
-              onClick={() => setViewMode("preview")}
-              className={`px-4 py-2.5 font-mono text-xs transition-colors border-r border-border ${
-                viewMode === "preview"
-                  ? "bg-[#282c34] text-white border-b-2 border-b-orange"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Preview
-            </button>
-            <div className="ml-auto flex items-center pr-4 font-mono text-[10px] text-muted-foreground/60">
-              {sandpackTemplate}
-            </div>
+          {/* File tabs */}
+          <div className="flex items-stretch border-b border-border overflow-x-auto shrink-0 bg-background">
+            {openTabs.map((path) => {
+              const fileName = path.split("/").pop() ?? path;
+              const isActive = path === activeFilePath;
+              return (
+                <div
+                  key={path}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveFilePath(path)}
+                  className={`group flex cursor-pointer items-center gap-1.5 border-r border-border px-3 py-2.5 font-mono text-xs shrink-0 transition-colors ${
+                    isActive
+                      ? "bg-[#282c34] text-white border-b-2 border-b-orange"
+                      : "text-muted-foreground hover:text-foreground hover:bg-card/60"
+                  }`}
+                >
+                  {fileName}
+                  <button
+                    onClick={(e) => handleCloseTab(path, e)}
+                    className="ml-0.5 rounded p-0.5 opacity-0 transition-all hover:bg-white/10 group-hover:opacity-100"
+                    title="Close"
+                  >
+                    <X size={10} />
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
-          {viewMode === "code" ? (
-            <>
-              {/* File tabs */}
-              <div className="flex items-stretch border-b border-border overflow-x-auto shrink-0 bg-background">
-                {openTabs.map((path) => {
-                  const fileName = path.split("/").pop() ?? path;
-                  const isActive = path === activeFilePath;
-                  const editable = isEditable(path);
-                  return (
-                    <div
-                      key={path}
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveFilePath(path)}
-                      className={`group flex cursor-pointer items-center gap-1.5 border-r border-border px-3 py-2.5 font-mono text-xs shrink-0 transition-colors ${
-                        isActive
-                          ? "bg-[#282c34] text-white border-b-2 border-b-orange"
-                          : "text-muted-foreground hover:text-foreground hover:bg-card/60"
-                      }`}
-                    >
-                      {fileName}
-                      {!editable && (
-                        <Lock size={10} className="text-muted-foreground/50" />
-                      )}
-                      <button
-                        onClick={(e) => handleCloseTab(path, e)}
-                        className="ml-0.5 rounded p-0.5 opacity-0 transition-all hover:bg-white/10 group-hover:opacity-100"
-                        title="Close"
-                      >
-                        <X size={10} />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+          {/* Breadcrumb */}
+          <div className="border-b border-border px-4 py-1 font-mono text-[10px] text-muted-foreground/60 shrink-0 bg-[#282c34]">
+            {activeFilePath ?? ""}
+          </div>
 
-              {/* Breadcrumb */}
-              <div className="border-b border-border px-4 py-1 font-mono text-[10px] text-muted-foreground/60 shrink-0 bg-[#282c34]">
-                {activeFilePath ?? ""}
+          {/* Editor */}
+          <div className="flex-1 overflow-hidden">
+            {loading ? (
+              <div className="flex h-full items-center justify-center gap-2 font-mono text-xs text-muted-foreground">
+                <Loader2 size={14} className="animate-spin" /> Loading files…
               </div>
-
-              {/* Editor */}
-              <div className="flex-1 overflow-hidden">
-                {activeFilePath ? (
-                  <CodeMirror
-                    key={activeFilePath}
-                    value={getFileContent(activeFilePath)}
-                    theme={oneDark}
-                    extensions={extensions}
-                    readOnly={!isEditable(activeFilePath)}
-                    onChange={handleChange}
-                    style={{ height: "100%", fontSize: "13px" }}
-                    height="100%"
-                    basicSetup={{
-                      lineNumbers: true,
-                      foldGutter: true,
-                      highlightActiveLine: true,
-                      highlightActiveLineGutter: true,
-                      autocompletion: false,
-                    }}
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center font-mono text-xs text-muted-foreground">
-                    Select a file from the explorer.
-                  </div>
-                )}
+            ) : loadError ? (
+              <div className="flex h-full items-center justify-center px-6 text-center font-mono text-xs text-red-400">
+                {loadError}
+                <br />
+                Is the grader running (NEXT_PUBLIC_GRADER_URL)?
               </div>
-            </>
-          ) : (
-            <div className="sandpack-fill flex-1 overflow-hidden">
-              <SandpackProvider
-                key={sandpackTemplate}
-                template={sandpackTemplate}
-                files={sandpackFiles}
-                theme="dark"
-                options={{ recompileMode: "delayed", recompileDelay: 300 }}
-              >
-                <SandpackPreview
-                  showOpenInCodeSandbox={false}
-                  showRefreshButton
-                  style={{ height: "100%", width: "100%" }}
-                />
-              </SandpackProvider>
-            </div>
-          )}
+            ) : activeFilePath ? (
+              <CodeMirror
+                key={activeFilePath}
+                value={fileContents[activeFilePath] ?? ""}
+                theme={oneDark}
+                extensions={extensions}
+                readOnly={!isEditable(activeFilePath)}
+                onChange={handleChange}
+                style={{ height: "100%", fontSize: "13px" }}
+                height="100%"
+                basicSetup={{
+                  lineNumbers: true,
+                  foldGutter: true,
+                  highlightActiveLine: true,
+                  highlightActiveLineGutter: true,
+                  autocompletion: false,
+                }}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center font-mono text-xs text-muted-foreground">
+                Select a file from the explorer.
+              </div>
+            )}
+          </div>
         </main>
       </div>
     </div>
   );
-}
-
-function normalizeSandpackPath(path: string): string {
-  return path.startsWith("/") ? path : `/${path}`;
 }

@@ -1,0 +1,31 @@
+{
+  "id": "iamkun/dayjs#3016",
+  "repo": "iamkun/dayjs",
+  "license": "MIT",
+  "issue_title": "fix: preserve unsupported year tokens in format (#3015) (#3016)",
+  "difficulty": "easy",
+  "visible_files": [
+    "src/constant.js",
+    "src/plugin/duration/index.js"
+  ],
+  "tests": [
+    {
+      "path": "test/display.test.js",
+      "kind": "from-pr"
+    },
+    {
+      "path": "test/plugin/duration.test.js",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "d87ead6d113250b0f86483b8a53814b4568fb3d1",
+    "fix_sha": "8fda602beac5abbc64230ddc49085aa532320f26",
+    "image": "node:22",
+    "src_loc_changed": 12,
+    "proof_tests": [
+      "Format Year YY YYYY",
+      "Format formats YYY as YY + Y"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "validatorjs/validator.js#2404",
+  "repo": "validatorjs/validator.js",
+  "license": "MIT",
+  "issue_title": "fix: for #2403 get list of supported countries for passports (#2404)",
+  "difficulty": "easy",
+  "visible_files": [
+    "src/index.js",
+    "src/lib/isPassportNumber.js"
+  ],
+  "tests": [
+    {
+      "path": "test/exports.test.js",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "6e2f08439fce14e655b9e07163547e5167eddf99",
+    "fix_sha": "f73e3f22608b7e8b42aaca427a4399ef8e6deb78",
+    "image": "node:22",
+    "src_loc_changed": 5,
+    "proof_tests": [
+      "Exports should export isPassportNumbers's supported locales"
+    ]
+  }
+}

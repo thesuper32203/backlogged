@@ -27,7 +27,7 @@ export default function HeroSection() {
 
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
-            href="/tickets"
+            href="/challenges"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-11 px-8 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
           >
             Browse tickets

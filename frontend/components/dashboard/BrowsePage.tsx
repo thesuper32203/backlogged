@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import TicketCard from "@/components/shared/TicketCard";
 import AppHeader from "@/components/dashboard/AppHeader";
-import { filterAndSort, type Ticket } from "@/lib/mock-tickets";
+import { filterAndSort, type ChallengeSummary } from "@/lib/challenges";
 
 const PAGE_SIZE = 4;
 
@@ -17,10 +17,10 @@ const SORT_OPTIONS = [
 interface BrowsePageProps {
   mode: "auth" | "public";
   username?: string;
-  tickets: Ticket[];
+  challenges: ChallengeSummary[];
 }
 
-export default function BrowsePage({ mode, username, tickets }: BrowsePageProps) {
+export default function BrowsePage({ mode, username, challenges }: BrowsePageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -44,14 +44,12 @@ export default function BrowsePage({ mode, username, tickets }: BrowsePageProps)
     [router, searchParams]
   );
 
-  const allFiltered: Ticket[] = filterAndSort(tickets, { hideCompleted, sort });
+  const allFiltered = filterAndSort(challenges, { hideCompleted, sort });
   const visible = allFiltered.slice(0, visibleCount);
   const hasMore = visibleCount < allFiltered.length;
 
-  function cardHref(slug: string) {
-    return mode === "auth"
-      ? `/app/tickets/${slug.toLowerCase()}`
-      : `/tickets/${slug.toLowerCase()}`;
+  function cardHref(id: string) {
+    return mode === "auth" ? `/app/challenges/${id}` : `/challenges/${id}`;
   }
 
   return (
@@ -60,7 +58,7 @@ export default function BrowsePage({ mode, username, tickets }: BrowsePageProps)
 
       <main className="mx-auto w-full max-w-[960px] flex-1 px-6 py-10">
         <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
-          <h1 className="font-mono text-sm font-semibold text-foreground">Tickets</h1>
+          <h1 className="font-mono text-sm font-semibold text-foreground">Challenges</h1>
 
           <div className="flex items-center gap-4">
             <label className="flex cursor-pointer items-center gap-2 font-mono text-xs text-muted-foreground">
@@ -92,7 +90,7 @@ export default function BrowsePage({ mode, username, tickets }: BrowsePageProps)
         {allFiltered.length === 0 ? (
           <div className="py-16 text-center">
             <p className="font-mono text-sm text-muted-foreground">
-              No tickets match these filters.{" "}
+              No challenges match these filters.{" "}
               <button
                 onClick={() => router.replace("?", { scroll: false })}
                 className="underline underline-offset-2 hover:text-foreground transition-colors"
@@ -103,21 +101,18 @@ export default function BrowsePage({ mode, username, tickets }: BrowsePageProps)
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {visible.map((ticket) => (
+            {visible.map((challenge) => (
               <TicketCard
-                key={ticket.slug}
-                slug={ticket.slug}
-                difficulty={ticket.difficulty}
-                type={ticket.type}
-                surface={ticket.surface}
-                title={ticket.title}
-                excerpt={ticket.excerpt}
-                files={ticket.files}
-                completed={mode === "auth" ? ticket.completed : false}
-                href={cardHref(ticket.slug)}
-                owner={ticket.owner}
-                repoName={ticket.repoName}
-                repoStars={ticket.repoStars}
+                key={challenge.id}
+                difficulty={challenge.difficulty}
+                language={challenge.language}
+                title={challenge.title}
+                excerpt={challenge.excerpt}
+                files={challenge.files}
+                completed={mode === "auth" ? challenge.completed : false}
+                href={cardHref(challenge.id)}
+                repoFullName={challenge.repoFullName}
+                repoStars={challenge.repoStars}
               />
             ))}
           </div>

@@ -36,7 +36,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && (pathname === "/login" || pathname === "/signup")) {
-    return NextResponse.redirect(new URL("/app/tickets", request.url));
+    return NextResponse.redirect(new URL("/app/challenges", request.url));
   }
 
   return response;

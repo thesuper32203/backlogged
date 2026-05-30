@@ -1,5 +1,29 @@
 # Progress Log
 
+## 2026-05-30 — Frontend rework to challenges + old-pipeline removal (Stages 5–6)
+- Files changed: routes renamed `(app/)tickets/[slug]` → `(app/)challenges/[id]`; new `frontend/lib/challenges.ts` (replaces `mock-tickets.ts`) + `frontend/lib/grader.ts`; rewrote `components/shared/{TicketDetail,TicketCard,CodingSpace}.tsx` + `components/dashboard/BrowsePage.tsx`; updated route links in AppHeader, landing components, auth flows, middleware; `.env.example`, `CLAUDE.md`. Deleted `pipeline/`, `run_pipeline.py`, `requirements.txt`, `mock-tickets.ts`, stray `nul`.
+- Frontend reads `challenges` (+ `repos` join) instead of `tickets`; wording/routes are now "challenge". Removed the Sandpack live-preview pane and the `is_preview` / preview-vs-logic split. `CodingSpace` keeps the CodeMirror editor + file tree, seeds visible files from the grader's `GET /files`, and wires **Run tests** / **Submit** to the grader (per-proof-test pass/fail; reference diff revealed on a pass). Completion derives from `submissions.outcome='passed'`.
+- Verified: `tsc --noEmit` clean for the Node toolchain and the frontend; `next dev` compiles ("Ready"). A live browser snapshot of `/challenges` was blocked by a Next 16 single-instance dev-server lock under the preview harness (environmental) — left for manual UI testing.
+- Stage 6: removed the retired Python synthetic-ticket pipeline and refreshed `CLAUDE.md`. Stale design docs (arch-overview, BACKLOGGED_PIPELINE, backend/frontend-execution, mvp-scope, page-ticket-workspace, blueprint-contradictions, rules) flagged for a follow-up refresh.
+
+## 2026-05-30 — Publisher + Docker grader (Stages 3–4)
+- Files changed: `packages/publisher/src/publish.ts` (new), `packages/grader/src/{types,env,db,ensureImage,grade,server}.ts` (new), `packages/validator/src/{validator,runner,discover,spike}.ts` (path-decode + exports + typing), `package.json`, `tsconfig.json`
+- **Publisher** (`npm run publish`): reads `out/challenge-*.json`, re-derives each repo's profile via `detectProfile()` on a cached clone + GitHub repo metadata, captures `reference_diff` (challenge field or `git diff` fallback), and upserts `repos`/`challenges`/`challenge_solutions` with the service-role key. Verified: seeded 3 repos (dayjs/jest, validator.js/mocha, zustand/vitest) + 14 unique challenges (16 files, 2 dup fix-shas collapsed by the `(repo_id, fix_sha)` upsert).
+- **Grader** (`npm run grader`, Hono): `POST /api/challenges/:id/run` and `/submit`, `GET /api/challenges/:id/files/:path`. Builds one Docker image per `(repo, lockfile-hash)` with `node_modules` baked in (`ensureImage`), overlays the user's edited source + the fixed test files onto the broken snapshot, runs the real test command once, and compares failing titles to `proof_tests`. `/submit` records a `submissions` row and reveals `reference_diff` only on pass. Reuses validator internals (`dockerCp`, `between`, `failingTitles`, `git`).
+- Fixed a latent bug in the vendored code: `new URL(import.meta.url).pathname` percent-encodes the space in "VSCode projects", breaking `OUT_DIR`/`ROOT`/clone cache — wrapped in `decodeURIComponent`. Also annotated `spawnSync` results as `SpawnSyncReturns<string>` so the toolchain passes `tsc --noEmit` cleanly.
+- Grader code is type-clean; the live RED→GREEN grade still needs a running Docker engine (deferred — grader is designed to run on a Docker host, not Vercel).
+
+## 2026-05-30 — Vendor the issuecode pipeline (Stage 2)
+- Files changed: `packages/validator/**` (new, vendored), `package.json` (new root), `tsconfig.json` (new root), `.gitignore`
+- Vendored the issuecode mining pipeline (validator/runner/discover/auto/mine/spike + 17 example challenge JSONs) into `packages/validator/`. Added a root Node toolchain `package.json` (`type:module`, `node>=22.6`, scripts auto/mine/spike/publish/grader) and `tsconfig.json`; the `frontend/` Next app stays standalone.
+- Applied PRD §10 to `runner.ts`: each challenge JSON now carries a top-level `reference_diff` (`git diff broken_sha fix_sha`) so downstream never needs the local clone.
+- Requires Node ≥22.6 (machine had v20; switched to installed 22.14.0 via nvm). The mining pipeline uses only Node built-ins — no npm install needed to mine. Verified `runner.ts` imports cleanly under `--experimental-strip-types`.
+
+## 2026-05-30 — Replace ticket-gen with issuecode pipeline: DB migration (Stage 1)
+- Files changed: `migrations/20260530_replace_tickets_with_challenges.sql` (new), `frontend/lib/supabase/database.types.ts` (new)
+- Switching from AI-synthesized tickets to the deterministic issuecode mined-challenge pipeline. Dropped the old synthetic-ticket tables (`tickets`, `ticket_files`, `test_cases`, `scenarios`, `scenario_checks`, `completed_tickets`, old `submissions`, old `repos`) and recreated `repos`/`challenges`/`challenge_solutions`/`submissions` per the pipeline's IMPLEMENTATION_PRD §3. `profiles` (user accounts) kept untouched. Completion is now derived from `submissions.outcome='passed'` (no `completed_tickets` table).
+- Applied via Supabase MCP `apply_migration` (project `qsechzxozitczvbebjao`); regenerated TS types. RLS: public read on repos + published challenges; users read/insert own submissions; `challenge_solutions` has no read policy (service-role only). This also fixed the prior critical "RLS disabled on public.repos" advisory.
+
 ## 2026-05-29 — Frontend repo sourcing for Sandpack
 - Files changed: `pipeline/search.py`, `pipeline/fetcher.py`, `run_pipeline.py`
 - Added `--frontend`, `--dry-run`, `--limit` flags to `run_pipeline.py` for safe candidate scouting
