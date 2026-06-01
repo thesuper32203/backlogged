@@ -18,10 +18,17 @@ export default function GitHubButton({
   label = "Continue with GitHub",
 }: GitHubButtonProps) {
   async function handleClick() {
-    await authClient.signIn.social({
+    const { error } = await authClient.signIn.social({
       provider: "github",
       callbackURL: "/app/challenges",
     });
+    if (error) {
+      console.error("[auth] GitHub sign-in failed:", error);
+      alert(
+        error.message ??
+          "GitHub sign-in is unavailable. Check GITHUB_CLIENT_ID/SECRET."
+      );
+    }
   }
 
   return (

@@ -33,10 +33,17 @@ export default function GoogleButton({
   label = "Continue with Google",
 }: GoogleButtonProps) {
   async function handleClick() {
-    await authClient.signIn.social({
+    const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: "/app/challenges",
     });
+    if (error) {
+      console.error("[auth] Google sign-in failed:", error);
+      alert(
+        error.message ??
+          "Google sign-in is unavailable. Check GOOGLE_CLIENT_ID/SECRET."
+      );
+    }
   }
 
   return (
