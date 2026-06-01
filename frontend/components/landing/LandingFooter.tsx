@@ -37,7 +37,7 @@ export default function LandingFooter() {
                 href="/challenges"
                 className="text-sm transition-opacity hover:opacity-60"
               >
-                Browse tickets
+                Browse challenges
               </a>
               <a
                 href="#how-it-works"

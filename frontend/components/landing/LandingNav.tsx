@@ -29,7 +29,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
             href="/challenges"
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
           >
-            Browse tickets
+            Browse challenges
           </Link>
           {isAuthenticated ? (
             <Link
@@ -74,7 +74,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
             className="py-2 text-sm text-foreground"
             onClick={() => setMobileOpen(false)}
           >
-            Browse tickets
+            Browse challenges
           </Link>
           {isAuthenticated ? (
             <Link

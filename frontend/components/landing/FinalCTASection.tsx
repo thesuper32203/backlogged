@@ -16,7 +16,7 @@ export default function FinalCTASection() {
           href="/challenges"
           className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-11 px-8 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
         >
-          Browse tickets →
+          Browse challenges →
         </Link>
       </div>
     </section>
