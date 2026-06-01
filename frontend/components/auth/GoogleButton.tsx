@@ -50,7 +50,7 @@ export default function GoogleButton({
     <button
       type="button"
       onClick={handleClick}
-      className="flex h-10 w-full items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+      className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
     >
       <GoogleIcon />
       {label}
