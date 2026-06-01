@@ -1,7 +1,5 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
-
 /** Base URL of the Docker grader service (separate origin; see .env.example). */
 const BASE = process.env.NEXT_PUBLIC_GRADER_URL ?? "";
 
@@ -20,11 +18,12 @@ export interface GradeResponse {
   error?: string;
 }
 
+// TODO(auth-migration): submissions are no longer tied to a user here. The grader
+// previously received a Supabase JWT to identify the user. With Better Auth, the
+// submit flow should go through a Next.js server action that reads the session and
+// passes the user id to the grader (or persists the submission server-side).
 async function authHeaders(): Promise<Record<string, string>> {
-  const supabase = createClient();
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return {};
 }
 
 /** Fetch a visible file's broken-snapshot contents to seed the editor. */

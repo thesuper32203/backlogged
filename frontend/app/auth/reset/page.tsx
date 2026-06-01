@@ -7,7 +7,13 @@ export const metadata: Metadata = {
   robots: "noindex,nofollow",
 };
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  const { token } = await searchParams;
+
   return (
     <AuthShell
       helperLinks={
@@ -18,7 +24,7 @@ export default function ResetPasswordPage() {
         </>
       }
     >
-      <ResetPasswordForm />
+      <ResetPasswordForm token={token ?? ""} />
     </AuthShell>
   );
 }

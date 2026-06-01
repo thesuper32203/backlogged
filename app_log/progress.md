@@ -1,5 +1,14 @@
 # Progress Log
 
+## 2026-06-01 — Migrate Supabase Auth → Better Auth
+- Files (new): frontend/lib/auth.ts, frontend/lib/auth-client.ts, frontend/lib/session.ts, frontend/lib/supabase/admin.ts, frontend/app/api/auth/[...all]/route.ts, migrations/20260601_repoint_fks_to_better_auth.sql
+- Files (edit): frontend/app/actions/auth.ts, frontend/proxy.ts, frontend/components/auth/{GoogleButton,SignupForm,ResetPasswordForm}.tsx, frontend/app/auth/reset/page.tsx, frontend/app/app/challenges/{page,[id]/page,[id]/code/page}.tsx, frontend/lib/grader.ts, frontend/lib/supabase/database.types.ts, .env.example, frontend/.env.local, frontend/package.json
+- Files (removed): frontend/lib/supabase/middleware.ts, frontend/app/auth/callback/route.ts
+- Replaced Supabase Auth with Better Auth (1.6.13) using the built-in Kysely/pg adapter over the existing Supabase Postgres (DATABASE_URL). emailAndPassword + conditional Google provider + Resend verify/reset emails (lazy, no-op without RESEND_API_KEY) + nextCookies() plugin. Server actions rewritten to auth.api.*; proxy.ts gates /app via getSessionCookie, real validation via auth.api.getSession (lib/session.ts).
+- Ran `npx @better-auth/cli migrate` against the session-mode :5432 connection (created user/session/account/verification). SQL migration repointed submissions.user_id + profiles.id (uuid→text) to public."user"(id), dropped obsolete auth.uid() RLS policies; user-scoped reads now use a service-role admin client gated on the Better Auth session.
+- Verified: tsc clean; get-session 200; email/password signup creates a text-id user row; proxy redirects unauthenticated /app; signup page shows Name field. Pending user creds: GOOGLE_CLIENT_ID/SECRET + RESEND_API_KEY (full login blocked until verification email can send).
+- Follow-up: grader submissions no longer carry a user id (Supabase JWT removed) — TODO in frontend/lib/grader.ts.
+
 ## 2026-05-30 — Frontend rework to challenges + old-pipeline removal (Stages 5–6)
 - Files changed: routes renamed `(app/)tickets/[slug]` → `(app/)challenges/[id]`; new `frontend/lib/challenges.ts` (replaces `mock-tickets.ts`) + `frontend/lib/grader.ts`; rewrote `components/shared/{TicketDetail,TicketCard,CodingSpace}.tsx` + `components/dashboard/BrowsePage.tsx`; updated route links in AppHeader, landing components, auth flows, middleware; `.env.example`, `CLAUDE.md`. Deleted `pipeline/`, `run_pipeline.py`, `requirements.txt`, `mock-tickets.ts`, stray `nul`.
 - Frontend reads `challenges` (+ `repos` join) instead of `tickets`; wording/routes are now "challenge". Removed the Sandpack live-preview pane and the `is_preview` / preview-vs-logic split. `CodingSpace` keeps the CodeMirror editor + file tree, seeds visible files from the grader's `GET /files`, and wires **Run tests** / **Submit** to the grader (per-proof-test pass/fail; reference diff revealed on a pass). Completion derives from `submissions.outcome='passed'`.

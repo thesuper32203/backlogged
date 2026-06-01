@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 
 function GoogleIcon() {
   return (
@@ -33,12 +33,9 @@ export default function GoogleButton({
   label = "Continue with Google",
 }: GoogleButtonProps) {
   async function handleClick() {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
+    await authClient.signIn.social({
       provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+      callbackURL: "/app/challenges",
     });
   }
 

@@ -17,6 +17,7 @@ export default function SignupForm() {
       <h1 className="text-xl font-semibold text-foreground">Create your account</h1>
 
       <form action={action} className="flex flex-col gap-4">
+        <AuthInput label="Name" name="name" type="text" placeholder="Ada Lovelace" />
         <AuthInput label="Email" name="email" type="email" placeholder="you@example.com" />
         <PasswordInput id="password" name="password" />
 

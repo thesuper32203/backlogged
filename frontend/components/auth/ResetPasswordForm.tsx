@@ -5,7 +5,7 @@ import { updatePassword } from "@/app/actions/auth";
 import PasswordInput from "./PasswordInput";
 import InlineError from "./InlineError";
 
-export default function ResetPasswordForm() {
+export default function ResetPasswordForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState(updatePassword, undefined);
 
   return (
@@ -13,6 +13,7 @@ export default function ResetPasswordForm() {
       <h1 className="text-xl font-semibold text-foreground">Set a new password</h1>
 
       <form action={action} className="flex flex-col gap-4">
+        <input type="hidden" name="token" value={token} />
         <PasswordInput label="New password" id="new-password" name="password" />
         <PasswordInput label="Confirm new password" id="confirm-password" name="confirm" />
 
