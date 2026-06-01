@@ -1,371 +1,165 @@
-# backlogged — Backend Execution
+# backlogged — Grader Service (Execution Engine)
 
-> **v2 — not built yet.** This doc describes infrastructure that is deferred past MVP. See [mvp-scope.md](mvp-scope.md) — v1 ships frontend tickets only. The design here is captured so it's ready when backend and full-stack tickets enter the build queue, and so the schema and pipeline output don't drift from what's planned. Nothing in this doc should be implemented until MVP is shipped.
+> Formerly "Backend Execution / Judge0." **Judge0 is gone.** Every challenge — regardless
+> of stack — is graded the same way: the user's edited source files are overlaid onto the
+> challenge's broken snapshot and the repo's **real test suite** is run in Docker. There
+> is no `frontend`/`backend`/`fullstack` distinction, no stdin/stdout or HTTP test-case
+> shapes, and no mock-API contract.
 
 ## Overview
 
-This doc covers two ticket types:
+The grader (`packages/grader/`) is a **Hono HTTP service** that runs on a Docker-capable
+host (not Vercel). The frontend reaches it via `NEXT_PUBLIC_GRADER_URL`. It:
 
-- **Backend tickets** — the user edits server-side code. Submissions run in Judge0, an isolated container engine. Tests are either stdin/stdout pairs or HTTP requests against the user's running server.
-- **Full-stack tickets** — backend + frontend in sequence. Backend phase must pass before frontend phase starts. Frontend phase uses a mock API (not the user's real backend) whose response body matches what the backend test cases expect.
+- seeds the editor with the broken-snapshot contents of visible files,
+- runs an iterative "run my tests" grade that records nothing,
+- runs a final "submit" grade that records a `submissions` row and reveals the reference
+  diff on a pass.
 
-The file-delivery and editor layer is shared with all ticket types and lives in [file-routing.md](file-routing.md). Frontend execution lives in [frontend-execution.md](frontend-execution.md). The high-level architecture lives in [arch-overview.md](arch-overview.md).
+It reads `challenge_solutions` and writes `submissions` with the **service-role key**;
+the browser only ever sees the reference diff *after* a passing submission. It verifies
+the caller via their Better Auth bearer token (Supabase `auth.getUser`).
+
+Schema for the tables referenced here lives in [file-routing.md](file-routing.md).
 
 ---
 
-## Why Judge0
+## HTTP API (`packages/grader/src/server.ts`)
 
-Judge0 is an open-source code execution API built for this use case. Each submission runs in an isolated container with configurable time and memory limits. It supports 60+ languages including Python, Java, JavaScript (Node), Go, C/C++, and more.
+```
+GET  /health                              → { ok: true }
 
-The alternative would be running user code directly on the API server with a homegrown sandbox. That path is a security disaster waiting to happen. Judge0 has already solved the isolation problem.
+GET  /api/challenges/:id/files/:path      → broken-snapshot file contents
+     (404 if :path ∉ challenge.visible_files; uses `git show <broken_sha>:<path>`)
 
----
+POST /api/challenges/:id/run              → grade only, records nothing
+     Authorization: Bearer <session>      body: { files: { "<path>": "<contents>" } }
 
-## Self-Hosting Judge0
-
-```bash
-git clone https://github.com/judge0/judge0
-cd judge0
-docker-compose up -d
+POST /api/challenges/:id/submit           → grade, insert submissions, reveal diff on pass
+     Authorization: Bearer <session>      body: { files: { "<path>": "<contents>" } }
 ```
 
-Judge0 will be available at `http://localhost:2358`. In production, it runs on a Fly.io VM in a private network — users never hit it directly. See the hosting row in the tech stack table in [arch-overview.md](arch-overview.md).
+CORS origin comes from `GRADER_CORS_ORIGIN` / `NEXT_PUBLIC_SITE_URL` (default `*`).
+Port comes from `GRADER_PORT` (default `8787`).
 
-Judge0 is a 4-container app (server, worker, its own Postgres, Redis). 256MB of RAM is not enough — plan for a `shared-cpu-1x@1024MB` or `2048MB` Fly VM (~$5–10/mo) once this is deployed.
+`/submit` writes:
 
----
-
-## Submitting Code
-
-```javascript
-const JUDGE0_URL = process.env.JUDGE0_URL; // your self-hosted instance
-
-const LANGUAGE_IDS = {
-  python:     71,
-  java:       62,
-  javascript: 93,  // Node.js 18
-  cpp:        54,
-  go:         95,
-};
-
-async function executeCode({ language, code, stdin, expectedOutput }) {
-  const submission = await fetch(`${JUDGE0_URL}/submissions?wait=true`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      language_id:     LANGUAGE_IDS[language],
-      source_code:     Buffer.from(code).toString('base64'),
-      stdin:           Buffer.from(stdin).toString('base64'),
-      expected_output: Buffer.from(expectedOutput).toString('base64'),
-      cpu_time_limit:  5,      // seconds
-      memory_limit:    128000, // KB
-    }),
-  }).then(r => r.json());
-
-  return {
-    status:         submission.status.description,
-    passed:         submission.status.id === 3,  // 3 = Accepted
-    stdout:         atob(submission.stdout ?? ''),
-    stderr:         atob(submission.stderr ?? ''),
-    compileOutput:  atob(submission.compile_output ?? ''),
-    time:           submission.time,
-    memory:         submission.memory,
-  };
-}
+```js
+await admin.from('submissions').insert({
+  challenge_id, user_id,
+  files,
+  outcome,                                  // 'passed' | 'failed' | 'error'
+  fixed_proof_tests: result.proofTests.filter(p => p.passed).map(p => p.title),
+  failing_titles:    result.newFailures,
+  duration_ms:       result.durationMs,
+  runner_log_tail:   result.log.slice(-2000),
+});
+const referenceDiff = result.outcome === 'passed' ? await loadReferenceDiff(id) : null;
 ```
 
 ---
 
-## Test Case Format
+## Image Build & Cache (`packages/grader/src/ensureImage.ts`)
 
-Backend test cases are stored per ticket in the `test_cases` table (schema in [file-routing.md](file-routing.md)).
+Built lazily on the first grade for an uncached image, keyed by **(repo,
+lockfile-hash)** so `node_modules` is baked in once and per-grade overlays stay cheap:
 
-Every row is `{ kind, payload, hidden, sort_order }`. The grader dispatches by `kind`. The CHECK constraint in the schema (see [file-routing.md](file-routing.md)) rejects malformed payloads at write time so the grader never sees a bad row.
+1. `ensureClone` — reuse the validator's `.cache/repos` clone.
+2. Extract the **broken snapshot** (`git archive <broken_sha>` → tar) to
+   `build/repo-source/<repo-slug>/`.
+3. `lockHash` — sha1 of `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` (first 12
+   chars), or `nolock`. Image tag: `issuecode-<repo-slug>:<lockHash>`.
+4. If the image doesn't exist, generate a Dockerfile from `repos.profile` and build it:
 
-### `kind = 'stdio'` — stdin/stdout tickets
-
-```json
-{
-  "testCases": [
-    { "id": 1, "kind": "stdio", "hidden": false, "sort_order": 0,
-      "payload": { "input": "5",    "expected": "10"   } },
-    { "id": 2, "kind": "stdio", "hidden": false, "sort_order": 1,
-      "payload": { "input": "0",    "expected": "0"    } },
-    { "id": 3, "kind": "stdio", "hidden": false, "sort_order": 2,
-      "payload": { "input": "-3",   "expected": "-6"   } },
-    { "id": 4, "kind": "stdio", "hidden": true,  "sort_order": 3,
-      "payload": { "input": "1000", "expected": "2000" } }
-  ]
-}
+```dockerfile
+FROM <profile.image>          # e.g. node:18
+WORKDIR /work
+COPY . /work/
+RUN <profile.installCmd>      # npm/yarn/pnpm install
+RUN <profile.buildCmd> || true   # only if the profile needs a build
 ```
 
-### `kind = 'http'` — API endpoint tickets
-
-For tickets where the user is building a route:
-
-```json
-{
-  "testCases": [
-    {
-      "id": 1,
-      "kind": "http",
-      "hidden": false,
-      "sort_order": 0,
-      "payload": {
-        "request": {
-          "method":  "GET",
-          "path":    "/api/dashboard",
-          "headers": {},
-          "body":    null
-        },
-        "expected_status": 200,
-        "expected_body": {
-          "revenue": 42000,
-          "users":   318
-        }
-      }
-    }
-  ]
-}
-```
-
-For HTTP tests the grader starts the user's server in a Judge0 container, sends `payload.request` using a test harness script, and compares the response status to `payload.expected_status` and body to `payload.expected_body`.
-
-Adding a new kind later (e.g. `grpc`, `cli`) costs one CHECK branch + one grader dispatch arm — no schema migration.
+5. Record `image_tag` + `image_built_at` on every challenge in that repo.
 
 ---
 
-## Running All Test Cases
+## Grading a Submission (`packages/grader/src/grade.ts`)
 
-```javascript
-async function runBackendTicket(ticket, code) {
-  const results = await Promise.all(
-    ticket.testCases.map(async tc => {
-      let result;
-      if (tc.kind === 'stdio') {
-        result = await executeCode({
-          language:       ticket.language,
-          code,
-          stdin:          tc.payload.input,
-          expectedOutput: tc.payload.expected,
-        });
-      } else if (tc.kind === 'http') {
-        result = await executeHttpTest({
-          language:       ticket.language,
-          code,
-          request:        tc.payload.request,
-          expectedStatus: tc.payload.expected_status,
-          expectedBody:   tc.payload.expected_body,
-        });
-      } else {
-        throw new Error(`unknown test_case kind: ${tc.kind}`);
-      }
-      return { ...tc, result };
-    })
-  );
-
-  const passed = results.filter(r => r.result.passed).length;
-  return { results, passed, total: results.length };
-}
+```
+loadChallenge(id)            → challenge row joined with repos.profile
+ensureImage(c)               → image tag (build once, then cached)
+ensureClone(c)               → local repo clone for `git show`
+buildOverlay(c, repo, files) → temp dir = user's edited files
+                               + the FIXED test files (git show fix_sha:<test path>)
+docker create --network=none --memory=2g --cpus=1.5  <imageTag>  bash -c <gradeScript>
+docker cp <overlay>/. <container>:/work     # overlay onto the baked broken snapshot
+docker start -a                              # 60s timeout
 ```
 
-`executeHttpTest` boots the user's server in a Judge0 container, fires `payload.request`, and compares status + body to the expected values. The dispatch table grows by one arm per new `kind`.
+The grade script (single run — deps already baked) optionally rebuilds, runs the test
+files once, and dumps a clean JSON report:
+
+```sh
+set +e
+cd /work
+<buildCmd?>
+<testCmd> --reporter json > /tmp/out.json 2>/tmp/run.err   # mocha shown; jest/vitest use --json/--outputFile
+echo "__EXIT__=$?"
+echo "::JSON_BEGIN::"; cat /tmp/out.json; echo "::JSON_END::"
+```
+
+Then it parses the failing-title set and computes the result:
+
+```js
+const fails = failingTitles(report, reporter);            // null on parse failure → outcome 'error'
+const proofTests = c.proof_tests.map(t => ({ title: t, passed: !fails.has(t) }));
+const newFailures = [...fails].filter(t => !c.proof_tests.includes(t));
+const outcome = proofTests.every(pt => pt.passed) && newFailures.length === 0
+  ? 'passed'
+  : 'failed';
+```
+
+`GradeResult = { outcome, proofTests[{title,passed}], newFailures[], durationMs, log }`.
+
+### Why overlay the fixed test files
+
+The proof tests were added in the maintainer's PR. The image is built from the **broken**
+snapshot, which predates them — so the grader overlays the fixed test files (`git show
+fix_sha:<test path>`) alongside the user's edited source. The user's edit is graded
+against the same tests the maintainer's fix had to pass.
 
 ---
 
-## Hidden Test Cases
+## Determinism & Isolation
 
-Hidden test cases run on every submission but their expected output is never sent to the client. Store them server-side only. When returning results to the client:
-
-```javascript
-function sanitizeForClient(testCase) {
-  if (testCase.hidden) {
-    return {
-      ...testCase,
-      expected: null,  // never send this to the client
-    };
-  }
-  return testCase;
-}
-```
-
-The client shows the user whether they passed or failed, but not what the expected output was.
-
----
-
-## Full-Stack Tickets
-
-### Execution Order
-
-Full-stack tickets have two phases that run sequentially. The frontend phase only starts if the backend phase passes completely. This ensures the user has correctly implemented the API contract before testing the display logic.
-
-```
-Phase 1: Backend (Judge0)
-  ├── All test cases run
-  ├── If any fail → stop, show backend results, frontend locked
-  └── If all pass → unlock Phase 2
-
-Phase 2: Frontend (Sandpack + Scenarios)
-  ├── Scenarios run with mocked API
-  │   (mock response matches what backend was supposed to return)
-  └── DOM checks validate correct display
-```
-
-The frontend phase uses the same scenario machinery documented in [frontend-execution.md](frontend-execution.md).
-
-### Ticket Config
-
-```json
-{
-  "ticketId": "TICK-201",
-  "type": "fullstack",
-  "title": "Build the dashboard API and wire it to the frontend",
-  "files": [
-    { "path": "api/routes/dashboard.py",             "editable": true  },
-    { "path": "api/models/metrics.py",               "editable": false },
-    { "path": "frontend/src/pages/Dashboard.jsx",    "editable": true  },
-    { "path": "frontend/src/pages/Dashboard.css",    "editable": true  },
-    { "path": "frontend/src/components/StatCard.jsx","editable": false }
-  ],
-  "sandpackTemplate": "react",
-  "backend": {
-    "language": "python",
-    "testCases": [
-      {
-        "id": 1,
-        "kind": "http",
-        "hidden": false,
-        "sort_order": 0,
-        "payload": {
-          "request": { "method": "GET", "path": "/api/dashboard" },
-          "expected_status": 200,
-          "expected_body": { "revenue": 42000, "users": 318, "growth": 12.4 }
-        }
-      },
-      {
-        "id": 2,
-        "kind": "http",
-        "hidden": true,
-        "sort_order": 1,
-        "payload": {
-          "request": {
-            "method":  "GET",
-            "path":    "/api/dashboard",
-            "headers": { "X-Force-Error": "true" }
-          },
-          "expected_status": 500
-        }
-      }
-    ]
-  },
-  "frontend": {
-    "scenarios": [
-      {
-        "name": "Dashboard renders all metrics",
-        "mockApi": {
-          "status": 200,
-          "body": { "revenue": 42000, "users": 318, "growth": 12.4 }
-        },
-        "action": { "type": "load" },
-        "checks": [
-          { "selector": "#revenue",    "type": "contains", "text": "42000", "label": "#revenue shows 42000"   },
-          { "selector": "#user-count", "type": "contains", "text": "318",   "label": "#user-count shows 318"  },
-          { "selector": "#growth",     "type": "contains", "text": "12.4",  "label": "#growth shows 12.4"     },
-          { "selector": "#error",      "type": "hidden",                    "label": "#error hidden on success"}
-        ]
-      },
-      {
-        "name": "API failure shows error state",
-        "mockApi": {
-          "status": 500,
-          "body": {}
-        },
-        "action": { "type": "load" },
-        "checks": [
-          { "selector": "#error",   "type": "visible",        "label": "#error visible on 500"     },
-          { "selector": "#revenue", "type": "empty-or-hidden", "label": "#revenue cleared on error" }
-        ]
-      }
-    ]
-  }
-}
-```
-
-Note that the `mockApi.body` in the frontend scenario matches the `expected_body` of the corresponding backend test case. The pipeline is responsible for keeping that contract aligned when it generates a full-stack ticket — if they drift, the user can pass backend tests but the frontend scenario will fail against a body the backend never produced. See Risk 8 in `blueprint-contradictions.md` for the ingestion-time assertion that enforces this.
-
-### Grading Full-Stack Tickets
-
-A full-stack submission reads from **two independent tables** (`test_cases` and `scenarios`) and runs them in sequence. There is no joined "full-stack test row" — the `tickets.surface` column tells the orchestrator to load both.
-
-```
-POST /api/tickets/:slug/submit            ── surface = 'fullstack'
-   │
-   ├─ Split submitted files into backend vs frontend by ticket_files paths
-   │
-   ├─ Phase 1: Backend
-   │    SELECT kind, payload, hidden FROM test_cases
-   │     WHERE ticket_id = $1 ORDER BY sort_order;
-   │
-   │    Dispatch each row by kind (stdio → executeCode, http → executeHttpTest).
-   │    If any test fails → return early. Phase 2 does NOT run.
-   │
-   ├─ Phase 2: Frontend  (only reached if every backend test passed)
-   │    SELECT s.*, json_agg(c.*) AS checks
-   │      FROM scenarios s
-   │      JOIN scenario_checks c ON c.scenario_id = s.id
-   │     WHERE s.ticket_id = $1
-   │     GROUP BY s.id ORDER BY s.sort_order;
-   │
-   │    Playwright headless, mock fetch returns scenario.mock_api
-   │    (mock body equals what backend was supposed to return — pipeline contract).
-   │
-   └─ Persist one submissions row with results = { backend: [...], frontend: [...] }
-```
-
-
-```javascript
-async function gradeFullStackTicket(ticket, submission) {
-  const { backendFiles, frontendFiles } = splitSubmission(submission, ticket.files);
-
-  // Phase 1: Backend
-  const backendResults = await runBackendTicket(ticket.backend, backendFiles);
-  if (backendResults.passed < backendResults.total) {
-    return {
-      phase:    'backend',
-      complete: false,
-      backend:  backendResults,
-      frontend: null,
-    };
-  }
-
-  // Phase 2: Frontend
-  const frontendResults = await runFrontendScenarios(ticket.frontend.scenarios, frontendFiles);
-
-  return {
-    phase:    'frontend',
-    complete: frontendResults.every(s => s.passed),
-    backend:  backendResults,
-    frontend: frontendResults,
-  };
-}
-```
+- **No network** in the grade container (`--network=none`) — challenges whose tests need
+  network/DB are filtered out upstream by the pipeline.
+- Resource caps: `--memory=2g --cpus=1.5`, 60-second hard timeout (kills runaway/
+  infinite-loop submissions; surfaces as `outcome: 'error'`).
+- Same files → same image → same test run → same proof-test result. No randomness, no
+  wall-clock dependence in the grading path.
 
 ---
 
 ## Environment Variables
 
 ```env
-JUDGE0_URL=http://your-judge0-instance:2358
-JUDGE0_API_KEY=optional_if_auth_enabled
+SUPABASE_URL= / NEXT_PUBLIC_SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=        # reads challenge_solutions, writes submissions (bypasses RLS)
+SUPABASE_ANON_KEY= / NEXT_PUBLIC_SUPABASE_ANON_KEY=   # verifies the user's bearer token
+GRADER_PORT=8787
+GRADER_CORS_ORIGIN= / NEXT_PUBLIC_SITE_URL=
 ```
 
-`DATABASE_URL` lives in [file-routing.md](file-routing.md) since the schema is shared.
+Start with `npm run grader`.
 
 ---
 
 ## Key Rules
 
-- Judge0 runs in a private network. Never expose it publicly.
-- Hidden test cases are stored and evaluated server-side only. The expected output is never sent to the client.
-- The frontend phase of a full-stack ticket uses a mock API, not the user's actual backend. The mock body must match the contract defined in the backend test cases — the pipeline owns this alignment.
-- If the backend phase fails, the frontend phase does not run. Don't surface a partial frontend result; the contract isn't valid yet.
+- The grader runs on a Docker-capable host. It is **not** deployable to Vercel.
+- It holds the service-role key; the browser never reads `challenge_solutions` or writes
+  `submissions` directly.
+- Test files are overlaid server-side and never sent to the client.
+- `reference_diff` is returned only on a passing `/submit`, never from `/run`.
+- A submission is recorded only on `/submit`. `/run` grades but records nothing.

@@ -1,266 +1,144 @@
-# backlogged — Frontend Execution
+# backlogged — In-Browser Editor & Run Loop
 
 ## Overview
 
-This doc covers how frontend tickets run and how they are graded. The file-delivery and editor layer is shared with all ticket types and lives in [file-routing.md](file-routing.md). The full system architecture and ticket-type breakdown live in [arch-overview.md](arch-overview.md).
+This doc covers the client side of solving a challenge: loading the visible files into
+the editor, the iterative "run my tests" loop, and rendering grade results. The file/
+submission contract lives in [file-routing.md](file-routing.md); the execution engine
+lives in [backend-execution.md](backend-execution.md) (the Docker grader).
 
-Frontend tickets are the only ticket type that ships in MVP — see [mvp-scope.md](mvp-scope.md). The execution model is:
+> **No Sandpack, no in-browser bundling, no client-side grading.** The browser is an
+> editor only. Correctness is always decided by the grader running the repo's real test
+> suite in Docker. The retired Sandpack + Playwright + scenario model is gone.
 
-1. The user edits files in the workspace editor (CodeMirror tabs).
-2. Sandpack renders a live preview in the browser while the user works.
-3. On submit, the server runs each scenario in Playwright headless against the user's submitted files.
-4. Each scenario injects a mock `fetch`, performs an action, and inspects the DOM.
-5. Per-check pass/fail results are written to the `submissions` table. If every check passes, the ticket is marked complete.
+The model is:
 
----
-
-## Why Sandpack
-
-Sandpack (by CodeSandbox) runs a full dev environment in the browser. It handles npm installs, module bundling, and hot reload without a server. It works for plain HTML/CSS/JS and for React, Vue, Svelte, or any other framework — the execution path is identical, only the template changes.
-
-This gives the live preview during editing for free. The same files Sandpack consumes are also what the server-side grader uses, so there is no divergence between "what the user sees" and "what gets graded."
-
----
-
-## Setup
-
-```bash
-npm install @codesandbox/sandpack-react
-```
+1. The workspace loads each `visible_file` at its **broken-snapshot** contents from the
+   grader (`GET /api/challenges/:id/files/:path`).
+2. The user edits the files in **CodeMirror** tabs.
+3. **Run** posts the edited files to `POST /api/challenges/:id/run` — the grader runs the
+   real tests in Docker and returns per-proof-test pass/fail. Nothing is recorded.
+4. **Submit** posts to `POST /api/challenges/:id/submit` — same grade, but it records a
+   `submissions` row and, on a pass, returns the maintainer `reference_diff`.
 
 ---
 
-## Rendering the Editor + Preview
+## Loading Files Into the Editor
 
-```jsx
-import { Sandpack } from '@codesandbox/sandpack-react';
-
-function FrontendRunner({ ticketFiles, template }) {
-  // Convert your file map to Sandpack's format
-  const sandpackFiles = {};
-  for (const [path, file] of Object.entries(ticketFiles)) {
-    sandpackFiles[path] = {
-      code:     file.content,
-      readOnly: !file.editable,
-    };
-  }
-
-  return (
-    <Sandpack
-      template={template}   // 'react' | 'vue' | 'vanilla' | 'static'
-      files={sandpackFiles}
-      options={{
-        showNavigator:  true,
-        showLineNumbers: true,
-        editorHeight:   '100%',
-        layout:         'preview',   // editor left, preview right
-      }}
-      theme="dark"
-    />
+```js
+// visible_files comes from the challenge row; seed each from the broken snapshot.
+async function loadVisibleFile(graderUrl, challengeId, path) {
+  const res = await fetch(
+    `${graderUrl}/api/challenges/${challengeId}/files/${encodeURIComponent(path)}`,
   );
+  if (!res.ok) throw new Error(`could not load ${path}`);
+  return res.text(); // raw file contents at broken_sha
 }
 ```
 
-`ticketFiles` is the response from `GET /api/tickets/:ticketId/files` — see [file-routing.md](file-routing.md).
+Every visible file is editable. There are no read-only/context files in the editor —
+the maintainer's fix only touched the visible files, and the grader supplies the test
+files itself.
 
 ---
 
-## Template Selection
+## Editor (CodeMirror)
 
-The ticket config specifies the template. The pipeline sets this based on the repo's tech stack when the ticket is generated:
+```js
+const langByExt = {
+  '.js': 'javascript', '.jsx': 'javascript',
+  '.ts': 'typescript', '.tsx': 'typescript',
+  '.json': 'json', '.css': 'css', '.html': 'html',
+};
+```
+
+CodeMirror renders one tab per visible file, line numbers on, with the language extension
+chosen by file extension. JS/TS is the only target surface (the pipeline only mines JS/TS
+repos), so the language set is small.
+
+---
+
+## Run vs Submit
+
+| Action | Endpoint | Records a submission? | Reveals reference diff? |
+|---|---|---|---|
+| **Run** (iterate) | `POST /api/challenges/:id/run` | No | No |
+| **Submit** (final) | `POST /api/challenges/:id/submit` | Yes (`submissions` row) | Yes, on a pass |
+
+Both send the same body — the full contents of every visible file:
+
+```json
+{ "files": { "src/lib/isLength.js": "<full edited file contents>" } }
+```
+
+Both require the user's Better Auth session as a bearer token. Use Run freely while
+iterating; Submit when the user believes they're done.
+
+---
+
+## Grade Result Shape
+
+The grader returns (see `GradeResult` in [backend-execution.md](backend-execution.md)):
 
 ```json
 {
-  "sandpackTemplate": "react"
+  "outcome": "passed",                 // "passed" | "failed" | "error"
+  "proofTests": [
+    { "title": "isLength rejects strings over max", "passed": true }
+  ],
+  "newFailures": [],                   // tests the edit broke that aren't proof tests
+  "durationMs": 4213,
+  "log": "…last lines of container output…",
+  "referenceDiff": "<maintainer diff>" // only present from /submit on a pass; else null
 }
 ```
 
-| Stack | Template |
-|---|---|
-| Plain HTML/CSS/JS | `"static"` |
-| React | `"react"` |
-| React + TypeScript | `"react-ts"` |
-| Vue | `"vue"` |
-| Svelte | `"svelte"` |
-| Vanilla JS with bundler | `"vanilla"` |
+Rendering rules:
 
-The `sandpack_template` column on the `tickets` table (see schema in [file-routing.md](file-routing.md)) stores this value.
+- One row per **proof test** (`proofTests[]`), with a ✅/❌ from `passed`. These are the
+  tests that must flip RED→GREEN; all must pass.
+- A separate **"new failures"** section lists `newFailures[]` — tests the user's edit
+  broke that aren't part of the proof set. A submission only passes when every proof test
+  passes **and** `newFailures` is empty.
+- `outcome: "error"` means the report was unparseable (suite/compile error or timeout) —
+  show the `log` tail rather than a per-test breakdown.
+- On a passing `/submit`, render `referenceDiff` as the "maintainer's fix" reveal.
 
 ---
 
-## Scenario Testing
-
-Frontend tickets are validated by running scenarios: inject a mock `fetch`, optionally pre-fill inputs, trigger a user action, inspect the DOM.
-
-Each scenario is one row in the `scenarios` table with its checks in `scenario_checks`. The pipeline generates these alongside the ticket.
-
-### Scenario Config
-
-Stored in the DB per ticket. The runtime shape sent to the grader looks like:
-
-```json
-{
-  "scenarios": [
-    {
-      "name": "Button submits form correctly",
-      "mockApi": {
-        "status": 200,
-        "body": { "success": true }
-      },
-      "setup": [
-        { "selector": "#username", "value": "john_doe" }
-      ],
-      "action": { "type": "click", "selector": "#submit-btn" },
-      "checks": [
-        { "selector": "#success-msg", "type": "visible",  "label": "Success message shown" },
-        { "selector": "#error-msg",   "type": "hidden",   "label": "Error message hidden" }
-      ]
-    },
-    {
-      "name": "API failure shows error",
-      "mockApi": {
-        "status": 500,
-        "body": {}
-      },
-      "action": { "type": "click", "selector": "#submit-btn" },
-      "checks": [
-        { "selector": "#error-msg",   "type": "visible",   "label": "Error message shown on 500" },
-        { "selector": "#success-msg", "type": "hidden",    "label": "Success message hidden" }
-      ]
-    }
-  ]
-}
-```
-
-### Running a Scenario
-
-Each scenario runs in an isolated headless browser context. A mock `fetch` is injected before user code runs so all API calls are intercepted and controlled. The example below is the in-browser iframe variant used for the live preview; the production grader uses the same logic running under Playwright server-side.
-
-```javascript
-async function runScenario(scenario, userFiles) {
-  const mockFetchScript = `
-    window.fetch = (url, opts) => new Promise(resolve => {
-      setTimeout(() => {
-        const m = ${JSON.stringify(scenario.mockApi)};
-        resolve({
-          ok:     m.status >= 200 && m.status < 300,
-          status: m.status,
-          json:   () => Promise.resolve(m.body),
-          text:   () => Promise.resolve(JSON.stringify(m.body)),
-        });
-      }, 60);
-    });
-  `;
-
-  const iframe = buildSandboxIframe(userFiles, mockFetchScript);
-  document.body.appendChild(iframe);
-
-  await waitForLoad(iframe);
-
-  // Setup: pre-fill inputs
-  for (const s of (scenario.setup ?? [])) {
-    const el = iframe.contentDocument.querySelector(s.selector);
-    if (el) el.value = s.value;
-  }
-
-  // Action: click/submit/etc.
-  if (scenario.action?.type === 'click') {
-    iframe.contentDocument.querySelector(scenario.action.selector)?.click();
-  }
-
-  // Wait for async operations to settle
-  await sleep(700);
-
-  // Check DOM
-  const results = scenario.checks.map(check => runCheck(check, iframe));
-
-  document.body.removeChild(iframe);
-  return results;
-}
-
-function runCheck(check, iframe) {
-  const doc = iframe.contentDocument;
-  const win = iframe.contentWindow;
-  const el  = doc.querySelector(check.selector);
-
-  switch (check.type) {
-    case 'contains':
-      return {
-        ...check,
-        pass:   el?.textContent.includes(check.text) ?? false,
-        reason: el ? `Got: "${el.textContent.trim().slice(0, 60)}"` : `${check.selector} not found`,
-      };
-    case 'visible':
-      return {
-        ...check,
-        pass:   el ? win.getComputedStyle(el).display !== 'none' : false,
-        reason: `${check.selector} is not visible`,
-      };
-    case 'hidden':
-      return {
-        ...check,
-        pass:   !el || win.getComputedStyle(el).display === 'none',
-        reason: `${check.selector} is visible but should be hidden`,
-      };
-    case 'empty-or-hidden':
-      return {
-        ...check,
-        pass:   !el || win.getComputedStyle(el).display === 'none' || el.textContent.trim() === '',
-        reason: `${check.selector} has content when it should be empty`,
-      };
-  }
-}
-```
-
-### Supported Check Types
-
-| Type | Passes when |
-|---|---|
-| `contains` | Element's text content includes the given string |
-| `visible` | Element exists and is not hidden |
-| `hidden` | Element does not exist or `display: none` |
-| `empty-or-hidden` | Element is hidden or has no text content |
-| `value` | Input element's value matches the given string |
-| `count` | Number of matching elements equals expected count |
-
-New check types should not be added casually — every new check type the grader supports is one more thing the pipeline's Gemini prompt has to know how to emit. Keep the surface small.
-
----
-
-## Grading Flow
-
-The submission endpoint routes frontend tickets here:
+## Grading Flow (client view)
 
 ```
-POST /api/tickets/:ticketId/submit  (type === 'frontend')
+User clicks Run
    │
-   ├─ Validate only editable files included           (file-routing.md)
+   ├─ Collect every visible file's current contents from CodeMirror
+   ├─ POST /api/challenges/:id/run  { files }   (Bearer session)
+   ▼
+Grader builds/reuses (repo, lockfile-hash) image, overlays user files + fixed tests,
+runs the real test suite once in Docker, returns proofTests + newFailures
    │
-   ├─ Load scenarios + checks for this ticket
-   │
-   ├─ For each scenario:
-   │    ├─ Launch Playwright headless context
-   │    ├─ Inject mock fetch from scenario.mockApi
-   │    ├─ Render submitted files (Sandpack template applied)
-   │    ├─ Apply scenario.setup (pre-fill inputs)
-   │    ├─ Trigger scenario.action
-   │    ├─ Wait for async settle
-   │    └─ Run each check, collect pass/fail
-   │
-   ├─ Aggregate: passed = every check in every scenario passed
-   │
-   ├─ Insert submissions row with full results JSONB
-   │
-   └─ If passed: upsert into completed_tickets
-```
+   ▼
+Render per-proof-test pass/fail (+ new failures). Nothing recorded.
 
-The grader is deterministic. Same submission → same result. Don't add randomness, real network calls, or wall-clock dependencies to the grading path.
+User clicks Submit
+   │
+   ├─ Same grade, but POST …/submit
+   ▼
+Grader records a submissions row; on pass returns referenceDiff
+   │
+   ▼
+Render results + (on pass) the maintainer reference diff.
+```
 
 ---
 
 ## Key Rules
 
-- The grader runs server-side via Playwright headless. The in-browser Sandpack preview is for the user's feedback loop only — it never affects grading.
-- The frontend scenario uses a mock `fetch` by default. For full-stack tickets, the mock body must match what the backend test cases expect — see [backend-execution.md](backend-execution.md).
-- Every check has a human-readable `label`. The client renders this label next to its pass/fail icon, so labels must read as user-facing copy, not internal IDs.
-- Scenarios run in parallel where possible. Do not write checks that depend on shared state across scenarios.
+- The browser is an editor. The **grader** decides pass/fail by running the repo's real
+  tests in Docker — never trust anything client-side as evidence of correctness.
+- A challenge passes only when **all** `proof_tests` pass and the edit introduces **no
+  new failures**.
+- The reference diff is only shown after a passing `/submit`. It is never available from
+  `/run`.
+- Only the visible files are editable; they are seeded from the broken snapshot. The
+  grader overlays the fixed test files itself.
