@@ -1,5 +1,20 @@
 # backlogged — Authentication Architecture
 
+> **PARTIALLY STALE — auth provider is migrating to Better Auth (in progress).** The
+> identity provider is moving from **Supabase Auth (JWT + FastAPI verification)** to
+> **Better Auth**, and there is **no FastAPI** anymore — runtime grading is the Hono
+> grader service ([backend-execution.md](backend-execution.md)), which verifies the
+> user's session bearer token and uses the service-role key for user-scoped writes.
+> Concrete schema impact already applied (`migrations/20260601_repoint_fks_to_better_auth.sql`):
+> `profiles.id` and `submissions.user_id` are now **TEXT** referencing
+> `public."user"(id)` (Better Auth), the old `auth.uid()` RLS policies were dropped, and
+> authorization now lives in the app layer. There is **no `completed_tickets` table** —
+> completion is derived from `submissions.outcome = 'passed'`. Product routes are
+> `/challenges` and `/challenges/[id]` (the editor is **CodeMirror**, not Sandpack;
+> grading is the Docker grader, not Playwright). The Supabase-Auth / JWT / FastAPI
+> specifics below are retained as design history and will be rewritten once the Better
+> Auth integration lands; do not treat them as current.
+
 ## Overview
 
 backlogged uses Supabase Auth for identity, JWT for sessions, and a single `public.profiles` table for app-side user data. The product is browseable anonymously (marketing page + ticket list), but starting a ticket — opening the workspace, submitting code, or recording completion — requires a signed-in user.

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getSessionUser } from "@/lib/session";
 import BrowsePage from "@/components/dashboard/BrowsePage";
 import { challengeExcerpt, oneRepo, type ChallengeSummary, type Difficulty } from "@/lib/challenges";
 
@@ -9,27 +10,18 @@ export const metadata = {
 };
 
 export default async function AppChallengesPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  let username = "you";
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("username")
-      .eq("id", user.id)
-      .single();
-    if (profile?.username) username = profile.username;
-  }
+  const user = await getSessionUser();
+  const username = user?.name ?? "you";
+  const db = createAdminClient();
 
   const [{ data: rows }, { data: passed }] = await Promise.all([
-    supabase
+    db
       .from("challenges")
       .select("id, issue_title, issue_body, difficulty, created_at, visible_files, repos(full_name, stars, language)")
       .eq("status", "published")
       .order("created_at", { ascending: false }),
     user
-      ? supabase.from("submissions").select("challenge_id").eq("user_id", user.id).eq("outcome", "passed")
+      ? db.from("submissions").select("challenge_id").eq("user_id", user.id).eq("outcome", "passed")
       : Promise.resolve({ data: [] as { challenge_id: string }[] }),
   ]);
 

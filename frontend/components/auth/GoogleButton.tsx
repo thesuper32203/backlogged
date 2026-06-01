@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 
 function GoogleIcon() {
   return (
@@ -33,20 +33,24 @@ export default function GoogleButton({
   label = "Continue with Google",
 }: GoogleButtonProps) {
   async function handleClick() {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
+    const { error } = await authClient.signIn.social({
       provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+      callbackURL: "/app/challenges",
     });
+    if (error) {
+      console.error("[auth] Google sign-in failed:", error);
+      alert(
+        error.message ??
+          "Google sign-in is unavailable. Check GOOGLE_CLIENT_ID/SECRET."
+      );
+    }
   }
 
   return (
     <button
       type="button"
       onClick={handleClick}
-      className="flex h-10 w-full items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+      className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
     >
       <GoogleIcon />
       {label}

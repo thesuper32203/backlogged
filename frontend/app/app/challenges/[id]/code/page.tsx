@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getSessionUser } from "@/lib/session";
 import CodingSpace from "@/components/shared/CodingSpace";
 import { challengeExcerpt, oneRepo, type Difficulty } from "@/lib/challenges";
 
@@ -9,28 +10,20 @@ interface Props {
 
 export default async function CodingSpacePage({ params }: Props) {
   const { id } = await params;
-  const supabase = await createClient();
+  const db = createAdminClient();
 
-  const [{ data: row }, { data: { user } }] = await Promise.all([
-    supabase
+  const [{ data: row }, user] = await Promise.all([
+    db
       .from("challenges")
       .select("id, issue_title, issue_body, difficulty, proof_tests, visible_files, repos(full_name, language)")
       .eq("id", id)
       .single(),
-    supabase.auth.getUser(),
+    getSessionUser(),
   ]);
 
   if (!row) notFound();
 
-  let username = "you";
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("username")
-      .eq("id", user.id)
-      .single();
-    if (profile?.username) username = profile.username;
-  }
+  const username = user?.name ?? "you";
 
   const repo = oneRepo(row.repos);
   const files = ((row.visible_files as string[]) ?? []).map((p) => ({ path: p, editable: true }));

@@ -1,5 +1,22 @@
 # Progress Log
 
+## 2026-06-01 — Auth: social-only (Google + GitHub), drop email/password
+- Files (edit): frontend/lib/auth.ts (removed emailAndPassword/emailVerification/Resend; conditional google+github socialProviders), frontend/lib/auth-client.ts (export signIn/signOut/useSession only), frontend/app/actions/auth.ts (reduced to signOut), frontend/components/auth/{GitHubButton,LoginForm,SignupForm}.tsx, .env.example, frontend/.env.local
+- Files (new): GitHubButton wired to authClient.signIn.social({provider:'github'})
+- Files (removed): app/auth/{forgot-password,reset,verify,verify-sent}, components/auth/{ForgotPasswordForm,ResetPasswordForm,ResendEmailForm,AuthInput,PasswordInput,AuthDivider,InlineError}
+- Login/Signup now render only "Continue with Google" + "Continue with GitHub". Email/password and the verify/reset flows are gone. Needs GITHUB_CLIENT_ID/SECRET (redirect URI ${BETTER_AUTH_URL}/api/auth/callback/github) + GOOGLE_CLIENT_ID/SECRET.
+- Verified: tsc clean; /login 200 with both provider buttons and no email field.
+- (Earlier same day) had disabled email verification when going email-free; now email auth removed entirely.
+
+## 2026-06-01 — Migrate Supabase Auth → Better Auth
+- Files (new): frontend/lib/auth.ts, frontend/lib/auth-client.ts, frontend/lib/session.ts, frontend/lib/supabase/admin.ts, frontend/app/api/auth/[...all]/route.ts, migrations/20260601_repoint_fks_to_better_auth.sql
+- Files (edit): frontend/app/actions/auth.ts, frontend/proxy.ts, frontend/components/auth/{GoogleButton,SignupForm,ResetPasswordForm}.tsx, frontend/app/auth/reset/page.tsx, frontend/app/app/challenges/{page,[id]/page,[id]/code/page}.tsx, frontend/lib/grader.ts, frontend/lib/supabase/database.types.ts, .env.example, frontend/.env.local, frontend/package.json
+- Files (removed): frontend/lib/supabase/middleware.ts, frontend/app/auth/callback/route.ts
+- Replaced Supabase Auth with Better Auth (1.6.13) using the built-in Kysely/pg adapter over the existing Supabase Postgres (DATABASE_URL). emailAndPassword + conditional Google provider + Resend verify/reset emails (lazy, no-op without RESEND_API_KEY) + nextCookies() plugin. Server actions rewritten to auth.api.*; proxy.ts gates /app via getSessionCookie, real validation via auth.api.getSession (lib/session.ts).
+- Ran `npx @better-auth/cli migrate` against the session-mode :5432 connection (created user/session/account/verification). SQL migration repointed submissions.user_id + profiles.id (uuid→text) to public."user"(id), dropped obsolete auth.uid() RLS policies; user-scoped reads now use a service-role admin client gated on the Better Auth session.
+- Verified: tsc clean; get-session 200; email/password signup creates a text-id user row; proxy redirects unauthenticated /app; signup page shows Name field. Pending user creds: GOOGLE_CLIENT_ID/SECRET + RESEND_API_KEY (full login blocked until verification email can send).
+- Follow-up: grader submissions no longer carry a user id (Supabase JWT removed) — TODO in frontend/lib/grader.ts.
+
 ## 2026-05-30 — Frontend rework to challenges + old-pipeline removal (Stages 5–6)
 - Files changed: routes renamed `(app/)tickets/[slug]` → `(app/)challenges/[id]`; new `frontend/lib/challenges.ts` (replaces `mock-tickets.ts`) + `frontend/lib/grader.ts`; rewrote `components/shared/{TicketDetail,TicketCard,CodingSpace}.tsx` + `components/dashboard/BrowsePage.tsx`; updated route links in AppHeader, landing components, auth flows, middleware; `.env.example`, `CLAUDE.md`. Deleted `pipeline/`, `run_pipeline.py`, `requirements.txt`, `mock-tickets.ts`, stray `nul`.
 - Frontend reads `challenges` (+ `repos` join) instead of `tickets`; wording/routes are now "challenge". Removed the Sandpack live-preview pane and the `is_preview` / preview-vs-logic split. `CodingSpace` keeps the CodeMirror editor + file tree, seeds visible files from the grader's `GET /files`, and wires **Run tests** / **Submit** to the grader (per-proof-test pass/fail; reference diff revealed on a pass). Completion derives from `submissions.outcome='passed'`.
@@ -243,3 +260,25 @@
 ## 2026-05-29 — File explorer sidebar in coding space
 - Files changed: frontend/components/shared/CodingSpace.tsx
 - Added a 180px VS Code-style file tree panel between the problem panel and editor (code mode only). Parses all file paths (editable + supporting) into a folder/file tree with collapsible folders. Clicking a file opens it as a closeable tab at the top. Editable files start pre-opened; supporting files open on demand. Active file path now drives editor state instead of numeric index, enabling any file to be viewed.
+
+## 2026-06-01 — Rewrite PRD/blueprint docs for the issuecode mined-challenge pipeline
+- Files changed: BACKLOGGED_PIPELINE.md, file-routing.md, arch-overview.md, backend-execution.md, frontend-execution.md, mvp-scope.md, page-ticket-workspace.md, rules.md, blueprint-contradictions.md, arch-auth.md
+- The design docs still described the retired synthetic-ticket pipeline (Gemini/ExplainThisRepo, tickets/ticket_files/scenarios/scenario_checks/test_cases/completed_tickets, Judge0, Sandpack grading, Playwright, FastAPI). Rewrote them to match the real implementation in `packages/` and the current Supabase schema. This was the doc-refresh follow-up flagged in the 2026-05-30 Stage-6 entry.
+- Source of truth read directly: packages/validator/{discover,runner,validator,auto}.ts, packages/publisher/src/publish.ts, packages/grader/src/{server,grade,ensureImage,db,env,types}.ts, root package.json scripts, migrations/20260530_replace_tickets_with_challenges.sql, migrations/20260601_repoint_fks_to_better_auth.sql.
+- New canonical model documented: repos → challenges → challenge_solutions / submissions; RED→GREEN Docker validation; GitHub-search discovery + auto-profiling (jest/mocha/vitest); difficulty derived from files+LOC; npm run auto/mine/spike/publish/grader; Hono grader endpoints (GET /files seed from broken_sha, POST /run no-record, POST /submit records + reveals reference_diff on pass); one Docker image per (repo, lockfile-hash) with node_modules baked in; --network=none, 60s timeout. file-routing.md is the canonical schema home.
+- blueprint-contradictions.md kept as design history with a "superseded" banner (its tables/risks no longer exist). arch-auth.md given a "partially stale" banner: provider migrated to Better Auth, user_id/profiles.id now TEXT → public."user"(id), auth.uid() RLS dropped, no FastAPI, no completed_tickets, routes are /challenges; full rewrite deferred until the Better Auth integration settles.
+- Not touched (out of stated scope — UI copy, not schema/pipeline): page-landing.md, page-auth.md, page-dashboard.md (still use "ticket" terminology).
+
+## 2026-06-01 — Move design/PRD docs into docs/
+- Files changed (git mv, history preserved): arch-overview.md, arch-auth.md, backend-execution.md, BACKLOGGED_PIPELINE.md, blueprint-contradictions.md, file-routing.md, frontend-execution.md, mvp-scope.md, page-ticket-workspace.md, page-landing.md, page-auth.md, page-dashboard.md, rules.md → all moved under docs/.
+- Inter-doc relative links are unchanged (all docs moved together, same folder). CLAUDE.md stays at repo root (Claude Code reads it there); app_log/ and explain_out.md (retired artifact) left in place. No code references these doc paths; graphify-out/GRAPH_REPORT.md regenerates on next graphify run.
+
+## 2026-06-01 — Restore user-scoped submission persistence under Better Auth
+- Files changed: frontend/app/api/grade/submit/route.ts (new), frontend/lib/grader.ts, packages/grader/src/server.ts
+- The Supabase→Better Auth migration broke grader submissions: the grader gated `run`/`submit` on a Supabase JWT (`userFromAuth` → anon client `getUser`) that Better Auth no longer issues, and `frontend/lib/grader.ts`'s `authHeaders()` returned `{}` — so the grader couldn't identify the user and `submissions` rows lost their `user_id`.
+- New design (single writer; grader is now a pure stateless grading engine):
+  - `packages/grader/src/server.ts`: removed `authClient`/`userFromAuth` and all Supabase-JWT auth; `run` now grades with no auth, no persistence, no diff. Removed the `submit` endpoint entirely (it used to write the `submissions` row + reveal the reference diff). Dropped now-unused imports (`createClient`, `admin`, `loadReferenceDiff`, `ANON_KEY`).
+  - `frontend/app/api/grade/submit/route.ts` (new route handler): `getSessionUser()` (401 if anon) → calls the grader's `run` server-to-server → writes the `submissions` row via `createAdminClient()` with `user_id = session.user.id` → reads `challenge_solutions.reference_diff` on pass → returns `{...result, referenceDiff}`. Only writer of `submissions` → no double-write.
+  - `frontend/lib/grader.ts`: deleted `authHeaders()`; `submitSolution` now POSTs same-origin to `/api/grade/submit` (carries the session cookie); `runTests` still hits the grader directly (NEXT_PUBLIC_GRADER_URL).
+- Verified live: frontend `tsc --noEmit` clean; restarted grader picks up new code and `/run` no longer 401s (past-auth → 500 on bogus id); `/api/grade/submit` returns 401 unauthenticated; a `submissions` insert mirroring the route's exact payload lands with text `user_id` and satisfies the FK to `public."user"(id)` (temp user created + row read back + cleaned up).
+- Not auto-verifiable here: a real authenticated submit through OAuth — auth is social-only (no programmatic login) and the `user` table is currently empty (0 users, 0 submissions). Remaining manual step: sign in via Google/GitHub, submit a challenge, confirm a `submissions` row with that user's id.

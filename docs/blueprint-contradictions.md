@@ -1,6 +1,22 @@
 # Blueprint Cross-Reference Report — Contradictions & Risks
 
-Scope: ticket schema → creation → storage → file routing, across `file-routing.md`, `BACKLOGGED_PIPELINE.md`, `frontend-execution.md`, `backend-execution.md`, `mvp-scope.md`, `page-ticket-workspace.md`, `arch-overview.md`, `arch-auth.md`, `rules.md`, `ticket template.md`.
+> **HISTORICAL — superseded by the IssueCode migration (2026-05-30).** This report
+> analyzed the retired **synthetic-ticket** pipeline and its `tickets` / `ticket_files` /
+> `scenarios` / `scenario_checks` / `test_cases` / `completed_tickets` schema. None of
+> those tables or risks exist anymore: the platform now mines real `fix:` commits and
+> proves them RED→GREEN in Docker. The current schema lives in
+> [file-routing.md](file-routing.md); the current pipeline in
+> [BACKLOGGED_PIPELINE.md](BACKLOGGED_PIPELINE.md); the grader in
+> [backend-execution.md](backend-execution.md). The contents below are retained only as a
+> design-history record — do not treat any schema, column, or risk here as current.
+>
+> Note: blockers/risks that *were* relevant carried over conceptually — e.g. the
+> reference-diff-must-stay-server-side concern is now enforced by
+> `challenge_solutions` having no RLS read policy, and the user-id FK concern is resolved
+> by repointing to Better Auth `public."user"(id)` (TEXT). See
+> `migrations/20260601_repoint_fks_to_better_auth.sql`.
+
+Scope (historical): ticket schema → creation → storage → file routing, across `file-routing.md`, `BACKLOGGED_PIPELINE.md`, `frontend-execution.md`, `backend-execution.md`, `mvp-scope.md`, `page-ticket-workspace.md`, `arch-overview.md`, `arch-auth.md`, `rules.md`, `ticket template.md`.
 
 ---
 

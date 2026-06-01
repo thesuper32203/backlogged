@@ -1,3 +1,7 @@
+"use client";
+
+import { authClient } from "@/lib/auth-client";
+
 interface GitHubButtonProps {
   label?: string;
 }
@@ -13,10 +17,25 @@ function GitHubIcon() {
 export default function GitHubButton({
   label = "Continue with GitHub",
 }: GitHubButtonProps) {
+  async function handleClick() {
+    const { error } = await authClient.signIn.social({
+      provider: "github",
+      callbackURL: "/app/challenges",
+    });
+    if (error) {
+      console.error("[auth] GitHub sign-in failed:", error);
+      alert(
+        error.message ??
+          "GitHub sign-in is unavailable. Check GITHUB_CLIENT_ID/SECRET."
+      );
+    }
+  }
+
   return (
     <button
       type="button"
-      className="flex h-10 w-full items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+      onClick={handleClick}
+      className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
     >
       <GitHubIcon />
       {label}
