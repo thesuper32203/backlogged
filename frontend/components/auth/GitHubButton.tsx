@@ -1,3 +1,7 @@
+"use client";
+
+import { authClient } from "@/lib/auth-client";
+
 interface GitHubButtonProps {
   label?: string;
 }
@@ -13,9 +17,17 @@ function GitHubIcon() {
 export default function GitHubButton({
   label = "Continue with GitHub",
 }: GitHubButtonProps) {
+  async function handleClick() {
+    await authClient.signIn.social({
+      provider: "github",
+      callbackURL: "/app/challenges",
+    });
+  }
+
   return (
     <button
       type="button"
+      onClick={handleClick}
       className="flex h-10 w-full items-center justify-center gap-2 border border-border bg-secondary px-4 text-sm font-medium text-foreground hover:bg-muted transition-colors"
     >
       <GitHubIcon />

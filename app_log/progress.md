@@ -1,5 +1,13 @@
 # Progress Log
 
+## 2026-06-01 — Auth: social-only (Google + GitHub), drop email/password
+- Files (edit): frontend/lib/auth.ts (removed emailAndPassword/emailVerification/Resend; conditional google+github socialProviders), frontend/lib/auth-client.ts (export signIn/signOut/useSession only), frontend/app/actions/auth.ts (reduced to signOut), frontend/components/auth/{GitHubButton,LoginForm,SignupForm}.tsx, .env.example, frontend/.env.local
+- Files (new): GitHubButton wired to authClient.signIn.social({provider:'github'})
+- Files (removed): app/auth/{forgot-password,reset,verify,verify-sent}, components/auth/{ForgotPasswordForm,ResetPasswordForm,ResendEmailForm,AuthInput,PasswordInput,AuthDivider,InlineError}
+- Login/Signup now render only "Continue with Google" + "Continue with GitHub". Email/password and the verify/reset flows are gone. Needs GITHUB_CLIENT_ID/SECRET (redirect URI ${BETTER_AUTH_URL}/api/auth/callback/github) + GOOGLE_CLIENT_ID/SECRET.
+- Verified: tsc clean; /login 200 with both provider buttons and no email field.
+- (Earlier same day) had disabled email verification when going email-free; now email auth removed entirely.
+
 ## 2026-06-01 — Migrate Supabase Auth → Better Auth
 - Files (new): frontend/lib/auth.ts, frontend/lib/auth-client.ts, frontend/lib/session.ts, frontend/lib/supabase/admin.ts, frontend/app/api/auth/[...all]/route.ts, migrations/20260601_repoint_fks_to_better_auth.sql
 - Files (edit): frontend/app/actions/auth.ts, frontend/proxy.ts, frontend/components/auth/{GoogleButton,SignupForm,ResetPasswordForm}.tsx, frontend/app/auth/reset/page.tsx, frontend/app/app/challenges/{page,[id]/page,[id]/code/page}.tsx, frontend/lib/grader.ts, frontend/lib/supabase/database.types.ts, .env.example, frontend/.env.local, frontend/package.json
