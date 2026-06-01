@@ -18,12 +18,8 @@ export interface GradeResponse {
   error?: string;
 }
 
-// TODO(auth-migration): submissions are no longer tied to a user here. The grader
-// previously received a Supabase JWT to identify the user. With Better Auth, the
-// submit flow should go through a Next.js server action that reads the session and
-// passes the user id to the grader (or persists the submission server-side).
-async function authHeaders(): Promise<Record<string, string>> {
-  return {};
+function errorResponse(error: string): GradeResponse {
+  return { outcome: "error", proofTests: [], newFailures: [], durationMs: 0, error };
 }
 
 /** Fetch a visible file's broken-snapshot contents to seed the editor. */
@@ -33,25 +29,36 @@ export async function fetchBrokenFile(challengeId: string, path: string): Promis
   return res.text();
 }
 
-async function grade(
+/** Iterative "run my tests" — hits the stateless grader directly; persists nothing. */
+export async function runTests(
   challengeId: string,
-  endpoint: "run" | "submit",
   files: Record<string, string>
 ): Promise<GradeResponse> {
-  const res = await fetch(`${BASE}/api/challenges/${challengeId}/${endpoint}`, {
+  const res = await fetch(`${BASE}/api/challenges/${challengeId}/run`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ files }),
   });
   const body = (await res.json()) as GradeResponse;
-  if (!res.ok && !body.outcome) {
-    return { outcome: "error", proofTests: [], newFailures: [], durationMs: 0, error: body.error ?? `grader ${res.status}` };
-  }
+  if (!res.ok && !body.outcome) return errorResponse(body.error ?? `grader ${res.status}`);
   return body;
 }
 
-export const runTests = (challengeId: string, files: Record<string, string>) =>
-  grade(challengeId, "run", files);
-
-export const submitSolution = (challengeId: string, files: Record<string, string>) =>
-  grade(challengeId, "submit", files);
+/**
+ * Final submit. Goes through the same-origin Next.js route handler (not the grader
+ * directly) so the request carries the Better Auth session cookie: the server reads
+ * the session, grades, and writes a user-scoped `submissions` row.
+ */
+export async function submitSolution(
+  challengeId: string,
+  files: Record<string, string>
+): Promise<GradeResponse> {
+  const res = await fetch(`/api/grade/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ challengeId, files }),
+  });
+  const body = (await res.json()) as GradeResponse;
+  if (!res.ok && !body.outcome) return errorResponse(body.error ?? `submit ${res.status}`);
+  return body;
+}
