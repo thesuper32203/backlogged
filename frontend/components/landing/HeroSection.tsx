@@ -22,15 +22,15 @@ export default function HeroSection() {
         </h1>
 
         <p className="mx-auto mb-12 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Real codebases. Real tickets. Graded by scenario tests — not vibes.
+          Real codebases. Real bug-fix commits. Graded by the repo's real test suite — not vibes.
         </p>
 
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
-            href="/tickets"
+            href="/challenges"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-11 px-8 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
           >
-            Browse tickets
+            Browse challenges
           </Link>
           <a
             href="#how-it-works"

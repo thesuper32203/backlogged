@@ -1,25 +1,17 @@
 import Link from "next/link";
-import { Lock, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 type Difficulty = "easy" | "medium" | "hard";
 
-interface TicketFile {
-  name: string;
-  locked: boolean;
-}
-
 interface TicketCardProps {
-  slug: string;
   difficulty: Difficulty;
-  type: string;
-  surface: string;
+  language?: string;
   title: string;
   excerpt: string;
-  files: TicketFile[];
+  files: { name: string; locked: boolean }[];
   completed?: boolean;
   href?: string;
-  owner?: string;
-  repoName?: string;
+  repoFullName?: string;
   repoStars?: number;
 }
 
@@ -44,20 +36,17 @@ function DifficultyDots({ difficulty }: { difficulty: Difficulty }) {
 }
 
 export default function TicketCard({
-  slug,
   difficulty,
-  type,
-  surface,
+  language,
   title,
   excerpt,
   files,
   completed = false,
   href,
-  owner,
-  repoName,
+  repoFullName,
   repoStars,
 }: TicketCardProps) {
-  const inner = (
+  return (
     <div className="relative rounded-lg border border-border bg-card p-5 font-mono text-sm group-hover:border-foreground/30 transition-colors">
       {completed && (
         <span className="absolute right-4 top-4 bg-primary px-2 py-0.5 text-xs font-sans font-medium text-primary-foreground">
@@ -65,23 +54,24 @@ export default function TicketCard({
         </span>
       )}
 
-      {owner && repoName && (
+      {repoFullName && !completed && (
         <div className="absolute right-4 top-4 flex items-center gap-2 font-mono text-xs text-muted-foreground/70">
           {repoStars != null && (
             <span>⭐ {repoStars >= 1000 ? `${(repoStars / 1000).toFixed(1)}k` : repoStars}</span>
           )}
-          <span>{owner}/{repoName}</span>
+          <span>{repoFullName}</span>
         </div>
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
-        <span className="text-foreground font-medium">{slug}</span>
         <DifficultyDots difficulty={difficulty} />
         <span>{difficulty}</span>
-        <span>·</span>
-        <span>{type}</span>
-        <span>·</span>
-        <span>{surface}</span>
+        {language && (
+          <>
+            <span>·</span>
+            <span>{language}</span>
+          </>
+        )}
       </div>
 
       <h3 className="mb-2 font-sans text-base font-semibold text-foreground leading-snug">
@@ -100,7 +90,6 @@ export default function TicketCard({
               className="inline-flex items-center gap-1 border border-border px-2 py-0.5 text-xs text-muted-foreground"
             >
               {file.name}
-              {file.locked && <Lock size={10} className="text-muted-foreground/60" />}
             </span>
           ))}
         </div>
@@ -116,6 +105,4 @@ export default function TicketCard({
       </div>
     </div>
   );
-
-  return inner;
 }

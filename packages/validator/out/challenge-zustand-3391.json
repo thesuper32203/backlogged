@@ -1,0 +1,25 @@
+{
+  "id": "pmndrs/zustand#3391",
+  "repo": "pmndrs/zustand",
+  "license": "MIT",
+  "issue_title": "fix(persist): use latest state in post-rehydration callback (#3391)",
+  "difficulty": "easy",
+  "visible_files": [
+    "src/middleware/persist.ts"
+  ],
+  "tests": [
+    {
+      "path": "tests/persistAsync.test.tsx",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "a3869ca4eb1d397d8bf2a6f350661115fff18a5a",
+    "fix_sha": "6213fc11bdf096301a82ae5c236b5a666a4ee3ca",
+    "image": "node:22",
+    "src_loc_changed": 7,
+    "proof_tests": [
+      "persist middleware with async configuration passes latest state to post-rehydration callback after hydration-triggered updates"
+    ]
+  }
+}

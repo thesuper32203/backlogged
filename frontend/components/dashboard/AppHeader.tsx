@@ -17,7 +17,7 @@ export default function AppHeader({ mode, username }: AppHeaderProps) {
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex max-w-[960px] items-center justify-between px-6 py-4">
         <Link
-          href={mode === "auth" ? "/app/tickets" : "/"}
+          href={mode === "auth" ? "/app/challenges" : "/"}
           className="font-mono text-sm font-semibold tracking-tight text-orange"
         >
           backlogged

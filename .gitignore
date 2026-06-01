@@ -10,3 +10,9 @@ __pycache__/
 
 # Temp pipeline output
 explain_out.md
+
+# Node toolchain (packages/*: validator, publisher, grader)
+node_modules/
+.cache/
+build/repo-source/
+# Note: packages/validator/out/*.json (mined challenges) are committed as seed data.

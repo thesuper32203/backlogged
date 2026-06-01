@@ -1,0 +1,25 @@
+{
+  "id": "validatorjs/validator.js#2644",
+  "repo": "validatorjs/validator.js",
+  "license": "MIT",
+  "issue_title": "fix(isTaxID): improve `pt-BR` locale by adding support for alphanumeric CNPJ format (#2644)",
+  "difficulty": "medium",
+  "visible_files": [
+    "src/lib/isTaxID.js"
+  ],
+  "tests": [
+    {
+      "path": "test/validators.test.js",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "f39bb3be6b25768fc65757f5ac9f6f7401b0aa22",
+    "fix_sha": "90b0a9a40bdce395f74e43f8b7158c992297e71e",
+    "image": "node:22",
+    "src_loc_changed": 97,
+    "proof_tests": [
+      "Validators should validate taxID"
+    ]
+  }
+}

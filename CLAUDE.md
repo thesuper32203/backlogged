@@ -1,9 +1,14 @@
 # backlogged — Claude Code Instructions
 
 ## Project Overview
-backlogged is a web app where junior developers practice fixing real engineering issues in small slices.
+backlogged is a web app where junior developers practice fixing real engineering issues in small slices. Each challenge is a real `fix:` commit mined from a permissive open-source JS/TS repo, mechanically proven RED→GREEN in Docker — so every challenge ships with a machine-verified maintainer fix.
 
-Tech stack: FastAPI backend, React + CodeMirror frontend, Sandpack for frontend code execution, Judge0 for backend code execution, Playwright for server-side scenario grading, PostgreSQL database, GitHub API for repo storage, Python ingestion pipeline, Gemini 2.0 Flash for ticket generation, ExplainThisRepo CLI for codebase summaries
+Tech stack: Next.js 16 (App Router) + React 19 + CodeMirror frontend; Supabase (PostgreSQL + Auth); GitHub API for repo discovery. The `packages/` toolchain (vendored from the `issuecode-pipeline` repo, Node ≥22.6, no LLM) is:
+- `packages/validator` — mines bugfix commits and proves RED→GREEN in Docker, emitting `out/challenge-*.json`.
+- `packages/publisher` — `npm run publish` upserts verified challenges into Supabase (`repos`/`challenges`/`challenge_solutions`) with the service-role key.
+- `packages/grader` — `npm run grader` (Hono HTTP service) builds one Docker image per `(repo, lockfile-hash)`, overlays the user's edited files, runs the repo's real test suite, returns per-`proof_test` pass/fail, and reveals the reference diff on a pass. Runs on a Docker-capable host (not Vercel); the frontend reaches it via `NEXT_PUBLIC_GRADER_URL`.
+
+Data model: `repos` → `challenges` (1-to-many) → `challenge_solutions` (reference diff, service-role only) and `submissions` (per user attempt). There is no FastAPI/Judge0/Playwright/Sandpack-grading/Gemini/ExplainThisRepo anymore — those belonged to the retired synthetic-ticket pipeline.
 
 ## Git Workflow — Mandatory
 1. Create a branch before touching any code: `git checkout -b <type>/<description>`

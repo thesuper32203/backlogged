@@ -1,18 +1,18 @@
 const steps = [
   {
     number: "1",
-    heading: "Pick a ticket",
-    body: "Browse tickets from real open-source projects. Each one is a scoped problem — a bug, a broken feature, a missing edge case.",
+    heading: "Pick a challenge",
+    body: "Browse real bug-fix commits mined from open-source projects. Each one is a scoped problem — a real bug a maintainer actually fixed.",
   },
   {
     number: "2",
     heading: "Fix it in the browser",
-    body: "Edit the relevant files in our workspace. No setup. No cloning. Sandpack runs your changes live as you type.",
+    body: "Edit the relevant files in our workspace. No setup. No cloning.",
   },
   {
     number: "3",
     heading: "Submit & grade",
-    body: "Hit submit and the server runs scenario checks against your fix. You get per-check pass/fail results, not just a score.",
+    body: "Hit submit and the grader runs the repo's real test suite against your fix in Docker. You get per-test pass/fail — and the maintainer's reference diff once you pass.",
   },
 ];
 

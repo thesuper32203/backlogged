@@ -15,7 +15,7 @@ export async function signIn(
     password: formData.get("password") as string,
   });
   if (error) return { error: error.message };
-  redirect("/app/tickets");
+  redirect("/app/challenges");
 }
 
 export async function signUp(
@@ -71,7 +71,7 @@ export async function updatePassword(
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
-  redirect("/app/tickets");
+  redirect("/app/challenges");
 }
 
 export async function resendVerification(

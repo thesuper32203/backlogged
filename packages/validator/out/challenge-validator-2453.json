@@ -1,0 +1,25 @@
+{
+  "id": "validatorjs/validator.js#2453",
+  "repo": "validatorjs/validator.js",
+  "license": "MIT",
+  "issue_title": "fix(isIP): improve IPv6 regex (#2453)",
+  "difficulty": "easy",
+  "visible_files": [
+    "src/lib/isIP.js"
+  ],
+  "tests": [
+    {
+      "path": "test/validators/isIP.test.js",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "b610a88caf0698950f0a3ce348c6878d8146f47d",
+    "fix_sha": "90c19e8e39943384a595581c449c9398637d42a2",
+    "image": "node:22",
+    "src_loc_changed": 2,
+    "proof_tests": [
+      "isIP should validate IP addresses"
+    ]
+  }
+}

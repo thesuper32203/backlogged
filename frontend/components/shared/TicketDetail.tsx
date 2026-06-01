@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Lock, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import AppHeader from "@/components/dashboard/AppHeader";
 
 function CollapsibleSection({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
@@ -46,30 +46,30 @@ function DifficultyDots({ difficulty }: { difficulty: Difficulty }) {
   );
 }
 
-export interface TicketDetailData {
-  slug: string;
+export interface ChallengeDetailData {
+  id: string;
   title: string;
   description: string;
-  acceptanceCriteria: string;
-  type: string;
-  surface: string;
+  proofTests: string[];
   difficulty: Difficulty;
-  owner?: string;
-  repoName?: string;
+  repoFullName?: string;
   repoUrl?: string;
   repoStars?: number;
-  explainMd: string;
+  language?: string;
+  license?: string;
+  prNumber?: number | null;
   files: { name: string; locked: boolean }[];
 }
 
 interface TicketDetailProps {
-  ticket: TicketDetailData;
+  challenge: ChallengeDetailData;
   mode: "auth" | "public";
   username?: string;
 }
 
-export default function TicketDetail({ ticket, mode, username }: TicketDetailProps) {
-  const backHref = mode === "auth" ? "/app/tickets" : "/tickets";
+export default function TicketDetail({ challenge, mode, username }: TicketDetailProps) {
+  const backHref = mode === "auth" ? "/app/challenges" : "/challenges";
+  const prRef = challenge.prNumber ? `#${challenge.prNumber}` : "";
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -80,47 +80,49 @@ export default function TicketDetail({ ticket, mode, username }: TicketDetailPro
           href={backHref}
           className="mb-8 inline-flex font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
-          ← Back to tickets
+          ← Back to challenges
         </Link>
 
         <div className="mb-6">
-          {ticket.owner && ticket.repoName && (
-            <div className="mb-2 flex items-center gap-3 font-mono text-xs text-muted-foreground/70">
-              {ticket.repoUrl ? (
+          {challenge.repoFullName && (
+            <div className="mb-2 flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground/70">
+              {challenge.repoUrl ? (
                 <a
-                  href={ticket.repoUrl}
+                  href={challenge.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-foreground transition-colors"
                 >
-                  {ticket.owner}/{ticket.repoName} ↗
+                  {challenge.repoFullName}{prRef} ↗
                 </a>
               ) : (
-                <span>{ticket.owner}/{ticket.repoName}</span>
+                <span>{challenge.repoFullName}{prRef}</span>
               )}
-              {ticket.repoStars != null && (
-                <span>⭐ {ticket.repoStars.toLocaleString()} stars</span>
+              {challenge.repoStars != null && (
+                <span>⭐ {challenge.repoStars.toLocaleString()}</span>
               )}
+              {challenge.license && <span>{challenge.license}</span>}
             </div>
           )}
           <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{ticket.slug}</span>
-            <DifficultyDots difficulty={ticket.difficulty} />
-            <span className={difficultyConfig[ticket.difficulty].label}>{ticket.difficulty}</span>
-            <span>·</span>
-            <span>{ticket.type}</span>
-            <span>·</span>
-            <span>{ticket.surface}</span>
+            <DifficultyDots difficulty={challenge.difficulty} />
+            <span className={difficultyConfig[challenge.difficulty].label}>{challenge.difficulty}</span>
+            {challenge.language && (
+              <>
+                <span>·</span>
+                <span>{challenge.language}</span>
+              </>
+            )}
           </div>
           <h1 className="font-sans text-2xl font-semibold text-foreground leading-snug">
-            {ticket.title}
+            {challenge.title}
           </h1>
         </div>
 
         {mode === "auth" && (
           <div className="mb-8">
             <Link
-              href={`/app/tickets/${ticket.slug}/code`}
+              href={`/app/challenges/${challenge.id}/code`}
               className="inline-flex items-center gap-2 bg-orange px-5 py-2.5 font-mono text-xs font-semibold text-orange-foreground hover:opacity-90 transition-opacity"
             >
               Start Coding →
@@ -129,39 +131,39 @@ export default function TicketDetail({ ticket, mode, username }: TicketDetailPro
         )}
 
         <div className="flex flex-col gap-8">
-          <CollapsibleSection title="Description">
+          <CollapsibleSection title="The bug">
             <p className="font-sans text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-              {ticket.description}
+              {challenge.description}
             </p>
           </CollapsibleSection>
 
-          <CollapsibleSection title="Acceptance Criteria">
-            <p className="font-sans text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-              {ticket.acceptanceCriteria}
-            </p>
-          </CollapsibleSection>
+          {challenge.proofTests.length > 0 && (
+            <CollapsibleSection title="Tests you must make pass">
+              <ul className="flex flex-col gap-1.5">
+                {challenge.proofTests.map((t) => (
+                  <li
+                    key={t}
+                    className="border-l-2 border-emerald-500/40 pl-3 font-mono text-xs text-foreground/90 leading-relaxed"
+                  >
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </CollapsibleSection>
+          )}
 
-          {ticket.files.length > 0 && (
-            <CollapsibleSection title="Files">
+          {challenge.files.length > 0 && (
+            <CollapsibleSection title="Files you can edit">
               <div className="flex flex-wrap gap-2">
-                {ticket.files.map((file) => (
+                {challenge.files.map((file) => (
                   <span
                     key={file.name}
                     className="inline-flex items-center gap-1 border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground"
                   >
                     {file.name}
-                    {file.locked && <Lock size={10} className="text-muted-foreground/60" />}
                   </span>
                 ))}
               </div>
-            </CollapsibleSection>
-          )}
-
-          {ticket.explainMd && (
-            <CollapsibleSection title="Codebase Overview" defaultOpen={false}>
-              <pre className="rounded border border-border bg-card p-4 font-mono text-xs text-foreground leading-relaxed whitespace-pre-wrap overflow-x-auto">
-                {ticket.explainMd}
-              </pre>
             </CollapsibleSection>
           )}
         </div>
