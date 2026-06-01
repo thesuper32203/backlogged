@@ -33,7 +33,9 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    // Email-free mode: no domain/provider configured. Signup auto-signs-in.
+    // Flip to true (and set RESEND_API_KEY) to require verification.
+    requireEmailVerification: false,
     sendResetPassword: async ({ user, url }) => {
       await sendEmail(
         user.email,
@@ -43,7 +45,7 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: false,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail(

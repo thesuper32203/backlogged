@@ -51,7 +51,8 @@ export async function signUp(
     }
     throw e;
   }
-  redirect(`/auth/verify-sent?email=${encodeURIComponent(email)}`);
+  // Email verification is disabled, so signUpEmail auto-signs the user in.
+  redirect("/app/challenges");
 }
 
 export async function signOut(): Promise<void> {
