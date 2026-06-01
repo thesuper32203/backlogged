@@ -1,5 +1,11 @@
 # Progress Log
 
+## 2026-06-01 — Fix prod sign-in "Invalid origin" (Better Auth trustedOrigins)
+- Files (edit): frontend/lib/auth.ts
+- GitHub/Google sign-in failed on Vercel with an "Invalid origin" alert. Root cause: trustedOrigins only listed localhost, so Better Auth's origin-check middleware rejected requests from the Vercel deploy domain (backlogged-finished-<hash>-...vercel.app).
+- Added a targeted wildcard `https://backlogged-finished-*.vercel.app` (Better Auth `*` = `[^/\\]*?`, matched against URL origin) plus the stable alias. Covers every per-deploy hash URL without re-listing.
+- Still required in Vercel (Production env, then redeploy): BETTER_AUTH_URL=https://backlogged-finished.vercel.app and BETTER_AUTH_SECRET — both were undefined in prod (see build logs: "default secret" + "Base URL could not be determined"). OAuth callback URLs must be registered in Google/GitHub consoles for the prod domain.
+
 ## 2026-06-01 — Auth: social-only (Google + GitHub), drop email/password
 - Files (edit): frontend/lib/auth.ts (removed emailAndPassword/emailVerification/Resend; conditional google+github socialProviders), frontend/lib/auth-client.ts (export signIn/signOut/useSession only), frontend/app/actions/auth.ts (reduced to signOut), frontend/components/auth/{GitHubButton,LoginForm,SignupForm}.tsx, .env.example, frontend/.env.local
 - Files (new): GitHubButton wired to authClient.signIn.social({provider:'github'})
