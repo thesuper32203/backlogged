@@ -1,0 +1,26 @@
+{
+  "id": "validatorjs/validator.js#2661",
+  "repo": "validatorjs/validator.js",
+  "license": "MIT",
+  "issue_title": "fix: ignore non-object options in isHexColor (#2660) (#2661)",
+  "difficulty": "easy",
+  "visible_files": [
+    "src/lib/isHexColor.js",
+    "src/lib/util/merge.js"
+  ],
+  "tests": [
+    {
+      "path": "test/validators.test.js",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "88e0d3d86ae0b6492b7348d1b6804f211401b3bd",
+    "fix_sha": "f39bb3be6b25768fc65757f5ac9f6f7401b0aa22",
+    "image": "node:22",
+    "src_loc_changed": 4,
+    "proof_tests": [
+      "Validators should validate hexadecimal color strings"
+    ]
+  }
+}

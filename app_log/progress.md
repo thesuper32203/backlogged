@@ -1,5 +1,66 @@
 # Progress Log
 
+## 2026-05-30 — Frontend rework to challenges + old-pipeline removal (Stages 5–6)
+- Files changed: routes renamed `(app/)tickets/[slug]` → `(app/)challenges/[id]`; new `frontend/lib/challenges.ts` (replaces `mock-tickets.ts`) + `frontend/lib/grader.ts`; rewrote `components/shared/{TicketDetail,TicketCard,CodingSpace}.tsx` + `components/dashboard/BrowsePage.tsx`; updated route links in AppHeader, landing components, auth flows, middleware; `.env.example`, `CLAUDE.md`. Deleted `pipeline/`, `run_pipeline.py`, `requirements.txt`, `mock-tickets.ts`, stray `nul`.
+- Frontend reads `challenges` (+ `repos` join) instead of `tickets`; wording/routes are now "challenge". Removed the Sandpack live-preview pane and the `is_preview` / preview-vs-logic split. `CodingSpace` keeps the CodeMirror editor + file tree, seeds visible files from the grader's `GET /files`, and wires **Run tests** / **Submit** to the grader (per-proof-test pass/fail; reference diff revealed on a pass). Completion derives from `submissions.outcome='passed'`.
+- Verified: `tsc --noEmit` clean for the Node toolchain and the frontend; `next dev` compiles ("Ready"). A live browser snapshot of `/challenges` was blocked by a Next 16 single-instance dev-server lock under the preview harness (environmental) — left for manual UI testing.
+- Stage 6: removed the retired Python synthetic-ticket pipeline and refreshed `CLAUDE.md`. Stale design docs (arch-overview, BACKLOGGED_PIPELINE, backend/frontend-execution, mvp-scope, page-ticket-workspace, blueprint-contradictions, rules) flagged for a follow-up refresh.
+
+## 2026-05-30 — Publisher + Docker grader (Stages 3–4)
+- Files changed: `packages/publisher/src/publish.ts` (new), `packages/grader/src/{types,env,db,ensureImage,grade,server}.ts` (new), `packages/validator/src/{validator,runner,discover,spike}.ts` (path-decode + exports + typing), `package.json`, `tsconfig.json`
+- **Publisher** (`npm run publish`): reads `out/challenge-*.json`, re-derives each repo's profile via `detectProfile()` on a cached clone + GitHub repo metadata, captures `reference_diff` (challenge field or `git diff` fallback), and upserts `repos`/`challenges`/`challenge_solutions` with the service-role key. Verified: seeded 3 repos (dayjs/jest, validator.js/mocha, zustand/vitest) + 14 unique challenges (16 files, 2 dup fix-shas collapsed by the `(repo_id, fix_sha)` upsert).
+- **Grader** (`npm run grader`, Hono): `POST /api/challenges/:id/run` and `/submit`, `GET /api/challenges/:id/files/:path`. Builds one Docker image per `(repo, lockfile-hash)` with `node_modules` baked in (`ensureImage`), overlays the user's edited source + the fixed test files onto the broken snapshot, runs the real test command once, and compares failing titles to `proof_tests`. `/submit` records a `submissions` row and reveals `reference_diff` only on pass. Reuses validator internals (`dockerCp`, `between`, `failingTitles`, `git`).
+- Fixed a latent bug in the vendored code: `new URL(import.meta.url).pathname` percent-encodes the space in "VSCode projects", breaking `OUT_DIR`/`ROOT`/clone cache — wrapped in `decodeURIComponent`. Also annotated `spawnSync` results as `SpawnSyncReturns<string>` so the toolchain passes `tsc --noEmit` cleanly.
+- Grader code is type-clean; the live RED→GREEN grade still needs a running Docker engine (deferred — grader is designed to run on a Docker host, not Vercel).
+
+## 2026-05-30 — Vendor the issuecode pipeline (Stage 2)
+- Files changed: `packages/validator/**` (new, vendored), `package.json` (new root), `tsconfig.json` (new root), `.gitignore`
+- Vendored the issuecode mining pipeline (validator/runner/discover/auto/mine/spike + 17 example challenge JSONs) into `packages/validator/`. Added a root Node toolchain `package.json` (`type:module`, `node>=22.6`, scripts auto/mine/spike/publish/grader) and `tsconfig.json`; the `frontend/` Next app stays standalone.
+- Applied PRD §10 to `runner.ts`: each challenge JSON now carries a top-level `reference_diff` (`git diff broken_sha fix_sha`) so downstream never needs the local clone.
+- Requires Node ≥22.6 (machine had v20; switched to installed 22.14.0 via nvm). The mining pipeline uses only Node built-ins — no npm install needed to mine. Verified `runner.ts` imports cleanly under `--experimental-strip-types`.
+
+## 2026-05-30 — Replace ticket-gen with issuecode pipeline: DB migration (Stage 1)
+- Files changed: `migrations/20260530_replace_tickets_with_challenges.sql` (new), `frontend/lib/supabase/database.types.ts` (new)
+- Switching from AI-synthesized tickets to the deterministic issuecode mined-challenge pipeline. Dropped the old synthetic-ticket tables (`tickets`, `ticket_files`, `test_cases`, `scenarios`, `scenario_checks`, `completed_tickets`, old `submissions`, old `repos`) and recreated `repos`/`challenges`/`challenge_solutions`/`submissions` per the pipeline's IMPLEMENTATION_PRD §3. `profiles` (user accounts) kept untouched. Completion is now derived from `submissions.outcome='passed'` (no `completed_tickets` table).
+- Applied via Supabase MCP `apply_migration` (project `qsechzxozitczvbebjao`); regenerated TS types. RLS: public read on repos + published challenges; users read/insert own submissions; `challenge_solutions` has no read policy (service-role only). This also fixed the prior critical "RLS disabled on public.repos" advisory.
+
+## 2026-05-29 — Frontend repo sourcing for Sandpack
+- Files changed: `pipeline/search.py`, `pipeline/fetcher.py`, `run_pipeline.py`
+- Added `--frontend`, `--dry-run`, `--limit` flags to `run_pipeline.py` for safe candidate scouting
+- `search_frontend_repos()` runs topic-focused queries (react-component, vue-components, etc.) then a broad JS/TS language fallback, deduped by full_name
+- `validate_frontend_repo()` checks for a Sandpack entry point, rejects next.config/action.yml/CLI bin, rejects server/CLI deps (express, commander, etc.)
+- `validate_sandpack_entry()` and `_should_fetch_frontend()` in fetcher cap frontend repos at 80 files and skip test/coverage/storybook dirs
+- Dry-run of 30 repos yields ~5 quality React UI component candidates (react-colorful, react-email-editor, echarts-for-react, react-intersection-observer)
+
+## 2026-05-29 — Store repo URL + star count on tickets
+- Files changed: `migrations/add_repo_url_stars_to_tickets.sql` (new), `pipeline/db.py`, `frontend/lib/mock-tickets.ts`, `frontend/components/shared/TicketCard.tsx`, `frontend/components/shared/TicketDetail.tsx`, `frontend/components/dashboard/BrowsePage.tsx`, all four ticket page routes
+- Added `repo_url TEXT` and `repo_stars INTEGER` columns to `tickets`. Pipeline now writes `repo["html_url"]` and `repo["stargazers_count"]` at insert time. Frontend shows ⭐ star count on ticket cards and on detail page; detail page shows the repo name as a clickable link (↗) to GitHub.
+- **DB migration required**: run `migrations/add_repo_url_stars_to_tickets.sql` against Supabase before deploying.
+
+## 2026-05-29 — Deployed frontend to Vercel
+- Files changed: `frontend/.vercel/` (created by CLI)
+- Deployed `frontend/` as `backlogged-finished` project on Vercel; set env vars `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`; production URL: https://backlogged-finished.vercel.app
+
+## 2026-05-29 — Duplicate email check on signup
+- Files changed: `frontend/app/actions/auth.ts`, `frontend/components/auth/SignupForm.tsx`
+- `signUp` now detects when Supabase silently accepts a duplicate email (identities array is empty) and returns a sentinel error `EMAIL_ALREADY_EXISTS`. `SignupForm` renders a friendly inline message with a "Log in instead?" link to `/login` for that case.
+
+## 2026-05-29 — Sandpack live preview wired into CodingSpace
+- Files changed: `frontend/components/shared/CodingSpace.tsx`, `frontend/app/app/tickets/[slug]/code/page.tsx`, `frontend/package.json` (added `@codesandbox/sandpack-react`)
+- Added a Code/Preview toggle to the main panel of CodingSpace. Preview tab mounts `SandpackProvider` with `SandpackPreview` + `SandpackConsole`, fed by the editor's files. CodeMirror edits push into Sandpack state on a 300ms debounce so the iframe re-renders live. Template comes from `tickets.codebase.template` (per-ticket override), falling back to `vanilla`. Validated against a whitelist of known Sandpack templates before being passed to the provider. File paths are normalized to leading-slash form for Sandpack.
+
+## 2026-05-28 — Coding space UI
+- Files changed: `frontend/components/shared/CodingSpace.tsx` (new), `frontend/app/app/tickets/[slug]/code/page.tsx` (new), `frontend/components/shared/TicketDetail.tsx`
+- Created split-panel coding workspace at `/app/tickets/[slug]/code`: left panel shows ticket objective + acceptance criteria + Submit button; right panel has file tabs (with lock icons for read-only files), full file path breadcrumb, and code display area. Clicking a tab swaps the displayed file content. Added "Start Coding →" CTA button to TicketDetail in auth mode. No execution logic wired yet — UI only.
+
+## 2026-05-28 — Wire ticket browser to real Supabase data
+- Files changed: `frontend/lib/mock-tickets.ts`, `frontend/components/dashboard/BrowsePage.tsx`, `frontend/app/tickets/page.tsx`, `frontend/app/app/tickets/page.tsx`
+- Removed MOCK_TICKETS constant; renamed MockTicket → Ticket. Both page server components now fetch from `tickets` + `ticket_files` tables via Supabase. Auth page also queries `completed_tickets` to mark completed state per user. Mapping: description → excerpt, !editable → locked. Public page uses anon read policy (already permissive). Type-checked clean.
+
+## 2026-05-28 — Supabase auth fully wired
+- Files changed: `frontend/lib/supabase/{client,server,middleware}.ts`, `frontend/proxy.ts`, `frontend/app/actions/auth.ts`, `frontend/app/auth/callback/route.ts`, `frontend/components/auth/{LoginForm,SignupForm,ForgotPasswordForm,ResetPasswordForm,ResendEmailForm,GoogleButton}.tsx`, `frontend/components/auth/PasswordInput.tsx`, all auth pages, `frontend/components/dashboard/{AppHeader,BrowsePage}.tsx`, `frontend/app/app/tickets/page.tsx`
+- Installed @supabase/supabase-js + @supabase/ssr. Created browser/server/proxy Supabase clients. Added proxy.ts (Next.js 16) to protect /app/* routes and redirect authed users away from /login+/signup. Server Actions for signIn, signUp, signOut, resetPassword, updatePassword, resendVerification. OAuth callback route handler. Replaced GitHubButton with GoogleButton. Extracted all forms as client components using useActionState. AppHeader sign out wired. /app/tickets fetches username from profiles table. Resend button styled orange.
+
 ## 2026-05-28 — Auth pages static UI
 - Files changed: `frontend/components/auth/AuthShell.tsx`, `AuthInput.tsx`, `PasswordInput.tsx`, `InlineError.tsx`, `GitHubButton.tsx`, `AuthDivider.tsx`, `frontend/app/login/page.tsx`, `signup/page.tsx`, `auth/forgot-password/page.tsx`, `auth/verify-sent/page.tsx`, `auth/reset/page.tsx`, `auth/verify/page.tsx`
 - Created 6 shared auth components and 6 route pages covering the full auth flow; static UI only, no Supabase wired yet. Fixed lucide-react v1 breaking change (Github icon removed — replaced with inline SVG).
@@ -8,6 +69,11 @@
 - Files changed: `frontend/app/globals.css`, `frontend/components/landing/LandingNav.tsx`, `HeroSection.tsx`, `HowItWorksSection.tsx`, `AudienceSection.tsx`, `FinalCTASection.tsx`, `LandingFooter.tsx`, `frontend/components/auth/AuthShell.tsx`, `AuthInput.tsx`, `PasswordInput.tsx`, `GitHubButton.tsx`, `frontend/components/shared/TicketCard.tsx`
 - Files created: `frontend/design.md`, `frontend/tokens.css`, `frontend/.hallmark/log.json`
 - Replaced shadcn default palette with custom brutal-yc OKLCH tokens anchored on #ff4000 (YC orange). Set --radius: 0rem globally (zero border-radius everywhere). Hero headline scaled to clamp(3rem,8vw,6.5rem) left-aligned. Step numbers become orange. Auth card gets 2px orange top rule. All bg-zinc-* hardcodes replaced with token-based bg-secondary/bg-card.
+
+## 2026-05-28 — Hallmark yc-editorial full shift (studied-DNA from YC)
+- Files changed: `frontend/app/layout.tsx`, `frontend/app/globals.css`, `frontend/tokens.css`, `frontend/design.md`, `frontend/components/landing/HeroSection.tsx`, `frontend/components/landing/LandingFooter.tsx`
+- Auto-adapted (no edits needed): all other landing, auth, and shared components
+- Full theme shift from dark brutal-yc → light yc-editorial. Palette: warm cream paper oklch(0.96 0.012 88), near-black ink, orange scarcity (logo mark only). Added Cormorant Garamond (next/font/google, normal + italic) as display face for hero. Removed `dark` class from html element. Remapped --primary → near-black CTA, --accent → ghost hover bg (not orange). HeroSection redesigned as centered Cormorant Garamond manifesto with inline italic `<em>`. LandingFooter rebuilt as true black footer with Product/Account/Legal link columns and orange wordmark. design.md updated to yc-editorial theme with orange discipline doctrine.
 
 ## 2026-05-28 — Pipeline scaffold
 - Files changed: `pipeline/__init__.py`, `pipeline/search.py`, `pipeline/fetcher.py`, `pipeline/explainer.py`, `pipeline/ticket_gen.py`, `pipeline/db.py`, `run_pipeline.py`, `requirements.txt`
@@ -172,3 +238,8 @@
 - Plus pre-existing: `BACKLOGGED_PIPELINE.md`, `rules.md`, `ticket template.md`.
 - No application code yet. The design pass is complete.
 - Next session: MVP Step 1 — create the Supabase project, apply schema from `file-routing.md` + `profiles` table from `arch-auth.md`, configure verify/reset redirect URLs.
+
+
+## 2026-05-29 — File explorer sidebar in coding space
+- Files changed: frontend/components/shared/CodingSpace.tsx
+- Added a 180px VS Code-style file tree panel between the problem panel and editor (code mode only). Parses all file paths (editable + supporting) into a folder/file tree with collapsible folders. Clicking a file opens it as a closeable tab at the top. Editable files start pre-opened; supporting files open on demand. Active file path now drives editor state instead of numeric index, enabling any file to be viewed.

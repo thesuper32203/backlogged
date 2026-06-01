@@ -1,0 +1,25 @@
+{
+  "id": "validatorjs/validator.js#2441",
+  "repo": "validatorjs/validator.js",
+  "license": "MIT",
+  "issue_title": "fix: hard coded yandex domain conversion (#2441)",
+  "difficulty": "easy",
+  "visible_files": [
+    "src/lib/normalizeEmail.js"
+  ],
+  "tests": [
+    {
+      "path": "test/sanitizers.test.js",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "72c4674abbc8d2a31e9aefd4253b84196cf89eb6",
+    "fix_sha": "f2b1082fe29e046605aedc7cad91a509653a8621",
+    "image": "node:22",
+    "src_loc_changed": 4,
+    "proof_tests": [
+      "Sanitizers should normalize an email based on domain"
+    ]
+  }
+}

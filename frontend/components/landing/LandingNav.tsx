@@ -14,11 +14,11 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
       <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="font-mono text-base font-semibold text-foreground tracking-tight"
+          className="font-mono text-base font-semibold tracking-tight text-orange"
         >
           backlogged
         </Link>
@@ -26,14 +26,14 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
         {/* Desktop nav */}
         <div className="hidden sm:flex items-center gap-2">
           <Link
-            href="/tickets"
+            href="/challenges"
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
           >
-            Browse tickets
+            Browse challenges
           </Link>
           {isAuthenticated ? (
             <Link
-              href="/app/tickets"
+              href="/app/challenges"
               className={cn(buttonVariants({ size: "sm" }))}
             >
               Open dashboard
@@ -48,7 +48,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
               </Link>
               <Link
                 href="/signup"
-                className={cn(buttonVariants({ size: "sm" }))}
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-9 px-4 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
               >
                 Sign up
               </Link>
@@ -70,15 +70,15 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
       {mobileOpen && (
         <div className="sm:hidden border-t border-border bg-background px-4 py-3 flex flex-col gap-2">
           <Link
-            href="/tickets"
+            href="/challenges"
             className="py-2 text-sm text-foreground"
             onClick={() => setMobileOpen(false)}
           >
-            Browse tickets
+            Browse challenges
           </Link>
           {isAuthenticated ? (
             <Link
-              href="/app/tickets"
+              href="/app/challenges"
               className="py-2 text-sm text-foreground"
               onClick={() => setMobileOpen(false)}
             >

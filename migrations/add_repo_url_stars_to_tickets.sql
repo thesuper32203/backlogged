@@ -1,0 +1,3 @@
+ALTER TABLE tickets
+  ADD COLUMN IF NOT EXISTS repo_url   TEXT,
+  ADD COLUMN IF NOT EXISTS repo_stars INTEGER;

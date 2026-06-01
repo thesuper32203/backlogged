@@ -1,0 +1,25 @@
+{
+  "id": "validatorjs/validator.js#2693",
+  "repo": "validatorjs/validator.js",
+  "license": "MIT",
+  "issue_title": "fix(isSlug): restrict allowed characters to valid slug charset (#2693)",
+  "difficulty": "easy",
+  "visible_files": [
+    "src/lib/isSlug.js"
+  ],
+  "tests": [
+    {
+      "path": "test/validators.test.js",
+      "kind": "from-pr"
+    }
+  ],
+  "validation": {
+    "broken_sha": "2758f7029798df0361ace21143e7169eeb22df88",
+    "fix_sha": "941db7fac5263cc7e0df0eba37253678f92989b0",
+    "image": "node:22",
+    "src_loc_changed": 2,
+    "proof_tests": [
+      "Validators should validate slug"
+    ]
+  }
+}

@@ -18,10 +18,10 @@ export default function VerifyPage() {
         </div>
 
         <Link
-          href="/app/tickets"
+          href="/app/challenges"
           className="h-10 w-full flex items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
         >
-          Continue to tickets →
+          Continue to challenges →
         </Link>
       </div>
     </AuthShell>
