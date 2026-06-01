@@ -21,6 +21,7 @@ if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  trustedOrigins: ["http://localhost:3000", "http://localhost:3001"],
   database: new Pool({
     connectionString:
       process.env.BETTER_AUTH_DATABASE_URL ?? process.env.DATABASE_URL,
