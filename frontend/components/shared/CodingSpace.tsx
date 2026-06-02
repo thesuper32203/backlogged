@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   AlertTriangle,
   Check,
   X,
@@ -58,10 +59,18 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
   const [reviewsUsed, setReviewsUsed] = useState(initialUsed);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [lastSubmitFailed, setLastSubmitFailed] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const terminalBodyRef = useRef<HTMLDivElement>(null);
 
   const { persona } = challenge;
   const remaining = Math.max(0, MAX_REVIEWS - reviewsUsed);
   const solved = attempts.some((a) => a.allPassed);
+
+  useEffect(() => {
+    if (terminalOpen && terminalBodyRef.current) {
+      terminalBodyRef.current.scrollTop = terminalBodyRef.current.scrollHeight;
+    }
+  }, [attempts, terminalOpen]);
 
   const extensions = useMemo(
     () => [EditorView.lineWrapping, languageExtension(challenge.language, challenge.fileName)],
@@ -78,6 +87,7 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
         { allPassed: r.allPassed, testResults: r.testResults, error: r.error, kind: "submit" },
       ]);
       setLastSubmitFailed(!r.allPassed);
+      setTerminalOpen(true);
     } finally {
       setLoading(null);
     }
@@ -94,6 +104,7 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
       ]);
       if (typeof r.reviewsUsed === "number" && r.reviewsUsed > 0) setReviewsUsed(r.reviewsUsed);
       setLastSubmitFailed(!r.allPassed);
+      setTerminalOpen(true);
     } finally {
       setLoading(null);
     }
@@ -195,16 +206,6 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
                   </Section>
                 )}
 
-                {/* Coaching thread */}
-                {attempts.length > 0 && (
-                  <Section title="Feedback">
-                    <div className="flex flex-col gap-4">
-                      {attempts.map((a, i) => (
-                        <CoachReply key={i} attempt={a} index={i + 1} personaName={persona.name} />
-                      ))}
-                    </div>
-                  </Section>
-                )}
               </div>
 
               <div className="border-t border-border p-4">
@@ -279,6 +280,67 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
               }}
             />
           </div>
+
+          {/* Terminal panel */}
+          <div
+            className={`flex flex-col border-t border-border bg-[#1a1d23] transition-[height] duration-300 ease-in-out ${
+              terminalOpen ? "h-64" : "h-8"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setTerminalOpen((o) => !o)}
+              className="flex w-full shrink-0 items-center justify-between px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span className="flex items-center gap-2">
+                <span className="text-orange">▶</span>
+                Output
+                {loading && (
+                  <span className="flex items-center gap-1 normal-case text-muted-foreground">
+                    <Loader2 size={10} className="animate-spin" />
+                    running…
+                  </span>
+                )}
+                {!loading && attempts.length > 0 && (
+                  <span
+                    className={
+                      attempts[attempts.length - 1].allPassed
+                        ? "text-emerald-400"
+                        : "text-amber-400"
+                    }
+                  >
+                    ·{" "}
+                    {attempts[attempts.length - 1].allPassed
+                      ? "passed"
+                      : "failed"}
+                  </span>
+                )}
+              </span>
+              <ChevronDown
+                size={12}
+                className={`transition-transform duration-200 ${terminalOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {terminalOpen && (
+              <div
+                ref={terminalBodyRef}
+                className="flex-1 overflow-y-auto p-3 font-mono text-xs"
+              >
+                {attempts.length === 0 && !loading && (
+                  <p className="text-muted-foreground">No output yet — hit Submit to run tests.</p>
+                )}
+                {attempts.map((a, i) => (
+                  <TerminalAttempt
+                    key={i}
+                    attempt={a}
+                    index={i + 1}
+                    personaName={persona.name}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </main>
       </div>
     </div>
@@ -296,51 +358,58 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function CoachReply({ attempt, index, personaName }: { attempt: Attempt; index: number; personaName: string }) {
+function TerminalAttempt({
+  attempt,
+  index,
+  personaName,
+}: {
+  attempt: Attempt;
+  index: number;
+  personaName: string;
+}) {
   return (
-    <div className="rounded-lg border border-border bg-card p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          {attempt.kind === "review" ? "Review" : "Submit"} {index}
+    <div className="mb-4">
+      <div className="mb-1 flex items-center gap-2 text-muted-foreground">
+        <span className="select-none">$</span>
+        <span className="text-foreground/50">
+          {attempt.kind === "review" ? "review" : "run"} #{index}
         </span>
         <span
-          className={`inline-flex items-center gap-1 font-mono text-[11px] ${
+          className={
             attempt.allPassed ? "text-emerald-400" : "text-amber-400"
-          }`}
+          }
         >
-          {attempt.allPassed ? <Check size={12} /> : <X size={12} />}
-          {attempt.allPassed ? "all tests pass" : "not there yet"}
+          {attempt.allPassed ? "✓ all tests passed" : "✗ tests failed"}
         </span>
       </div>
 
-      {attempt.testResults.length > 0 && (
-        <ul className="mb-2 flex flex-col gap-1">
-          {attempt.testResults.map((t) => (
-            <li key={t.name} className="flex items-start gap-1.5 font-mono text-[11px] leading-relaxed">
-              {t.passed ? (
-                <Check size={11} className="mt-0.5 shrink-0 text-emerald-500" />
-              ) : (
-                <X size={11} className="mt-0.5 shrink-0 text-red-500" />
-              )}
-              <span className={t.passed ? "text-emerald-400/90" : "text-foreground/80"}>
-                {t.name}
-                {!t.passed && t.error ? ` — ${t.error}` : ""}
-                {!t.passed && !t.error && t.got !== undefined ? ` — got ${t.got}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {attempt.testResults.map((t) => (
+        <div
+          key={t.name}
+          className={`ml-4 flex items-start gap-2 leading-relaxed ${
+            t.passed ? "text-emerald-400/80" : "text-red-400/90"
+          }`}
+        >
+          <span className="shrink-0">{t.passed ? "✓" : "✗"}</span>
+          <span>
+            {t.name}
+            {!t.passed && t.error ? ` — ${t.error}` : ""}
+            {!t.passed && !t.error && t.got !== undefined ? ` — got ${t.got}` : ""}
+          </span>
+        </div>
+      ))}
 
       {attempt.error && attempt.testResults.length === 0 && (
-        <p className="mb-2 font-mono text-[11px] text-red-400">{attempt.error}</p>
+        <div className="ml-4 text-red-400">{attempt.error}</div>
       )}
 
-      {attempt.kind === "review" && (
-        <div className="mt-2 border-t border-border pt-2">
-          <span className="mb-1 block font-mono text-[10px] text-orange">Coach · re: {personaName}</span>
-          <p className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-foreground/90">
-            {attempt.feedback ?? "Not available"}
+      {attempt.kind === "review" && attempt.feedback && (
+        <div className="ml-4 mt-2 border-l-2 border-orange/40 pl-3">
+          <span className="mb-0.5 block text-[10px] uppercase tracking-widest text-orange">
+            Coach · {personaName}
+          </span>
+          <p className="whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-foreground/80">
+            {attempt.feedback}
           </p>
         </div>
       )}

@@ -70,6 +70,36 @@ export type Database = {
           },
         ]
       }
+      challenge_domains: {
+        Row: {
+          challenge_id: string
+          domain_id: string
+        }
+        Insert: {
+          challenge_id: string
+          domain_id: string
+        }
+        Update: {
+          challenge_id?: string
+          domain_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_domains_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_domains_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "domains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenge_solutions: {
         Row: {
           challenge_id: string
@@ -156,6 +186,30 @@ export type Database = {
         }
         Relationships: []
       }
+      domains: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -193,6 +247,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rate_limits: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
       }
       reviews: {
         Row: {
@@ -337,24 +409,6 @@ export type Database = {
           identifier?: string
           updatedAt?: string
           value?: string
-        }
-        Relationships: []
-      }
-      rate_limits: {
-        Row: {
-          count: number
-          key: string
-          window_start: string
-        }
-        Insert: {
-          count?: number
-          key: string
-          window_start?: string
-        }
-        Update: {
-          count?: number
-          key?: string
-          window_start?: string
         }
         Relationships: []
       }

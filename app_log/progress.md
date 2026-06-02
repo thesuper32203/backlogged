@@ -307,3 +307,15 @@
 - Added 10s AbortController fetch timeout (pistonFetch) on both Piston HTTP calls (/runtimes, /execute) so a hung instance can't tie up the route; Piston's run_timeout already caps execution.
 - Already in place (no change needed): Piston URL server-only (never exposed to client), language whitelist via LANG_MAP, frontend submit/review buttons disabled with spinner during in-flight requests.
 - Migration applied to Supabase project qsechzxozitczvbebjao; regenerated database.types.ts.
+
+
+## 2026-06-02 — Seeded 6 easy Python challenges
+- Files changed: migrations/20260602_seed_python_easy.sql
+- Hand-crafted 6 published Python/easy challenges + solutions inserted into Supabase:
+  1. count_vowels — missing 'u' in vowel set
+  2. is_palindrome — case-sensitive comparison bug
+  3. find_max — IndexError on empty list
+  4. fizzbuzz — wrong condition order (% 15 checked last, never reached)
+  5. celsius_to_fahrenheit — operator precedence (C*9+32/5 vs C*9/5+32)
+  6. sum_of_squares — squares the total instead of each element
+- Challenge pipeline is now hand-authored (no Docker/validator); status='published' so they appear in browse immediately
