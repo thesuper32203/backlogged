@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/session";
 import CodingSpace from "@/components/shared/CodingSpace";
-import { challengeExcerpt, oneRepo, type Difficulty } from "@/lib/challenges";
+import { DETAIL_COLUMNS, mapDetail } from "@/lib/challenges-server";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -10,35 +10,27 @@ interface Props {
 
 export default async function CodingSpacePage({ params }: Props) {
   const { id } = await params;
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+
   const db = createAdminClient();
 
-  const [{ data: row }, user] = await Promise.all([
+  const [{ data: row }, { count }] = await Promise.all([
+    db.from("challenges").select(DETAIL_COLUMNS).eq("id", id).single(),
     db
-      .from("challenges")
-      .select("id, issue_title, issue_body, difficulty, proof_tests, visible_files, repos(full_name, language)")
-      .eq("id", id)
-      .single(),
-    getSessionUser(),
+      .from("reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("challenge_id", id),
   ]);
 
   if (!row) notFound();
 
-  const username = user?.name ?? "you";
-
-  const repo = oneRepo(row.repos);
-  const files = ((row.visible_files as string[]) ?? []).map((p) => ({ path: p, editable: true }));
-
   return (
     <CodingSpace
-      challengeId={row.id}
-      title={row.issue_title}
-      description={challengeExcerpt(row.issue_body)}
-      proofTests={(row.proof_tests as string[]) ?? []}
-      difficulty={(row.difficulty ?? "easy") as Difficulty}
-      language={repo?.language ?? undefined}
-      repoFullName={repo?.full_name}
-      files={files}
-      username={username}
+      challenge={mapDetail(row)}
+      username={user.name ?? "you"}
+      reviewsUsed={count ?? 0}
     />
   );
 }

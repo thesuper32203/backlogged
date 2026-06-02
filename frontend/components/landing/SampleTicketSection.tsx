@@ -1,18 +1,21 @@
 import TicketCard from "@/components/shared/TicketCard";
+import type { ChallengeSummary } from "@/lib/challenges";
 
-const sampleTicket = {
-  slug: "TICK-107",
-  difficulty: "medium" as const,
-  type: "bug",
-  surface: "frontend",
-  title: "Fix the broken Submit button on the settings page",
+const sampleTicket: ChallengeSummary = {
+  id: "sample",
+  difficulty: "easy",
+  language: "python",
+  title: "average() crashes on an empty list",
   excerpt:
-    "When users click Submit on /settings, the form data is lost and the page reloads to its initial state. The onClick handler fires but the POST request never reaches the server.",
-  files: [
-    { name: "SettingsPage.jsx", locked: false },
-    { name: "Settings.css", locked: false },
-    { name: "Button.jsx", locked: true },
-  ],
+    "average() throws a ZeroDivisionError when called with an empty list. It should return 0 instead of blowing up.",
+  persona: {
+    name: "Alex Chen",
+    level: "junior",
+    channel: "#help-needed",
+    message: "hey can someone look at this? average() keeps crashing and I can't figure out why",
+  },
+  completed: false,
+  createdAt: new Date(0).toISOString(),
 };
 
 export default function SampleTicketSection() {
@@ -23,9 +26,9 @@ export default function SampleTicketSection() {
           A ticket looks like this
         </h2>
         <div className="mx-auto max-w-2xl">
-          <TicketCard {...sampleTicket} />
+          <TicketCard challenge={sampleTicket} href="/signup" />
           <p className="mt-4 text-center text-xs text-muted-foreground">
-            Lock icon means read-only. You edit the unlocked files.
+            A real bug from a teammate who&apos;s stuck. Fix it, then coach them through it.
           </p>
         </div>
       </div>

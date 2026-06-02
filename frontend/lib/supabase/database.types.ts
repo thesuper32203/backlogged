@@ -73,15 +73,15 @@ export type Database = {
       challenge_solutions: {
         Row: {
           challenge_id: string
-          reference_diff: string
+          solution_code: string
         }
         Insert: {
           challenge_id: string
-          reference_diff: string
+          solution_code: string
         }
         Update: {
           challenge_id?: string
-          reference_diff?: string
+          solution_code?: string
         }
         Relationships: [
           {
@@ -95,68 +95,66 @@ export type Database = {
       }
       challenges: {
         Row: {
-          broken_sha: string
+          acceptance_criteria: Json
+          broken_code: string
+          constraints: Json
           created_at: string
+          description: string
           difficulty: string
-          fix_sha: string
+          entry_function: string
+          expected_behavior: string
+          file_name: string
           id: string
-          image_built_at: string | null
-          image_tag: string | null
-          issue_body: string | null
-          issue_title: string
-          pr_number: number | null
-          proof_tests: Json
-          repo_id: string
-          src_loc_changed: number | null
+          language: string
+          persona_channel: string
+          persona_level: string
+          persona_message: string
+          persona_name: string
           status: string
-          test_files: Json
-          visible_files: Json
+          test_cases: Json
+          title: string
         }
         Insert: {
-          broken_sha: string
+          acceptance_criteria?: Json
+          broken_code: string
+          constraints?: Json
           created_at?: string
-          difficulty: string
-          fix_sha: string
+          description: string
+          difficulty?: string
+          entry_function: string
+          expected_behavior: string
+          file_name: string
           id?: string
-          image_built_at?: string | null
-          image_tag?: string | null
-          issue_body?: string | null
-          issue_title: string
-          pr_number?: number | null
-          proof_tests: Json
-          repo_id: string
-          src_loc_changed?: number | null
+          language: string
+          persona_channel?: string
+          persona_level?: string
+          persona_message: string
+          persona_name?: string
           status?: string
-          test_files: Json
-          visible_files: Json
+          test_cases?: Json
+          title: string
         }
         Update: {
-          broken_sha?: string
+          acceptance_criteria?: Json
+          broken_code?: string
+          constraints?: Json
           created_at?: string
+          description?: string
           difficulty?: string
-          fix_sha?: string
+          entry_function?: string
+          expected_behavior?: string
+          file_name?: string
           id?: string
-          image_built_at?: string | null
-          image_tag?: string | null
-          issue_body?: string | null
-          issue_title?: string
-          pr_number?: number | null
-          proof_tests?: Json
-          repo_id?: string
-          src_loc_changed?: number | null
+          language?: string
+          persona_channel?: string
+          persona_level?: string
+          persona_message?: string
+          persona_name?: string
           status?: string
-          test_files?: Json
-          visible_files?: Json
+          test_cases?: Json
+          title?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "challenges_repo_id_fkey"
-            columns: ["repo_id"]
-            isOneToOne: false
-            referencedRelation: "repos"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -165,6 +163,7 @@ export type Database = {
           display_name: string | null
           github_username: string | null
           id: string
+          role: string
           username: string
         }
         Insert: {
@@ -173,6 +172,7 @@ export type Database = {
           display_name?: string | null
           github_username?: string | null
           id: string
+          role?: string
           username: string
         }
         Update: {
@@ -181,6 +181,7 @@ export type Database = {
           display_name?: string | null
           github_username?: string | null
           id?: string
+          role?: string
           username?: string
         }
         Relationships: [
@@ -193,44 +194,53 @@ export type Database = {
           },
         ]
       }
-      repos: {
+      reviews: {
         Row: {
-          clone_url: string
-          default_branch: string
-          discovered_at: string
-          full_name: string
+          ai_feedback: string | null
+          all_passed: boolean
+          challenge_id: string
+          created_at: string
           id: string
-          language: string
-          license: string
-          profile: Json
-          size_kb: number | null
-          stars: number
+          test_results: Json
+          user_code: string
+          user_id: string
         }
         Insert: {
-          clone_url: string
-          default_branch: string
-          discovered_at?: string
-          full_name: string
+          ai_feedback?: string | null
+          all_passed?: boolean
+          challenge_id: string
+          created_at?: string
           id?: string
-          language: string
-          license: string
-          profile: Json
-          size_kb?: number | null
-          stars: number
+          test_results?: Json
+          user_code: string
+          user_id: string
         }
         Update: {
-          clone_url?: string
-          default_branch?: string
-          discovered_at?: string
-          full_name?: string
+          ai_feedback?: string | null
+          all_passed?: boolean
+          challenge_id?: string
+          created_at?: string
           id?: string
-          language?: string
-          license?: string
-          profile?: Json
-          size_kb?: number | null
-          stars?: number
+          test_results?: Json
+          user_code?: string
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "reviews_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       session: {
         Row: {
@@ -267,60 +277,6 @@ export type Database = {
           {
             foreignKeyName: "session_userId_fkey"
             columns: ["userId"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      submissions: {
-        Row: {
-          challenge_id: string
-          duration_ms: number | null
-          failing_titles: Json | null
-          files: Json
-          fixed_proof_tests: Json | null
-          id: string
-          outcome: string
-          runner_log_tail: string | null
-          submitted_at: string
-          user_id: string
-        }
-        Insert: {
-          challenge_id: string
-          duration_ms?: number | null
-          failing_titles?: Json | null
-          files: Json
-          fixed_proof_tests?: Json | null
-          id?: string
-          outcome: string
-          runner_log_tail?: string | null
-          submitted_at?: string
-          user_id: string
-        }
-        Update: {
-          challenge_id?: string
-          duration_ms?: number | null
-          failing_titles?: Json | null
-          files?: Json
-          fixed_proof_tests?: Json | null
-          id?: string
-          outcome?: string
-          runner_log_tail?: string | null
-          submitted_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "submissions_challenge_id_fkey"
-            columns: ["challenge_id"]
-            isOneToOne: false
-            referencedRelation: "challenges"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "submissions_user_id_fkey"
-            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]

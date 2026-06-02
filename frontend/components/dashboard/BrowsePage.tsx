@@ -104,15 +104,9 @@ export default function BrowsePage({ mode, username, challenges }: BrowsePagePro
             {visible.map((challenge) => (
               <TicketCard
                 key={challenge.id}
-                difficulty={challenge.difficulty}
-                language={challenge.language}
-                title={challenge.title}
-                excerpt={challenge.excerpt}
-                files={challenge.files}
-                completed={mode === "auth" ? challenge.completed : false}
+                challenge={challenge}
                 href={cardHref(challenge.id)}
-                repoFullName={challenge.repoFullName}
-                repoStars={challenge.repoStars}
+                showCompleted={mode === "auth"}
               />
             ))}
           </div>

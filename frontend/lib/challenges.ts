@@ -1,40 +1,75 @@
 export type Difficulty = "easy" | "medium" | "hard";
+export type PersonaLevel = "intern" | "junior" | "mid" | "senior";
+
+export const MAX_REVIEWS = 3;
+
+export const LEVEL_LABEL: Record<PersonaLevel, string> = {
+  intern: "Intern",
+  junior: "Junior Developer",
+  mid: "Mid-level Developer",
+  senior: "Senior Developer",
+};
+
+/** One machine check. `args` are spread into the challenge's entry_function. */
+export interface TestCase {
+  name: string;
+  args: unknown[];
+  expected: unknown;
+}
+
+/** Per-test outcome returned by the grader. */
+export interface TestResult {
+  name: string;
+  passed: boolean;
+  got?: string;
+  error?: string;
+}
+
+export interface Persona {
+  name: string;
+  level: PersonaLevel;
+  channel: string;
+  message: string;
+}
 
 export interface ChallengeSummary {
   id: string;
   title: string;
   excerpt: string;
   difficulty: Difficulty;
-  language?: string;
-  repoFullName?: string;
-  repoUrl?: string;
-  repoStars?: number;
-  files: { name: string; locked: boolean }[];
+  language: string;
+  persona: Persona;
   completed: boolean;
   createdAt: string;
 }
 
-export interface RepoMini {
-  full_name: string;
-  stars: number | null;
-  language: string | null;
-  license?: string | null;
-  default_branch?: string | null;
+/** Everything the coding workspace needs. Excludes solution_code + test_cases (hidden). */
+export interface ChallengeDetail {
+  id: string;
+  title: string;
+  description: string;
+  expectedBehavior: string;
+  acceptanceCriteria: string[];
+  constraints: string[];
+  difficulty: Difficulty;
+  language: string;
+  fileName: string;
+  brokenCode: string;
+  persona: Persona;
 }
 
-/** PostgREST embeds a many-to-one relation as an object, but the generated types
- *  widen it to an array — normalize to a single repo (or null). */
-export function oneRepo(repos: unknown): RepoMini | null {
-  if (!repos) return null;
-  return (Array.isArray(repos) ? repos[0] : repos) as RepoMini;
-}
-
-export function challengeExcerpt(issueBody: string | null | undefined): string {
-  const firstLine = (issueBody ?? "")
+export function challengeExcerpt(description: string | null | undefined): string {
+  const firstLine = (description ?? "")
     .split("\n")
     .map((s) => s.trim())
     .filter(Boolean)[0];
-  return firstLine ?? "Reproduce and fix the bug so the previously-failing tests pass.";
+  return firstLine ?? "Help this developer track down and fix the bug.";
+}
+
+/** Normalize a jsonb string[] column that may arrive as null or a non-array. */
+export function asStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((v): v is string => typeof v === "string");
 }
 
 const SORT_DIFFICULTY: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
