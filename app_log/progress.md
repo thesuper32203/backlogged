@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-02 — Full site dark redesign (NeetCode-inspired)
+- Files changed: frontend/app/globals.css, frontend/tokens.css, frontend/design.md, frontend/components/landing/HeroSection.tsx, frontend/components/landing/LandingFooter.tsx, frontend/.hallmark/log.json
+- Replaced warm cream editorial theme with dark charcoal / Geist Bold / orange-accent modern-minimal system. Landing hero redesigned as split layout: bold left headline with "formidable" in orange, code diff mockup on the right. Footer changed from orange background to near-black. Fixed circular `--font-sans` reference in @theme inline so Geist loads globally. Node_modules junction created in worktree so dev server can run from the worktree branch.
+
 ## 2026-06-01 — Fix prod sign-in "Invalid origin" (Better Auth trustedOrigins)
 - Files (edit): frontend/lib/auth.ts
 - GitHub/Google sign-in failed on Vercel with an "Invalid origin" alert. Root cause: trustedOrigins only listed localhost, so Better Auth's origin-check middleware rejected requests from the Vercel deploy domain (backlogged-finished-<hash>-...vercel.app).
