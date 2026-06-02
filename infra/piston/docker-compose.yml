@@ -1,0 +1,26 @@
+# Self-hosted Piston code-execution engine for backlogged grading.
+# Exposes the REST API that frontend/lib/piston.ts calls:
+#   GET  /api/v2/runtimes   POST /api/v2/execute
+# After `docker compose up -d`, install language runtimes with ./install-runtimes.sh
+# (a fresh container ships with NONE), then set PISTON_URL=http://localhost:2000/api/v2.
+#
+# Piston needs privileged mode for its sandbox (cgroups/isolate); on Windows run this
+# under Docker Desktop with the WSL2 backend.
+
+services:
+  piston:
+    image: ghcr.io/engineer-man/piston
+    container_name: piston_api
+    restart: always
+    privileged: true
+    ports:
+      - "2000:2000"
+    volumes:
+      # Installed language packages persist here across restarts.
+      - piston_packages:/piston/packages
+    tmpfs:
+      # Per-run job scratch space, executable, owned by the runner uid.
+      - /piston/jobs:exec,uid=1000,gid=1000,mode=711
+
+volumes:
+  piston_packages:
