@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-02 — Add domains schema (many-to-many) to challenges
+- Files changed: frontend/lib/supabase/database.types.ts
+- Created `domains` table (id, name, slug, description) and `challenge_domains` join table in Supabase with RLS + public-read policies. Seeded 6 domains: Fintech, AI/ML, Frontend, Backend, Full Stack, Logistics. Updated local TypeScript database types to match.
+
 ## 2026-06-02 — Full site dark redesign (NeetCode-inspired)
 - Files changed: frontend/app/globals.css, frontend/tokens.css, frontend/design.md, frontend/components/landing/HeroSection.tsx, frontend/components/landing/LandingFooter.tsx, frontend/.hallmark/log.json
 - Replaced warm cream editorial theme with dark charcoal / Geist Bold / orange-accent modern-minimal system. Landing hero redesigned as split layout: bold left headline with "formidable" in orange, code diff mockup on the right. Footer changed from orange background to near-black. Fixed circular `--font-sans` reference in @theme inline so Geist loads globally. Node_modules junction created in worktree so dev server can run from the worktree branch.
