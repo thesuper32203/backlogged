@@ -1,27 +1,28 @@
-/* Hallmark · macrostructure: Manifesto (marketing) + Utility Form (auth)
- * tone: editorial · anchor hue: YC orange (logo-only)
- * theme: studied-DNA (source: image — ycombinator.com)
- * vibe: "warm cream editorial serif YC-inspired"
- * axes: light / italic-serif / warm
- * genre: editorial · designed-as-app: yes · design-system: design.md
+/* Hallmark · macrostructure: Marquee Hero (marketing) + Utility Form (auth) + Workbench (app)
+ * tone: modern-minimal · anchor hue: YC orange (CTAs + highlights)
+ * theme: dark-orange (NeetCode-inspired dark, orange primary action)
+ * vibe: "dark bold sans orange developer tool"
+ * axes: dark / geometric-sans / warm
+ * genre: modern-minimal · design-system: design.md
  */
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
 
 :root {
   /* ── Colour ──────────────────────────────────────────── */
-  --color-paper:      oklch(0.96 0.012 88); /* warm cream page */
-  --color-paper-2:    oklch(0.93 0.010 88); /* card bg */
-  --color-paper-3:    oklch(0.89 0.010 88); /* hover / secondary */
-  --color-ink:        oklch(0.12 0.005 80); /* warm near-black */
-  --color-ink-2:      oklch(0.48 0.005 80); /* muted text */
-  --color-rule:       oklch(0.80 0.008 88); /* light warm border */
-  --color-accent:     oklch(0.60 0.19 38);  /* YC orange — logo mark only */
-  --color-accent-ink: oklch(0.97 0 0);      /* white on orange */
-  --color-focus:      oklch(0.60 0.19 38);  /* orange focus ring */
-  --color-error:      oklch(0.55 0.22 25);  /* destructive red */
+  --color-paper:      oklch(0.12 0.005 265); /* dark charcoal page bg */
+  --color-paper-2:    oklch(0.17 0.005 265); /* card bg */
+  --color-paper-3:    oklch(0.22 0.005 265); /* hover / secondary */
+  --color-ink:        oklch(0.95 0 0);        /* near white */
+  --color-ink-2:      oklch(0.60 0 0);        /* muted text */
+  --color-rule:       oklch(0.26 0.005 265);  /* dim border */
+  --color-accent:     oklch(0.60 0.19 38);    /* YC orange — CTAs, highlights */
+  --color-accent-ink: oklch(0.97 0 0);        /* white on orange */
+  --color-focus:      oklch(0.60 0.19 38);    /* orange focus ring */
+  --color-error:      oklch(0.55 0.22 25);    /* destructive red */
+  --color-success:    oklch(0.58 0.15 145);   /* green — test pass */
 
   /* ── Typography ──────────────────────────────────────── */
-  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-geist-sans), system-ui, sans-serif;
   --font-body:    var(--font-geist-sans), system-ui, sans-serif;
   --font-mono:    var(--font-geist-mono), "Menlo", monospace;
 
@@ -34,7 +35,7 @@
   --text-2xl:     1.75rem;
   --text-3xl:     2.25rem;
   --text-4xl:     3rem;
-  --text-display: clamp(3.5rem, 9vw, 7.5rem);
+  --text-display: clamp(2.5rem, 6.5vw, 5.5rem);
 
   /* ── Spacing (4-pt scale) ────────────────────────────── */
   --space-3xs: 0.25rem;

@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-06-02",
+    "macrostructure": "Marquee Hero (marketing) + Utility Form (auth) + Workbench (app)",
+    "theme": "custom",
+    "theme_axes": "dark / geometric-sans / warm",
+    "vibe": "dark bold sans orange developer tool",
+    "enrichment": "code diff mockup (Tier-A CSS)",
+    "brief": "backlogged · full site dark redesign — NeetCode-inspired, orange primary action"
+  },
+  {
     "date": "2026-05-28",
     "macrostructure": "Marquee Hero (marketing) + Utility Form (auth)",
     "theme": "custom",
