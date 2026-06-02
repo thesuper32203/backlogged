@@ -329,3 +329,10 @@
   5. celsius_to_fahrenheit — operator precedence (C*9+32/5 vs C*9/5+32)
   6. sum_of_squares — squares the total instead of each element
 - Challenge pipeline is now hand-authored (no Docker/validator); status='published' so they appear in browse immediately
+
+## 2026-06-02 — Challenge generation agent (Workflow)
+- Files changed: CLAUDE.md, CHALLENGE_SPEC.md (new), prompts/generate-easy.md (new), prompts/generate-medium.md (new), prompts/generate-hard.md (new), .claude/workflows/generate-challenge.js (new)
+- Added a `generate-challenge` Workflow agent: 3 phases — resolve a domain UUID live from `domains` → generate a domain-grounded challenge JSON per CHALLENGE_SPEC.md + the matching difficulty template → insert into Supabase as status='draft' (challenges + challenge_solutions + challenge_domains). User reviews drafts in the admin portal.
+- CHALLENGE_SPEC.md is the binding ruleset: domain-first (no LeetCode puzzles), difficulty = bug count (easy 1 / medium 2 / hard 3), personas from the fixed list (personas.ts), JSON shape matches parseChallengeJson (challenge-schema.ts), and test_cases follow the Piston grader's exact call/equality semantics (piston.ts: args spread positionally, 1e-9 numeric tolerance, strict booleans, Python returns lists, JS compares by JSON.stringify).
+- Discovery: Workflow `args` does NOT propagate to background scriptPath runs (verified: two runs fell to defaults). Parameters are now set via the REQUEST block at the top of generate-challenge.js; the orchestrator edits it before invoking.
+- Verified end-to-end: generated + inserted 3 drafts — Backend mask_email (eee34696), Backend paginate_results (65d2c382), Fintech apply_promo_code medium/2-bug (2bf3d87a). Locally simulated the Piston grader for the easy + medium ones: broken_code fails exactly the bug tests, solution_code passes all.
