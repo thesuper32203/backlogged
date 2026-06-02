@@ -36,7 +36,7 @@ interface PistonRuntime {
 // Piston requires an explicit version; resolve+cache the latest the instance offers.
 let runtimeCache: PistonRuntime[] | null = null;
 
-async function resolveVersion(lang: PistonLang): Promise<string> {
+async function resolveRuntime(lang: PistonLang): Promise<{ language: string; version: string }> {
   if (!runtimeCache) {
     const res = await fetch(`${PISTON}/runtimes`, { cache: "no-store" });
     if (!res.ok) throw new Error(`piston /runtimes ${res.status}`);
@@ -46,7 +46,7 @@ async function resolveVersion(lang: PistonLang): Promise<string> {
     (r) => r.language === lang || r.aliases?.includes(lang)
   );
   if (!match) throw new Error(`piston has no runtime for ${lang}`);
-  return match.version;
+  return { language: match.language, version: match.version };
 }
 
 function buildHarness(lang: PistonLang, userCode: string, entry: string, cases: TestCase[]): string {
@@ -121,9 +121,9 @@ export async function runChallenge(opts: {
     return { results: [], allPassed: false, raw: "", error: "challenge has no test cases" };
   }
 
-  let version: string;
+  let runtime: { language: string; version: string };
   try {
-    version = await resolveVersion(lang);
+    runtime = await resolveRuntime(lang);
   } catch (e) {
     return { results: [], allPassed: false, raw: "", error: e instanceof Error ? e.message : "piston unreachable" };
   }
@@ -136,11 +136,11 @@ export async function runChallenge(opts: {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        language: lang,
-        version,
+        language: runtime.language,
+        version: runtime.version,
         files: [{ name: FILE_EXT[lang], content: harness }],
-        compile_timeout: 10000,
-        run_timeout: 10000,
+        compile_timeout: 3000,
+        run_timeout: 3000,
       }),
       cache: "no-store",
     });

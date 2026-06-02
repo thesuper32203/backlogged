@@ -19,7 +19,7 @@ import { python } from "@codemirror/lang-python";
 import { EditorView } from "@codemirror/view";
 import AppHeader from "@/components/dashboard/AppHeader";
 import PersonaHeader from "@/components/shared/PersonaHeader";
-import { submitReview } from "@/lib/reviews";
+import { submitReview, runCode, resetReviews } from "@/lib/reviews";
 import { MAX_REVIEWS, type ChallengeDetail, type Difficulty, type TestResult } from "@/lib/challenges";
 
 const difficultyDots: Record<Difficulty, string> = {
@@ -39,9 +39,10 @@ function languageExtension(language: string, fileName: string) {
 
 interface Attempt {
   allPassed: boolean;
-  feedback: string;
+  feedback?: string;
   testResults: TestResult[];
   error?: string;
+  kind: "submit" | "review";
 }
 
 interface Props {
@@ -53,9 +54,10 @@ interface Props {
 export default function CodingSpace({ challenge, username, reviewsUsed: initialUsed }: Props) {
   const [panelOpen, setPanelOpen] = useState(true);
   const [code, setCode] = useState(challenge.brokenCode);
-  const [submitting, setSubmitting] = useState(false);
+  const [loading, setLoading] = useState<"submit" | "review" | "reset" | null>(null);
   const [reviewsUsed, setReviewsUsed] = useState(initialUsed);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [lastSubmitFailed, setLastSubmitFailed] = useState(false);
 
   const { persona } = challenge;
   const remaining = Math.max(0, MAX_REVIEWS - reviewsUsed);
@@ -66,22 +68,46 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
     [challenge.language, challenge.fileName]
   );
 
+  const onSubmit = useCallback(async () => {
+    if (loading) return;
+    setLoading("submit");
+    try {
+      const r = await runCode(challenge.id, code);
+      setAttempts((prev) => [
+        ...prev,
+        { allPassed: r.allPassed, testResults: r.testResults, error: r.error, kind: "submit" },
+      ]);
+      setLastSubmitFailed(!r.allPassed);
+    } finally {
+      setLoading(null);
+    }
+  }, [challenge.id, code, loading]);
+
   const onReview = useCallback(async () => {
-    if (remaining <= 0 || submitting) return;
-    setSubmitting(true);
+    if (remaining <= 0 || loading || !lastSubmitFailed) return;
+    setLoading("review");
     try {
       const r = await submitReview(challenge.id, code);
       setAttempts((prev) => [
         ...prev,
-        { allPassed: r.allPassed, feedback: r.feedback, testResults: r.testResults, error: r.error },
+        { allPassed: r.allPassed, feedback: r.feedback, testResults: r.testResults, error: r.error, kind: "review" },
       ]);
       if (typeof r.reviewsUsed === "number" && r.reviewsUsed > 0) setReviewsUsed(r.reviewsUsed);
+      setLastSubmitFailed(!r.allPassed);
     } finally {
-      setSubmitting(false);
+      setLoading(null);
     }
-  }, [challenge.id, code, remaining, submitting]);
+  }, [challenge.id, code, remaining, loading, lastSubmitFailed]);
 
-  const onReset = useCallback(() => setCode(challenge.brokenCode), [challenge.brokenCode]);
+  const onReset = useCallback(async () => {
+    setCode(challenge.brokenCode);
+    setLoading("reset");
+    await resetReviews(challenge.id);
+    setReviewsUsed(0);
+    setAttempts([]);
+    setLastSubmitFailed(false);
+    setLoading(null);
+  }, [challenge.id, challenge.brokenCode]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
@@ -183,29 +209,39 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
 
               <div className="border-t border-border p-4">
                 <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-                  <span>
-                    Attempts: {reviewsUsed} / {MAX_REVIEWS}
-                  </span>
+                  <span>Reviews: {reviewsUsed} / {MAX_REVIEWS}</span>
                   <button
+                    type="button"
                     onClick={onReset}
-                    className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-                    title="Reset to the original code"
+                    disabled={!!loading}
+                    className="inline-flex items-center gap-1 transition-colors hover:text-foreground disabled:opacity-50"
+                    title="Reset code and clear attempts"
                   >
-                    <RotateCcw size={11} /> Reset
+                    {loading === "reset" ? <Loader2 size={11} className="animate-spin" /> : <RotateCcw size={11} />}
+                    Reset
                   </button>
                 </div>
-                <button
-                  onClick={onReview}
-                  disabled={submitting || remaining <= 0}
-                  className="inline-flex w-full items-center justify-center gap-1.5 bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
-                  {submitting ? (
-                    <Loader2 size={12} className="animate-spin" />
-                  ) : (
-                    <Sparkles size={12} />
-                  )}
-                  {remaining <= 0 ? "No reviews left" : solved ? "Review again" : "Give feedback"}
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={onSubmit}
+                    disabled={!!loading || solved}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 border border-border bg-background px-4 py-2 font-mono text-xs font-semibold text-foreground transition-opacity hover:opacity-80 disabled:opacity-50"
+                  >
+                    {loading === "submit" ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
+                    {solved ? "Solved" : "Submit"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onReview}
+                    disabled={!!loading || !lastSubmitFailed || remaining <= 0}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                    title={!lastSubmitFailed ? "Submit first to unlock review" : remaining <= 0 ? "No reviews left" : ""}
+                  >
+                    {loading === "review" ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                    {remaining <= 0 ? "No reviews left" : "Review"}
+                  </button>
+                </div>
               </div>
             </>
           ) : (
@@ -232,7 +268,7 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
               theme={oneDark}
               extensions={extensions}
               onChange={setCode}
-              style={{ height: "100%", fontSize: "13px" }}
+              style={{ height: "100%", fontSize: "16px" }}
               height="100%"
               basicSetup={{
                 lineNumbers: true,
@@ -265,7 +301,7 @@ function CoachReply({ attempt, index, personaName }: { attempt: Attempt; index: 
     <div className="rounded-lg border border-border bg-card p-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          Attempt {index}
+          {attempt.kind === "review" ? "Review" : "Submit"} {index}
         </span>
         <span
           className={`inline-flex items-center gap-1 font-mono text-[11px] ${
@@ -300,11 +336,11 @@ function CoachReply({ attempt, index, personaName }: { attempt: Attempt; index: 
         <p className="mb-2 font-mono text-[11px] text-red-400">{attempt.error}</p>
       )}
 
-      {attempt.feedback && (
+      {attempt.kind === "review" && (
         <div className="mt-2 border-t border-border pt-2">
           <span className="mb-1 block font-mono text-[10px] text-orange">Coach · re: {personaName}</span>
           <p className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-foreground/90">
-            {attempt.feedback}
+            {attempt.feedback ?? "Not available"}
           </p>
         </div>
       )}

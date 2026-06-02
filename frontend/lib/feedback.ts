@@ -40,10 +40,7 @@ export async function coachFeedback(opts: {
 }): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    // Degrade gracefully: the grade still works, just without narrative coaching.
-    return opts.allPassed
-      ? "All tests pass — the fix holds. (AI coaching is unavailable: ANTHROPIC_API_KEY is not set.)"
-      : "Some tests are still failing — check the cases below. (AI coaching is unavailable: ANTHROPIC_API_KEY is not set.)";
+    return "Not available";
   }
 
   const { challenge } = opts;
@@ -91,7 +88,7 @@ Coach the mentor now.`;
     if (!res.ok) {
       const text = await res.text().catch(() => "");
       console.error("anthropic error", res.status, text.slice(0, 500));
-      return "Couldn't reach the coaching model just now. The test results above still stand.";
+      return "Not available";
     }
 
     const body = (await res.json()) as { content?: { type: string; text?: string }[] };
@@ -100,9 +97,9 @@ Coach the mentor now.`;
       .map((b) => b.text ?? "")
       .join("")
       .trim();
-    return text || "Couldn't generate coaching feedback this time.";
+    return text || "Not available";
   } catch (e) {
     console.error("anthropic fetch failed", e);
-    return "Couldn't reach the coaching model just now. The test results above still stand.";
+    return "Not available";
   }
 }
