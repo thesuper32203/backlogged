@@ -3,6 +3,13 @@ export type PersonaLevel = "intern" | "junior" | "mid" | "senior";
 
 export const MAX_REVIEWS = 3;
 
+// Reject submitted code larger than this before it ever reaches Piston.
+export const MAX_CODE_BYTES = 10 * 1024;
+
+// Per-user grading throttle: at most RATE_LIMIT_MAX hits per RATE_LIMIT_WINDOW_SECONDS.
+export const RATE_LIMIT_MAX = 5;
+export const RATE_LIMIT_WINDOW_SECONDS = 60;
+
 export const LEVEL_LABEL: Record<PersonaLevel, string> = {
   intern: "Intern",
   junior: "Junior Developer",

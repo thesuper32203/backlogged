@@ -298,3 +298,12 @@
 - What changed and why: Dropped the Docker RED→GREEN mining pipeline. Challenges are now hand/LLM-authored single-file bug scenarios framed as a stuck developer (intern→senior) asking for help; the user plays the mentor. Grading is lightweight: Piston (PISTON_URL) runs a generated test harness per language (py/js/ts), then Claude (ANTHROPIC_API_KEY) writes coaching feedback in a mentor voice. 3 attempts per user+challenge (reviews table). New admin UI (/admin/challenges) gated by profiles.role='admin' or ADMIN_EMAILS allowlist: paste LLM JSON → draft → approve/publish. DB migrated live (challenges reshaped, reviews table added, repos/submissions dropped). Seeded the average() example (published).
 - Verified: frontend typecheck clean (tsc --noEmit exit 0); public /challenges and /challenges/[id] render the new persona ticket with no console errors.
 - BLOCKER: public emkc.org Piston API became whitelist-only on 2026-02-15 — /execute returns 401. Grading needs a self-hosted Piston or an alternative (e.g. Judge0). PISTON_URL is configurable; harness logic is host-agnostic.
+
+## 2026-06-02 — Piston endpoint hardening
+- Files changed: migrations/20260602_rate_limits.sql (new), frontend/lib/rate-limit.ts (new), frontend/lib/challenges.ts, frontend/lib/piston.ts, frontend/app/api/run/route.ts, frontend/app/api/reviews/submit/route.ts, frontend/lib/supabase/database.types.ts
+- Added Postgres-backed fixed-window rate limiter (5 req/60s per user) via new rate_limits table + atomic check_rate_limit RPC; works across Vercel serverless instances where in-memory counters would leak. Fails open on limiter error so grading is never blocked by a DB hiccup.
+- Applied to POST /api/run (key run:<userId>) and POST /api/reviews/submit (key review:<userId>), returning 429 with retry-after seconds.
+- Capped submitted code at 10KB (MAX_CODE_BYTES, Buffer.byteLength UTF-8) -> 413 before code reaches Piston; also tightened challengeId type check.
+- Added 10s AbortController fetch timeout (pistonFetch) on both Piston HTTP calls (/runtimes, /execute) so a hung instance can't tie up the route; Piston's run_timeout already caps execution.
+- Already in place (no change needed): Piston URL server-only (never exposed to client), language whitelist via LANG_MAP, frontend submit/review buttons disabled with spinner during in-flight requests.
+- Migration applied to Supabase project qsechzxozitczvbebjao; regenerated database.types.ts.

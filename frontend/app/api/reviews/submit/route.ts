@@ -1,9 +1,13 @@
 import { getSessionUser } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runChallenge } from "@/lib/piston";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { coachFeedback } from "@/lib/feedback";
 import {
   MAX_REVIEWS,
+  MAX_CODE_BYTES,
+  RATE_LIMIT_MAX,
+  RATE_LIMIT_WINDOW_SECONDS,
   asStringArray,
   type ChallengeDetail,
   type Difficulty,
@@ -41,8 +45,16 @@ export async function POST(req: Request) {
     return err("invalid JSON body", 400);
   }
   const { challengeId, code } = body;
-  if (!challengeId || typeof code !== "string") {
+  if (!challengeId || typeof challengeId !== "string" || typeof code !== "string") {
     return err("challengeId and code are required", 400);
+  }
+  if (Buffer.byteLength(code, "utf8") > MAX_CODE_BYTES) {
+    return err(`code exceeds ${MAX_CODE_BYTES / 1024}KB limit`, 413);
+  }
+
+  const limit = await checkRateLimit(`review:${user.id}`, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS);
+  if (!limit.allowed) {
+    return err(`rate limit exceeded — retry in ${limit.retryAfter}s`, 429);
   }
 
   const db = createAdminClient();

@@ -9,6 +9,21 @@ import type { TestCase, TestResult } from "@/lib/challenges";
 const PISTON = (process.env.PISTON_URL ?? "https://emkc.org/api/v2/piston").replace(/\/$/, "");
 const RESULTS_MARKER = "__BL_RESULTS__";
 
+// Wall-clock ceiling on each Piston HTTP call. Piston's own run_timeout caps
+// execution, but a hung/slow instance (DNS, network, /runtimes) could still tie
+// up the route — AbortController kills the fetch itself.
+const PISTON_FETCH_TIMEOUT_MS = 10_000;
+
+async function pistonFetch(url: string, init?: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PISTON_FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 type PistonLang = "python" | "javascript" | "typescript";
 
 const LANG_MAP: Record<string, PistonLang> = {
@@ -38,7 +53,7 @@ let runtimeCache: PistonRuntime[] | null = null;
 
 async function resolveRuntime(lang: PistonLang): Promise<{ language: string; version: string }> {
   if (!runtimeCache) {
-    const res = await fetch(`${PISTON}/runtimes`, { cache: "no-store" });
+    const res = await pistonFetch(`${PISTON}/runtimes`, { cache: "no-store" });
     if (!res.ok) throw new Error(`piston /runtimes ${res.status}`);
     runtimeCache = (await res.json()) as PistonRuntime[];
   }
@@ -132,7 +147,7 @@ export async function runChallenge(opts: {
 
   let res: Response;
   try {
-    res = await fetch(`${PISTON}/execute`, {
+    res = await pistonFetch(`${PISTON}/execute`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
