@@ -1,38 +1,44 @@
 # Design — backlogged
 
 Locked design system. Every page redesign reads this before emitting code.
-Genre: editorial · Theme: yc-editorial · Designed: 2026-05-28
+Genre: modern-minimal · Theme: dark-orange · Designed: 2026-06-02
 
 ## Genre
-editorial
+modern-minimal (dev tool)
 
-## Theme · yc-editorial
-studied-DNA from Y Combinator's site (image reference).
-Axes: light / italic-serif / warm
+## Theme · dark-orange
+Dark charcoal background, near-white text, YC orange as the primary action color.
+Axes: dark / geometric-sans / warm
 
-- `--color-paper`      oklch(0.96 0.012 88)   warm cream — page bg
-- `--color-paper-2`    oklch(0.93 0.010 88)   card bg
-- `--color-paper-3`    oklch(0.89 0.010 88)   hover / secondary bg
-- `--color-ink`        oklch(0.12 0.005 80)   warm near-black
-- `--color-ink-2`      oklch(0.48 0.005 80)   muted text
-- `--color-rule`       oklch(0.80 0.008 88)   light warm border
-- `--color-accent`     oklch(0.60 0.19 38)    YC orange — logo mark only, NEVER buttons
-- `--color-accent-ink` oklch(0.97 0 0)        white on orange
-- `--color-focus`      oklch(0.60 0.19 38)    orange focus ring (brief, acceptable)
-- `--color-error`      oklch(0.55 0.22 25)    destructive red
+- `--color-paper`      oklch(0.12 0.005 265)  dark charcoal — page bg
+- `--color-paper-2`    oklch(0.17 0.005 265)  card bg
+- `--color-paper-3`    oklch(0.22 0.005 265)  hover / secondary bg
+- `--color-ink`        oklch(0.95 0 0)          near white
+- `--color-ink-2`      oklch(0.60 0 0)          muted text
+- `--color-rule`       oklch(0.26 0.005 265)   dim border
+- `--color-accent`     oklch(0.60 0.19 38)     YC orange — CTAs, highlights, active states
+- `--color-accent-ink` oklch(0.97 0 0)          white on orange
+- `--color-focus`      oklch(0.60 0.19 38)     orange focus ring
+- `--color-error`      oklch(0.55 0.22 25)     destructive red
+- `--color-success`    oklch(0.58 0.15 145)    green — test pass indicators
 
 ## Orange discipline
-Orange appears in exactly one place: the `backlogged` wordmark in the footer.
-Never use it on CTAs, hover states, badges, or decorative fills.
-Focus rings are orange because they're transient system feedback, not decoration.
+Orange is the primary action color. Use for:
+- CTAs (primary buttons, main call-to-action links)
+- Hero accent words (e.g. the word "formidable")
+- Step numbers / key highlights
+- Active/selected states
+- Focus rings (transient — always acceptable)
+
+Do NOT use orange for: decorative fills, secondary text, dividers, badges that aren't actions.
 
 ## Typography
-- Display: Cormorant Garamond (next/font), weight 400/700, normal + italic
-  - Use for hero headlines only. Inline `<em>` provides italic emphasis within the headline.
+- Display: Geist (via next/font), weight 700 — bold geometric sans, large sizes
 - Body: Geist (via next/font), weight 400
-- Mono: Geist Mono, weight 500/700 — wordmark and code labels
-- Hero scale: clamp(3.5rem, 9vw, 7.5rem), line-height 0.92
+- Mono: Geist Mono, weight 500/700 — wordmark, code labels, filenames
+- Hero scale: clamp(2.5rem, 6.5vw, 5.5rem), weight 700, line-height 0.95
 - Body tracking: default (no letter-spacing adjustments)
+- Cormorant Garamond: retired. Do not use for display or body text.
 
 ## Radius
 Zero everywhere. `--radius: 0rem`. No softening.
@@ -50,30 +56,30 @@ No animation library. CSS transition only.
 - Hover: 150ms opacity or color transition only
 
 ## CTA voice
-- Primary: near-black bg + cream text · border-radius 0 · font-medium
-  → renders via `buttonVariants({ size: "lg" })` — NO orange
-- Secondary / ghost: transparent · hover shows `--color-paper-3`
-- GitHub: `--color-paper-2` bg · 1px `--color-rule` border · hover `--color-paper-3`
+- Primary: `bg-orange text-orange-foreground hover:opacity-90 transition-opacity` — zero radius
+- Secondary / ghost: transparent · hover shows `--muted` bg
+- `--primary` maps to orange, so `buttonVariants({ variant: "default" })` also renders orange
 
 ## Macrostructure families
-- Marketing (landing): Manifesto — centered Cormorant Garamond headline with inline italic `<em>`,
-  generous whitespace, black footer distinct from cream page
-- Auth (utility):      Utility Form — cream bg, 2px near-black top rule on card
-- App pages (future):  Workbench — sidebar stays dark (sidebar tokens kept dark in globals.css)
+- Marketing (landing): Marquee Hero — split two-column layout, bold left headline with orange
+  accent word, code diff mockup right column (hidden on mobile)
+- Auth (utility): Utility Form — dark bg, 2px orange top rule on card
+- App pages: Workbench — sidebar very dark (oklch 0.08), main content area dark charcoal
 
 ## Footer
-True black (`oklch(0.04 0 0)`) with three link columns (Product · Account · Legal).
-Orange wordmark anchor-left. Hairline rule above copyright row.
+Near-black (`oklch(0.06 0 0)`) with three link columns (Product · Account · Legal).
+Orange wordmark anchor-left. Hairline rule (`oklch(0.20 0 0)`) above copyright row.
+Muted text at oklch(0.50 0 0), section headers at oklch(0.42 0 0).
 
 ## Per-page allowances
-- Marketing pages MAY use Tier-A CSS enrichment
+- Marketing pages MAY use code snippet / diff enrichment (Tier-A CSS — no external assets)
 - Auth pages: typography only. No enrichment.
 - App pages: function carries the page
 
 ## What pages MUST share
-- Wordmark: `backlogged` in Geist Mono bold
-- Orange accent: footer wordmark only (scarcity)
-- Geist + Geist Mono for UI, Cormorant Garamond for hero display only
+- Wordmark: `backlogged` in Geist Mono bold, orange (`text-orange`)
+- Orange accent: CTAs, active states, hero accent word (strategic, not saturating)
+- Geist for all text (no Cormorant)
 - Zero border-radius
 - 1px rule dividers
 
