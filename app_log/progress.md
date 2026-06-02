@@ -1,5 +1,11 @@
 # Progress Log
 
+## 2026-06-02 — Admin portal: edit fields + test-in-editor
+- Files changed: `frontend/app/admin/challenges/actions.ts`, `frontend/app/admin/challenges/[id]/page.tsx`, `frontend/app/admin/challenges/[id]/edit/page.tsx` (new), `frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx` (new)
+- Added `updateChallenge` server action — patches title, description, expected_behavior, acceptance_criteria, constraints, difficulty, language, file_name, entry_function, all persona fields
+- Added `/admin/challenges/[id]/edit` route: server page fetches row, passes to client `EditChallengeForm` with controlled inputs and `useActionState`
+- Updated admin detail page: replaced single "Open as user" link with "Edit fields" (→ edit page) and "Test in editor" (→ `/app/challenges/[id]/code`, which has no status filter so works for drafts)
+
 ## 2026-06-02 — Add domains schema (many-to-many) to challenges
 - Files changed: frontend/lib/supabase/database.types.ts
 - Created `domains` table (id, name, slug, description) and `challenge_domains` join table in Supabase with RLS + public-read policies. Seeded 6 domains: Fintech, AI/ML, Frontend, Backend, Full Stack, Logistics. Updated local TypeScript database types to match.
