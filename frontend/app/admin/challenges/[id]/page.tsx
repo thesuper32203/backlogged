@@ -41,12 +41,20 @@ export default async function AdminChallengeDetail({ params }: Props) {
             <span className="text-foreground">{row.status}</span>
           </div>
         </div>
-        <Link
-          href={`/app/challenges/${row.id}`}
-          className="shrink-0 border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          Open as user ↗
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href={`/admin/challenges/${row.id}/edit`}
+            className="border border-orange/50 px-3 py-1.5 font-mono text-xs text-orange transition-colors hover:bg-orange/10"
+          >
+            Edit fields
+          </Link>
+          <Link
+            href={`/app/challenges/${row.id}/code`}
+            className="border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Test in editor ↗
+          </Link>
+        </div>
       </div>
 
       <AdminChallengeActions id={row.id} status={row.status as "draft" | "approved" | "published"} />

@@ -53,6 +53,47 @@ export async function setChallengeStatus(id: string, status: ChallengeStatus) {
   revalidatePath(`/admin/challenges/${id}`);
 }
 
+export async function updateChallenge(
+  id: string,
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const admin = await getAdminUser();
+  if (!admin) return { error: "Not authorized." };
+
+  const toArray = (val: string) =>
+    val
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const patch = {
+    title: String(formData.get("title") ?? "").trim(),
+    description: String(formData.get("description") ?? "").trim(),
+    expected_behavior: String(formData.get("expected_behavior") ?? "").trim(),
+    acceptance_criteria: toArray(String(formData.get("acceptance_criteria") ?? "")),
+    constraints: toArray(String(formData.get("constraints") ?? "")),
+    difficulty: String(formData.get("difficulty") ?? "easy"),
+    language: String(formData.get("language") ?? "").trim(),
+    file_name: String(formData.get("file_name") ?? "").trim(),
+    entry_function: String(formData.get("entry_function") ?? "").trim(),
+    persona_name: String(formData.get("persona_name") ?? "").trim(),
+    persona_level: String(formData.get("persona_level") ?? "junior"),
+    persona_channel: String(formData.get("persona_channel") ?? "").trim(),
+    persona_message: String(formData.get("persona_message") ?? "").trim(),
+  };
+
+  if (!patch.title) return { error: "Title is required." };
+
+  const db = createAdminClient();
+  const { error } = await db.from("challenges").update(patch).eq("id", id);
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/challenges");
+  revalidatePath(`/admin/challenges/${id}`);
+  redirect(`/admin/challenges/${id}`);
+}
+
 export async function deleteChallenge(id: string) {
   const admin = await getAdminUser();
   if (!admin) return;

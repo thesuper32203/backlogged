@@ -1,14 +1,13 @@
 # backlogged — Claude Code Instructions
 
 ## Project Overview
-backlogged is a web app where junior developers practice fixing real engineering issues in small slices. Each challenge is a real `fix:` commit mined from a permissive open-source JS/TS repo, mechanically proven RED→GREEN in Docker — so every challenge ships with a machine-verified maintainer fix.
+backlogged is a web app where junior developers practice fixing mock engineering issues in small slices. Challenges are hand-crafted (or seeded via migration) and graded by running the user's code through a self-hosted Piston execution server.
 
-Tech stack: Next.js 16 (App Router) + React 19 + CodeMirror frontend; Supabase (PostgreSQL + Auth); GitHub API for repo discovery. The `packages/` toolchain (vendored from the `issuecode-pipeline` repo, Node ≥22.6, no LLM) is:
-- `packages/validator` — mines bugfix commits and proves RED→GREEN in Docker, emitting `out/challenge-*.json`.
-- `packages/publisher` — `npm run publish` upserts verified challenges into Supabase (`repos`/`challenges`/`challenge_solutions`) with the service-role key.
-- `packages/grader` — `npm run grader` (Hono HTTP service) builds one Docker image per `(repo, lockfile-hash)`, overlays the user's edited files, runs the repo's real test suite, returns per-`proof_test` pass/fail, and reveals the reference diff on a pass. Runs on a Docker-capable host (not Vercel); the frontend reaches it via `NEXT_PUBLIC_GRADER_URL`.
+Tech stack: Next.js 16 (App Router) + React 19 + CodeMirror frontend; Supabase (PostgreSQL + Better Auth). Auth is **Better Auth** (`better-auth` 1.6.13), NOT Supabase Auth — tables are `user`/`session`/`account`/`verification` in `public`; authz is app-layer (service-role admin client), not RLS/`auth.uid()`.
 
-Data model: `repos` → `challenges` (1-to-many) → `challenge_solutions` (reference diff, service-role only) and `submissions` (per user attempt). There is no FastAPI/Judge0/Playwright/Sandpack-grading/Gemini/ExplainThisRepo anymore — those belonged to the retired synthetic-ticket pipeline.
+Grading: `/api/run` proxies code to a self-hosted Piston instance (`PISTON_URL`). The public `emkc.org` Piston API is whitelist-only (401) — always use the self-hosted instance. `/api/reviews/submit` runs the submission and records it; `/api/reviews/reset` resets review state for testing.
+
+Data model: `challenges` → `challenge_solutions` (reference diff, service-role only) and `submissions` (per attempt; `outcome ∈ passed/failed/error`). Challenges also have a `domains` join table (`challenge_domains`) for categorization. There is no `repos` table, no Docker grader, no `packages/` toolchain, no FastAPI/Judge0/Playwright/Sandpack/Gemini anymore.
 
 ## Git Workflow — Mandatory
 `main` is the canonical default/integration branch (GitHub default). Branch off `main`; merge back into `main`.
