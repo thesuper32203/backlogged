@@ -42,10 +42,10 @@ export default function HeroSection() {
 
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/challenges"
+                href="/onboarding"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-11 px-8 bg-orange text-orange-foreground hover:opacity-90 transition-opacity"
               >
-                Browse challenges
+                Get started
               </Link>
               <a
                 href="#how-it-works"

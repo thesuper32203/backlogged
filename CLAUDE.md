@@ -11,6 +11,7 @@ Tech stack: Next.js 16 (App Router) + React 19 + CodeMirror frontend; Supabase (
 Data model: `repos` → `challenges` (1-to-many) → `challenge_solutions` (reference diff, service-role only) and `submissions` (per user attempt). There is no FastAPI/Judge0/Playwright/Sandpack-grading/Gemini/ExplainThisRepo anymore — those belonged to the retired synthetic-ticket pipeline.
 
 ## Git Workflow — Mandatory
+`main` is the canonical default/integration branch (GitHub default). Branch off `main`; merge back into `main`.
 1. Create a branch before touching any code: `git checkout -b <type>/<description>`
 2. Commit all changes on the branch, then stop and notify the user to test
 3. Only push to `main` after the user explicitly approves
