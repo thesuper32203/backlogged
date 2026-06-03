@@ -5,6 +5,18 @@ set -e
 # startup chowns it (the volume mounts here on Fly).
 mkdir -p /piston/packages /piston/jobs
 
+# Fly Machines boot in HYBRID cgroup v1+v2 mode, but Piston's isolate requires
+# PURE cgroup v2 (the base startup aborts with "Combined cgroup v1+v2 mode is
+# not supported" otherwise). Each Fly app is root in its own Firecracker VM, so
+# we can remount a clean cgroup2: unmounting the v1 controller hierarchies frees
+# those controllers (cpu/memory/pids) for the v2 unified hierarchy.
+if [ -e /sys/fs/cgroup/unified ] || [ ! -e /sys/fs/cgroup/cgroup.controllers ]; then
+  echo "Hybrid cgroups detected; remounting pure cgroup v2..."
+  umount -R /sys/fs/cgroup 2>/dev/null || true
+  mount -t cgroup2 none /sys/fs/cgroup && echo "Remounted /sys/fs/cgroup as cgroup2." \
+    || echo "WARN: cgroup2 remount failed."
+fi
+
 # Install the runtimes the grader needs, in the background, once the API is up.
 # Only python + node (typescript runs on the node runtime). Java is unused.
 # Idempotent: skips a runtime already present so restarts stay fast.
