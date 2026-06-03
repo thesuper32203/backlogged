@@ -180,8 +180,7 @@ export async function runChallenge(opts: {
 
   const stdout = body.run?.stdout ?? "";
   const stderr = [body.compile?.stderr, body.run?.stderr].filter(Boolean).join("\n").trim();
-  console.error("[piston debug] stdout:", JSON.stringify(stdout.slice(0, 500)));
-  console.error("[piston debug] stderr:", JSON.stringify(stderr.slice(0, 500)));
+
 
   const line = stdout.split("\n").find((l) => l.startsWith(RESULTS_MARKER));
   if (!line) {
