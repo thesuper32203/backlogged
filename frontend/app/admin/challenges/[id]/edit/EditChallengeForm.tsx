@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateChallenge, type ActionState } from "@/app/admin/challenges/actions";
 import { asStringArray } from "@/lib/challenges";
+import { PERSONA_NAMES, levelForPersona } from "@/lib/personas";
 
 const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 const LEVELS = ["intern", "junior", "mid", "senior"] as const;
@@ -91,7 +92,20 @@ export default function EditChallengeForm({ challenge: row }: { challenge: Row }
         <Section label="Persona">
           <div className="grid grid-cols-2 gap-4">
             <Field label="Name">
-              <input name="persona_name" value={fields.persona_name} onChange={set("persona_name")} className={INPUT} />
+              <select
+                name="persona_name"
+                value={fields.persona_name}
+                onChange={(e) =>
+                  setFields((prev) => ({
+                    ...prev,
+                    persona_name: e.target.value,
+                    persona_level: levelForPersona(e.target.value),
+                  }))
+                }
+                className={INPUT}
+              >
+                {PERSONA_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
             </Field>
             <Field label="Level">
               <select name="persona_level" value={fields.persona_level} onChange={set("persona_level")} className={INPUT}>

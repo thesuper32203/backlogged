@@ -1,4 +1,5 @@
 import type { TablesInsert } from "@/lib/supabase/database.types";
+import { PERSONA_NAMES } from "@/lib/personas";
 
 // Validates the LLM-authored challenge JSON pasted into the admin form. Returns a
 // challenges insert payload plus the solution_code (stored separately), or a list of
@@ -98,7 +99,7 @@ export function parseChallengeJson(input: string): ParseResult {
   if (!solution_code.trim()) errors.push(`"solution_code" is required (the reference fix).`);
 
   const persona_name =
-    typeof raw.persona_name === "string" && raw.persona_name.trim() ? raw.persona_name : "Alex Chen";
+    typeof raw.persona_name === "string" && raw.persona_name.trim() ? raw.persona_name : PERSONA_NAMES[0];
   const persona_channel =
     typeof raw.persona_channel === "string" && raw.persona_channel.trim()
       ? raw.persona_channel
@@ -150,7 +151,7 @@ export const EXAMPLE_CHALLENGE_JSON = JSON.stringify(
       "def average(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n    return total / len(numbers)\n",
     entry_function: "average",
     difficulty: "easy",
-    persona_name: "Alex Chen",
+    persona_name: "Levy Rozman",
     persona_level: "junior",
     persona_channel: "#help-needed",
     persona_message:
