@@ -19,5 +19,5 @@ export default async function AppChallengePage({ params }: Props) {
 
   if (!row) notFound();
 
-  return <TicketDetail challenge={mapDetail(row)} mode="auth" username={user?.name ?? "you"} />;
+  return <TicketDetail challenge={mapDetail(row)} mode="auth" username={user?.name ?? "you"} image={user?.image ?? undefined} />;
 }

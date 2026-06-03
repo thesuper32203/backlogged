@@ -49,10 +49,11 @@ interface Attempt {
 interface Props {
   challenge: ChallengeDetail;
   username: string;
+  image?: string;
   reviewsUsed: number;
 }
 
-export default function CodingSpace({ challenge, username, reviewsUsed: initialUsed }: Props) {
+export default function CodingSpace({ challenge, username, image, reviewsUsed: initialUsed }: Props) {
   const [panelOpen, setPanelOpen] = useState(true);
   const [code, setCode] = useState(challenge.brokenCode);
   const [loading, setLoading] = useState<"submit" | "review" | "reset" | null>(null);
@@ -122,7 +123,7 @@ export default function CodingSpace({ challenge, username, reviewsUsed: initialU
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <AppHeader mode="auth" username={username} />
+      <AppHeader mode="auth" username={username} image={image} />
 
       <div className="flex flex-1 overflow-hidden">
         {/* Left: brief + coaching thread */}
