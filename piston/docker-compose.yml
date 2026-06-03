@@ -1,0 +1,11 @@
+services:
+  piston:
+    image: ghcr.io/engineer-man/piston
+    ports:
+      - "2000:2000"
+    volumes:
+      - piston_data:/piston/packages
+    privileged: true
+
+volumes:
+  piston_data:

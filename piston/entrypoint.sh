@@ -10,7 +10,7 @@ mkdir -p /piston/packages /piston/jobs
 # not supported" otherwise). Each Fly app is root in its own Firecracker VM, so
 # we can remount a clean cgroup2: unmounting the v1 controller hierarchies frees
 # those controllers (cpu/memory/pids) for the v2 unified hierarchy.
-if [ -e /sys/fs/cgroup/unified ] || [ ! -e /sys/fs/cgroup/cgroup.controllers ]; then
+if [ -n "$FLY_APP_NAME" ] && { [ -e /sys/fs/cgroup/unified ] || [ ! -e /sys/fs/cgroup/cgroup.controllers ]; }; then
   echo "Hybrid cgroups detected; remounting pure cgroup v2..."
   umount -R /sys/fs/cgroup 2>/dev/null || true
   mount -t cgroup2 none /sys/fs/cgroup && echo "Remounted /sys/fs/cgroup as cgroup2." \

@@ -68,9 +68,10 @@ function buildHarness(lang: PistonLang, userCode: string, entry: string, cases: 
   const b64 = Buffer.from(JSON.stringify(cases)).toString("base64");
 
   if (lang === "python") {
-    return `${userCode}
-
-import json as __json, base64 as __b64
+    return `import sys as __sys, io as __io, json as __json, base64 as __b64
+__bl_real_stdout = __sys.stdout
+__sys.stdout = __io.StringIO()
+${userCode}
 def __bl_equal(a, b):
     if isinstance(a, bool) or isinstance(b, bool):
         return a == b
@@ -88,13 +89,16 @@ for __c in __bl_cases:
         __bl_results.append({"name": __c["name"], "passed": bool(__bl_equal(__got, __c["expected"])), "got": repr(__got)})
     except Exception as __e:
         __bl_results.append({"name": __c["name"], "passed": False, "error": str(__e)})
+__sys.stdout = __bl_real_stdout
 print("${RESULTS_MARKER}" + __json.dumps(__bl_results))
 `;
   }
 
   // javascript / typescript (both run under Node on Piston; Buffer is available)
-  return `${userCode}
-
+  return `const __bl_real_log = console.log;
+console.log = () => {};
+${userCode}
+console.log = __bl_real_log;
 const __bl_cases = JSON.parse(Buffer.from("${b64}", "base64").toString("utf8"));
 function __bl_equal(a, b) {
   if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 1e-9;
@@ -176,6 +180,8 @@ export async function runChallenge(opts: {
 
   const stdout = body.run?.stdout ?? "";
   const stderr = [body.compile?.stderr, body.run?.stderr].filter(Boolean).join("\n").trim();
+  console.error("[piston debug] stdout:", JSON.stringify(stdout.slice(0, 500)));
+  console.error("[piston debug] stderr:", JSON.stringify(stderr.slice(0, 500)));
 
   const line = stdout.split("\n").find((l) => l.startsWith(RESULTS_MARKER));
   if (!line) {
