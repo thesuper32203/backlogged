@@ -1,0 +1,422 @@
+{
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\eslint.config.mjs": {
+    "mtime": 1779979348.3257818,
+    "hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\next-env.d.ts": {
+    "mtime": 1779979666.9500635,
+    "hash": "d0f8375ae1199dc7acd3977fc33b78b8"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\next.config.ts": {
+    "mtime": 1780416990.4919796,
+    "hash": "1089d86fb8a3b6fa60ec34ed2542d459"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\postcss.config.mjs": {
+    "mtime": 1779979348.340593,
+    "hash": "239f3ebf717465dc636818a1a619398d"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\proxy.ts": {
+    "mtime": 1780416990.5009677,
+    "hash": "5669c7040c1dc5e9e145409db3cc0982"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\layout.tsx": {
+    "mtime": 1780427740.640076,
+    "hash": "982365fb0747a0f395492e7f43b5642b"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\page.tsx": {
+    "mtime": 1780416990.1133726,
+    "hash": "3ff8054a75a0cc4a6f1a95f1202704e6"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\actions\\auth.ts": {
+    "mtime": 1780416990.4177513,
+    "hash": "783f188e24be28bda35bf11012d90e53"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\layout.tsx": {
+    "mtime": 1780427740.6293607,
+    "hash": "62a6bc3d06fff5e24a4fa8bd2fcaf96e"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\challenges\\actions.ts": {
+    "mtime": 1780448926.9577763,
+    "hash": "4f44d83716d485f63f1dbfeacc6af623"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\challenges\\page.tsx": {
+    "mtime": 1780427740.6282942,
+    "hash": "745a692fabd7dce597a59e85544e31fb"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\challenges\\new\\page.tsx": {
+    "mtime": 1780427740.6282942,
+    "hash": "9028a178ae6cfe518ec2086d8cca0105"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\challenges\\[id]\\AdminChallengeActions.tsx": {
+    "mtime": 1780427740.6249175,
+    "hash": "9d109343b9842c024c33558be8e6c942"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\challenges\\[id]\\page.tsx": {
+    "mtime": 1780448926.9557767,
+    "hash": "46cad062f5a62296b113594df249d2cc"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\challenges\\[id]\\edit\\EditChallengeForm.tsx": {
+    "mtime": 1780448926.9511168,
+    "hash": "7b16d52e201e9f4523868a182340c9d5"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\admin\\challenges\\[id]\\edit\\page.tsx": {
+    "mtime": 1780448926.9537766,
+    "hash": "50af0d715330fd5453c88b92516a7bc0"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\api\\auth\\[...all]\\route.ts": {
+    "mtime": 1780416990.4218047,
+    "hash": "cd0f901ed945b6862a6aa868dbb32633"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\api\\reviews\\reset\\route.ts": {
+    "mtime": 1780428873.8217683,
+    "hash": "b3ba6bf0fb90b3a8cff0189365f9a94a"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\api\\reviews\\submit\\route.ts": {
+    "mtime": 1780431060.8135755,
+    "hash": "2978b21156c0798f0efd56f4dc6e5d4b"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\api\\run\\route.ts": {
+    "mtime": 1780450559.9319596,
+    "hash": "45aeb2ca93b36382763ac8bf9a495e66"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\app\\challenges\\page.tsx": {
+    "mtime": 1780451326.348562,
+    "hash": "24e17f999b74d9d66926d4349e4a4c2d"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\app\\challenges\\[id]\\page.tsx": {
+    "mtime": 1780451326.346562,
+    "hash": "7ac7c9a3d02e1e6f607adb5f811c03ae"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\app\\challenges\\[id]\\code\\page.tsx": {
+    "mtime": 1780451326.3445666,
+    "hash": "1636c7960dbc25a841a956656726ac41"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\app\\settings\\page.tsx": {
+    "mtime": 1780451326.3510885,
+    "hash": "50e9604d80c5201fc0635756ee6e58ea"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\challenges\\page.tsx": {
+    "mtime": 1780427740.6360717,
+    "hash": "75c06dbf6d7dc19867831d868f935695"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\challenges\\[id]\\page.tsx": {
+    "mtime": 1780427740.6349936,
+    "hash": "676d74e0297082a47c6d59e13bed2f94"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\login\\page.tsx": {
+    "mtime": 1780416990.444374,
+    "hash": "9ad92bf75ccbc23ae1d2c9584da41b2a"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\onboarding\\page.tsx": {
+    "mtime": 1780432179.8924448,
+    "hash": "964be9b2e2d400b16ef9eef3b0ee8b46"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\app\\signup\\page.tsx": {
+    "mtime": 1780416990.4457989,
+    "hash": "7676232b18f2ca0d4b0dd887fcc65eac"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\auth\\AuthShell.tsx": {
+    "mtime": 1780416990.4496937,
+    "hash": "9837039e6398726d4979479e6dfc75ce"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\auth\\GitHubButton.tsx": {
+    "mtime": 1780416990.452239,
+    "hash": "a55ae6574db89fb3aae970afd2aed8c6"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\auth\\GoogleButton.tsx": {
+    "mtime": 1780416990.4542387,
+    "hash": "df6e3069d2b8e33811918e5385e7edaf"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\auth\\LoginForm.tsx": {
+    "mtime": 1780416990.4557662,
+    "hash": "17d340b778241936855760da0d77d88e"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\auth\\SignupForm.tsx": {
+    "mtime": 1780416990.4572766,
+    "hash": "095b80f1f8446af13c8a79913c7c0787"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\dashboard\\AppHeader.tsx": {
+    "mtime": 1780500430.80713,
+    "hash": "09d00eea3a07212763e153c4d1c38749"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\dashboard\\BrowsePage.tsx": {
+    "mtime": 1780451326.355652,
+    "hash": "a602a41d178438e3d47447b703fda7e3"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\landing\\AudienceSection.tsx": {
+    "mtime": 1780416990.1259186,
+    "hash": "a426a346b86c94e4d601ef43da49266f"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\landing\\FinalCTASection.tsx": {
+    "mtime": 1780416990.4638164,
+    "hash": "1a6ff3da507fd1a43e2df5cee244ec56"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\landing\\HeroSection.tsx": {
+    "mtime": 1780432185.1310976,
+    "hash": "7ad899b61f605de213698dcccc2047c7"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\landing\\HowItWorksSection.tsx": {
+    "mtime": 1780416990.4672322,
+    "hash": "aef02dd70ed019bf346a8d7eb0459068"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\landing\\LandingFooter.tsx": {
+    "mtime": 1780427740.643158,
+    "hash": "219b37a1e41e9f2df6ecd8f4be0642a9"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\landing\\LandingNav.tsx": {
+    "mtime": 1780500436.611123,
+    "hash": "abf77ae9f4b28b80ae8efdea6eca5a20"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\landing\\SampleTicketSection.tsx": {
+    "mtime": 1780427740.64421,
+    "hash": "4152a293a80d1a845e58723801bc3cb0"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\shared\\CodingSpace.tsx": {
+    "mtime": 1780451326.358171,
+    "hash": "88225d73d2d8ea14cb91fa7cfeeeb766"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\shared\\PersonaHeader.tsx": {
+    "mtime": 1780427740.646414,
+    "hash": "79857c3ebcce893490c205a885f8c88f"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\shared\\TicketCard.tsx": {
+    "mtime": 1780427740.6474135,
+    "hash": "7f865c00d3bb1aa1d94867842b2ece08"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\shared\\TicketDetail.tsx": {
+    "mtime": 1780451326.3596776,
+    "hash": "60a4e71abeac166aae54a6b946cc3494"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\components\\ui\\button.tsx": {
+    "mtime": 1779979456.8201077,
+    "hash": "705bf3552a39e0c722665ccbecb30654"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\admin-auth.ts": {
+    "mtime": 1780427740.6519766,
+    "hash": "c021a56f0d6c85c34650627c31681918"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\auth-client.ts": {
+    "mtime": 1780416990.4799888,
+    "hash": "ecf0d63a8e1455b3a1a6e069937215c6"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\auth.ts": {
+    "mtime": 1780417009.3238957,
+    "hash": "36b30df38cff119bcefd3b9d62630709"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\challenge-schema.ts": {
+    "mtime": 1780448926.9602973,
+    "hash": "f783c4badf04cecbd3cb64b298531361"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\challenges-server.ts": {
+    "mtime": 1780427740.6539793,
+    "hash": "3d207c0de02b5651e3df0fcd282f7e3b"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\challenges.ts": {
+    "mtime": 1780431060.8156726,
+    "hash": "30e55895220ec840adf3173b9af64052"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\feedback.ts": {
+    "mtime": 1780428324.195919,
+    "hash": "e5d65ac97fbd8eea92911dc824f47a3f"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\personas.ts": {
+    "mtime": 1780448926.9622993,
+    "hash": "ffb09790c15565a1091297aa4e0eb0d8"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\piston.ts": {
+    "mtime": 1780431060.816967,
+    "hash": "f428d94b79f850c207100aada7a9bd25"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\rate-limit.ts": {
+    "mtime": 1780431060.8179684,
+    "hash": "81ca54b63068a749b4eef2caabc79242"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\reviews.ts": {
+    "mtime": 1780428881.7681074,
+    "hash": "36ba18fafe528e7330faa0c600677ec3"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\session.ts": {
+    "mtime": 1780416990.4848933,
+    "hash": "04502707caae2534e4d6b6dc89b85659"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\utils.ts": {
+    "mtime": 1779979457.0812294,
+    "hash": "5a6fd53fdcf2be529e9cc0b718fde352"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\supabase\\admin.ts": {
+    "mtime": 1780416990.4854393,
+    "hash": "c3ce17d6d23a9ba6a6c51fce29e7dc57"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\supabase\\client.ts": {
+    "mtime": 1780416990.487979,
+    "hash": "6e8f114aba282456cd37dd411daa1aae"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\supabase\\database.types.ts": {
+    "mtime": 1780433547.8561335,
+    "hash": "08f2f3ad72d1e3ebc6141ad5fd12ba27"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\lib\\supabase\\server.ts": {
+    "mtime": 1780416990.4899788,
+    "hash": "97f842aaaeadf796f13df924addb8198"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\migrations\\20260530_replace_tickets_with_challenges.sql": {
+    "mtime": 1780416990.5056646,
+    "hash": "1e95079d11d9b49b51fe8e50f4520eec"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\migrations\\20260601_repoint_fks_to_better_auth.sql": {
+    "mtime": 1780416990.507668,
+    "hash": "3db4135519a79ca396114446e2c47d21"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\migrations\\20260602_mock_challenges.sql": {
+    "mtime": 1780427740.665093,
+    "hash": "71dbbd74fc98b09d95239fef0dda592c"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\migrations\\20260602_rate_limits.sql": {
+    "mtime": 1780431060.820032,
+    "hash": "069c0a5e2761a0b7c990bfc3c383239c"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\migrations\\20260602_seed_python_easy.sql": {
+    "mtime": 1780433035.2364063,
+    "hash": "fe5e3800e1668b81260b63b61a7d5ddb"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\migrations\\add_repo_url_stars_to_tickets.sql": {
+    "mtime": 1780416990.50925,
+    "hash": "74784f64c1cfd38b6a565b0064cffd12"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\CHALLENGE_SPEC.md": {
+    "mtime": 1780448927.2510307,
+    "hash": "a242e4a8d93e86e18db65b2bcfb81354"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\CLAUDE.md": {
+    "mtime": 1780448927.2530313,
+    "hash": "b5b24a95ce251bf52eca96bb1ceaf8f2"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\explain_out.md": {
+    "mtime": 1780084352.9423642,
+    "hash": "7838e4755b9492ba578f0dfd4fded16c"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\app_log\\error_resolved.md": {
+    "mtime": 1780425697.8848398,
+    "hash": "06563cbee441e375f1574e5a18254fd5"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\app_log\\progress.md": {
+    "mtime": 1780500162.3860643,
+    "hash": "d638a7ccdf68d633b5ec0d583fd0aff2"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\arch-auth.md": {
+    "mtime": 1780416990.3857055,
+    "hash": "c1f34dc1c5b7ee295b11d294a8b572ac"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\arch-overview.md": {
+    "mtime": 1780416990.38751,
+    "hash": "b39818e2f204c5d75495a03a5fa9810f"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\backend-execution.md": {
+    "mtime": 1780416990.3905466,
+    "hash": "f54ca23cba4fb40da39b4ece551a6c0e"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\BACKLOGGED_PIPELINE.md": {
+    "mtime": 1780416990.383706,
+    "hash": "da7a5f82d39d20e5cec103b5e465dcf2"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\blueprint-contradictions.md": {
+    "mtime": 1780416990.392071,
+    "hash": "57c6c501888e424a4899d9e5f36f1662"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\file-routing.md": {
+    "mtime": 1780416990.3940835,
+    "hash": "c44724ea5b59728c577dbe0581397b27"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\frontend-execution.md": {
+    "mtime": 1780416990.3960814,
+    "hash": "bc720c54975049a2001ea4725a383236"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\mvp-scope.md": {
+    "mtime": 1780416990.398594,
+    "hash": "ff71e30eec017eb73595abc27014ed67"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\page-auth.md": {
+    "mtime": 1780416990.4006066,
+    "hash": "1582aa18f6d9be23f675d17204b42204"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\page-dashboard.md": {
+    "mtime": 1780416990.4021213,
+    "hash": "24ea0cac3af21c3b861300f68c55a0b7"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\page-landing.md": {
+    "mtime": 1780416990.4041226,
+    "hash": "12f531774d7fc39eeb07a317b8335e08"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\page-ticket-workspace.md": {
+    "mtime": 1780416990.405658,
+    "hash": "73301a6dd5ebe4f3a12268b3fb17a9a8"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\docs\\rules.md": {
+    "mtime": 1780416990.4068925,
+    "hash": "a4f10fa9c7253c42e6f552012cb35fd8"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\AGENTS.md": {
+    "mtime": 1779979397.415111,
+    "hash": "9e09241799026ac05be315a2f0b50055"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\CLAUDE.md": {
+    "mtime": 1779979397.4161122,
+    "hash": "5c27369b226fcf2be8a6cfe52224e767"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\design.md": {
+    "mtime": 1780427740.6504622,
+    "hash": "361e4cb55e811e951c544f879abc4bce"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\README.md": {
+    "mtime": 1779979348.3124583,
+    "hash": "f15aaa42d5d299d091b1171097ea56ad"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\infra\\piston\\docker-compose.yml": {
+    "mtime": 1780427740.6640842,
+    "hash": "ac14bd1db95fc1ebb785da0b500745be"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\infra\\piston\\README.md": {
+    "mtime": 1780427740.66281,
+    "hash": "9cd7cfdf413310ce4a0a6af81279c446"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\landing\\index.html": {
+    "mtime": 1779994280.288555,
+    "hash": "431843084a4b5835494ddea66932ae83"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\landing\\tracker.html": {
+    "mtime": 1779994280.2896762,
+    "hash": "4bf373b3c86fd89bbea49099b79a2374"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\prompts\\generate-easy.md": {
+    "mtime": 1780448927.258114,
+    "hash": "ec34beaf5502f4950e2a125aac46ed34"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\prompts\\generate-hard.md": {
+    "mtime": 1780448927.2601163,
+    "hash": "cebfbf517ef944bea3b19bb200f62268"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\prompts\\generate-medium.md": {
+    "mtime": 1780448927.2616446,
+    "hash": "8a36a09d843a1563ae2ba8c7c8b06511"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\public\\file.svg": {
+    "mtime": 1779979348.345452,
+    "hash": "d09f95206c3fa0bb9bd9fefabfd0ea71"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\public\\globe.svg": {
+    "mtime": 1779979348.355543,
+    "hash": "2aaafa6a49b6563925fe440891e32717"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\public\\next.svg": {
+    "mtime": 1779979348.3625426,
+    "hash": "8e061864f388b47f33a1c3780831193e"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\public\\vercel.svg": {
+    "mtime": 1779979348.3689973,
+    "hash": "c0af2f507b369b085b35ef4bbe3bcf1e"
+  },
+  "C:\\Users\\Thesu\\VSCode projects\\backlogged\\frontend\\public\\window.svg": {
+    "mtime": 1779979348.3746574,
+    "hash": "a2760511c65806022ad20adf74370ff3"
+  }
+}

@@ -1,0 +1,3143 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "eslint.config.mjs",
+      "file_type": "code",
+      "source_file": "frontend/eslint.config.mjs",
+      "source_location": "L1",
+      "id": "frontend_eslint_config_mjs",
+      "community": 23,
+      "norm_label": "eslint.config.mjs"
+    },
+    {
+      "label": "next-env.d.ts",
+      "file_type": "code",
+      "source_file": "frontend/next-env.d.ts",
+      "source_location": "L1",
+      "id": "frontend_next_env_d_ts",
+      "community": 24,
+      "norm_label": "next-env.d.ts"
+    },
+    {
+      "label": "next.config.ts",
+      "file_type": "code",
+      "source_file": "frontend/next.config.ts",
+      "source_location": "L1",
+      "id": "frontend_next_config_ts",
+      "community": 25,
+      "norm_label": "next.config.ts"
+    },
+    {
+      "label": "postcss.config.mjs",
+      "file_type": "code",
+      "source_file": "frontend/postcss.config.mjs",
+      "source_location": "L1",
+      "id": "frontend_postcss_config_mjs",
+      "community": 26,
+      "norm_label": "postcss.config.mjs"
+    },
+    {
+      "label": "proxy.ts",
+      "file_type": "code",
+      "source_file": "frontend/proxy.ts",
+      "source_location": "L1",
+      "id": "frontend_proxy_ts",
+      "community": 12,
+      "norm_label": "proxy.ts"
+    },
+    {
+      "label": "proxy()",
+      "file_type": "code",
+      "source_file": "frontend/proxy.ts",
+      "source_location": "L6",
+      "id": "frontend_proxy_proxy",
+      "community": 12,
+      "norm_label": "proxy()"
+    },
+    {
+      "label": "layout.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/layout.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_layout_tsx",
+      "community": 13,
+      "norm_label": "layout.tsx"
+    },
+    {
+      "label": "RootLayout()",
+      "file_type": "code",
+      "source_file": "frontend/app/layout.tsx",
+      "source_location": "L27",
+      "id": "app_layout_rootlayout",
+      "community": 13,
+      "norm_label": "rootlayout()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_page_tsx",
+      "community": 14,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "LandingPage()",
+      "file_type": "code",
+      "source_file": "frontend/app/page.tsx",
+      "source_location": "L9",
+      "id": "app_page_landingpage",
+      "community": 14,
+      "norm_label": "landingpage()"
+    },
+    {
+      "label": "auth.ts",
+      "file_type": "code",
+      "source_file": "frontend/app/actions/auth.ts",
+      "source_location": "L1",
+      "id": "frontend_app_actions_auth_ts",
+      "community": 8,
+      "norm_label": "auth.ts"
+    },
+    {
+      "label": "signOut()",
+      "file_type": "code",
+      "source_file": "frontend/app/actions/auth.ts",
+      "source_location": "L7",
+      "id": "actions_auth_signout",
+      "community": 8,
+      "norm_label": "signout()"
+    },
+    {
+      "label": "layout.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/layout.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_admin_layout_tsx",
+      "community": 1,
+      "norm_label": "layout.tsx"
+    },
+    {
+      "label": "AdminLayout()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/layout.tsx",
+      "source_location": "L10",
+      "id": "admin_layout_adminlayout",
+      "community": 1,
+      "norm_label": "adminlayout()"
+    },
+    {
+      "label": "actions.ts",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L1",
+      "id": "frontend_app_admin_challenges_actions_ts",
+      "community": 1,
+      "norm_label": "actions.ts"
+    },
+    {
+      "label": "createChallenge()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L16",
+      "id": "challenges_actions_createchallenge",
+      "community": 1,
+      "norm_label": "createchallenge()"
+    },
+    {
+      "label": "setChallengeStatus()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L46",
+      "id": "challenges_actions_setchallengestatus",
+      "community": 1,
+      "norm_label": "setchallengestatus()"
+    },
+    {
+      "label": "updateChallenge()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L56",
+      "id": "challenges_actions_updatechallenge",
+      "community": 1,
+      "norm_label": "updatechallenge()"
+    },
+    {
+      "label": "deleteChallenge()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L97",
+      "id": "challenges_actions_deletechallenge",
+      "community": 1,
+      "norm_label": "deletechallenge()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_admin_challenges_page_tsx",
+      "community": 0,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/new/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_admin_challenges_new_page_tsx",
+      "community": 1,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "NewChallengePage()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/new/page.tsx",
+      "source_location": "L9",
+      "id": "new_page_newchallengepage",
+      "community": 1,
+      "norm_label": "newchallengepage()"
+    },
+    {
+      "label": "AdminChallengeActions.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/AdminChallengeActions.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_admin_challenges_id_adminchallengeactions_tsx",
+      "community": 1,
+      "norm_label": "adminchallengeactions.tsx"
+    },
+    {
+      "label": "change()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/AdminChallengeActions.tsx",
+      "source_location": "L14",
+      "id": "id_adminchallengeactions_change",
+      "community": 1,
+      "norm_label": "change()"
+    },
+    {
+      "label": "remove()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/AdminChallengeActions.tsx",
+      "source_location": "L21",
+      "id": "id_adminchallengeactions_remove",
+      "community": 1,
+      "norm_label": "remove()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_admin_challenges_id_page_tsx",
+      "community": 4,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "EditChallengeForm.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_admin_challenges_id_edit_editchallengeform_tsx",
+      "community": 1,
+      "norm_label": "editchallengeform.tsx"
+    },
+    {
+      "label": "set()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx",
+      "source_location": "L51",
+      "id": "edit_editchallengeform_set",
+      "community": 1,
+      "norm_label": "set()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_admin_challenges_id_edit_page_tsx",
+      "community": 0,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "EditChallengePage()",
+      "file_type": "code",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/page.tsx",
+      "source_location": "L9",
+      "id": "edit_page_editchallengepage",
+      "community": 0,
+      "norm_label": "editchallengepage()"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "frontend/app/api/auth/[...all]/route.ts",
+      "source_location": "L1",
+      "id": "frontend_app_api_auth_all_route_ts",
+      "community": 27,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "frontend/app/api/reviews/reset/route.ts",
+      "source_location": "L1",
+      "id": "frontend_app_api_reviews_reset_route_ts",
+      "community": 0,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "POST()",
+      "file_type": "code",
+      "source_file": "frontend/app/api/reviews/reset/route.ts",
+      "source_location": "L4",
+      "id": "reset_route_post",
+      "community": 0,
+      "norm_label": "post()"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L1",
+      "id": "frontend_app_api_reviews_submit_route_ts",
+      "community": 4,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "err()",
+      "file_type": "code",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L30",
+      "id": "submit_route_err",
+      "community": 4,
+      "norm_label": "err()"
+    },
+    {
+      "label": "POST()",
+      "file_type": "code",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L37",
+      "id": "submit_route_post",
+      "community": 4,
+      "norm_label": "post()"
+    },
+    {
+      "label": "route.ts",
+      "file_type": "code",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L1",
+      "id": "frontend_app_api_run_route_ts",
+      "community": 0,
+      "norm_label": "route.ts"
+    },
+    {
+      "label": "err()",
+      "file_type": "code",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L18",
+      "id": "run_route_err",
+      "community": 0,
+      "norm_label": "err()"
+    },
+    {
+      "label": "POST()",
+      "file_type": "code",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L22",
+      "id": "run_route_post",
+      "community": 0,
+      "norm_label": "post()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_app_challenges_page_tsx",
+      "community": 0,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "AppChallengesPage()",
+      "file_type": "code",
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L13",
+      "id": "challenges_page_appchallengespage",
+      "community": 0,
+      "norm_label": "appchallengespage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_app_challenges_id_page_tsx",
+      "community": 0,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "AppChallengePage()",
+      "file_type": "code",
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L11",
+      "id": "id_page_appchallengepage",
+      "community": 0,
+      "norm_label": "appchallengepage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_app_challenges_id_code_page_tsx",
+      "community": 0,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "CodingSpacePage()",
+      "file_type": "code",
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L11",
+      "id": "code_page_codingspacepage",
+      "community": 0,
+      "norm_label": "codingspacepage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/app/settings/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_app_settings_page_tsx",
+      "community": 0,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "SettingsPage()",
+      "file_type": "code",
+      "source_file": "frontend/app/app/settings/page.tsx",
+      "source_location": "L10",
+      "id": "settings_page_settingspage",
+      "community": 0,
+      "norm_label": "settingspage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/challenges/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_challenges_page_tsx",
+      "community": 3,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "PublicChallengesPage()",
+      "file_type": "code",
+      "source_file": "frontend/app/challenges/page.tsx",
+      "source_location": "L11",
+      "id": "challenges_page_publicchallengespage",
+      "community": 3,
+      "norm_label": "publicchallengespage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/challenges/[id]/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_challenges_id_page_tsx",
+      "community": 3,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "PublicChallengePage()",
+      "file_type": "code",
+      "source_file": "frontend/app/challenges/[id]/page.tsx",
+      "source_location": "L10",
+      "id": "id_page_publicchallengepage",
+      "community": 3,
+      "norm_label": "publicchallengepage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/login/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_login_page_tsx",
+      "community": 15,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "LoginPage()",
+      "file_type": "code",
+      "source_file": "frontend/app/login/page.tsx",
+      "source_location": "L10",
+      "id": "login_page_loginpage",
+      "community": 15,
+      "norm_label": "loginpage()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_onboarding_page_tsx",
+      "community": 2,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "ProgressBar()",
+      "file_type": "code",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L69",
+      "id": "onboarding_page_progressbar",
+      "community": 2,
+      "norm_label": "progressbar()"
+    },
+    {
+      "label": "StepLabel()",
+      "file_type": "code",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L85",
+      "id": "onboarding_page_steplabel",
+      "community": 2,
+      "norm_label": "steplabel()"
+    },
+    {
+      "label": "next()",
+      "file_type": "code",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L100",
+      "id": "onboarding_page_next",
+      "community": 2,
+      "norm_label": "next()"
+    },
+    {
+      "label": "back()",
+      "file_type": "code",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L103",
+      "id": "onboarding_page_back",
+      "community": 2,
+      "norm_label": "back()"
+    },
+    {
+      "label": "toggleDomain()",
+      "file_type": "code",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L107",
+      "id": "onboarding_page_toggledomain",
+      "community": 2,
+      "norm_label": "toggledomain()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "frontend/app/signup/page.tsx",
+      "source_location": "L1",
+      "id": "frontend_app_signup_page_tsx",
+      "community": 16,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "SignupPage()",
+      "file_type": "code",
+      "source_file": "frontend/app/signup/page.tsx",
+      "source_location": "L10",
+      "id": "signup_page_signuppage",
+      "community": 16,
+      "norm_label": "signuppage()"
+    },
+    {
+      "label": "AuthShell.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/AuthShell.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_auth_authshell_tsx",
+      "community": 28,
+      "norm_label": "authshell.tsx"
+    },
+    {
+      "label": "GitHubButton.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/GitHubButton.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_auth_githubbutton_tsx",
+      "community": 10,
+      "norm_label": "githubbutton.tsx"
+    },
+    {
+      "label": "GitHubIcon()",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/GitHubButton.tsx",
+      "source_location": "L9",
+      "id": "auth_githubbutton_githubicon",
+      "community": 10,
+      "norm_label": "githubicon()"
+    },
+    {
+      "label": "GitHubButton()",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/GitHubButton.tsx",
+      "source_location": "L17",
+      "id": "auth_githubbutton_githubbutton",
+      "community": 10,
+      "norm_label": "githubbutton()"
+    },
+    {
+      "label": "GoogleButton.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/GoogleButton.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_auth_googlebutton_tsx",
+      "community": 11,
+      "norm_label": "googlebutton.tsx"
+    },
+    {
+      "label": "GoogleIcon()",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/GoogleButton.tsx",
+      "source_location": "L5",
+      "id": "auth_googlebutton_googleicon",
+      "community": 11,
+      "norm_label": "googleicon()"
+    },
+    {
+      "label": "GoogleButton()",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/GoogleButton.tsx",
+      "source_location": "L32",
+      "id": "auth_googlebutton_googlebutton",
+      "community": 11,
+      "norm_label": "googlebutton()"
+    },
+    {
+      "label": "LoginForm.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/LoginForm.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_auth_loginform_tsx",
+      "community": 17,
+      "norm_label": "loginform.tsx"
+    },
+    {
+      "label": "LoginForm()",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/LoginForm.tsx",
+      "source_location": "L4",
+      "id": "auth_loginform_loginform",
+      "community": 17,
+      "norm_label": "loginform()"
+    },
+    {
+      "label": "SignupForm.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/SignupForm.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_auth_signupform_tsx",
+      "community": 18,
+      "norm_label": "signupform.tsx"
+    },
+    {
+      "label": "SignupForm()",
+      "file_type": "code",
+      "source_file": "frontend/components/auth/SignupForm.tsx",
+      "source_location": "L5",
+      "id": "auth_signupform_signupform",
+      "community": 18,
+      "norm_label": "signupform()"
+    },
+    {
+      "label": "AppHeader.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/dashboard/AppHeader.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_dashboard_appheader_tsx",
+      "community": 8,
+      "norm_label": "appheader.tsx"
+    },
+    {
+      "label": "handleClick()",
+      "file_type": "code",
+      "source_file": "frontend/components/dashboard/AppHeader.tsx",
+      "source_location": "L32",
+      "id": "dashboard_appheader_handleclick",
+      "community": 8,
+      "norm_label": "handleclick()"
+    },
+    {
+      "label": "BrowsePage.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/dashboard/BrowsePage.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_dashboard_browsepage_tsx",
+      "community": 6,
+      "norm_label": "browsepage.tsx"
+    },
+    {
+      "label": "cardHref()",
+      "file_type": "code",
+      "source_file": "frontend/components/dashboard/BrowsePage.tsx",
+      "source_location": "L52",
+      "id": "dashboard_browsepage_cardhref",
+      "community": 6,
+      "norm_label": "cardhref()"
+    },
+    {
+      "label": "AudienceSection.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/AudienceSection.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_landing_audiencesection_tsx",
+      "community": 19,
+      "norm_label": "audiencesection.tsx"
+    },
+    {
+      "label": "AudienceSection()",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/AudienceSection.tsx",
+      "source_location": "L1",
+      "id": "landing_audiencesection_audiencesection",
+      "community": 19,
+      "norm_label": "audiencesection()"
+    },
+    {
+      "label": "FinalCTASection.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/FinalCTASection.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_landing_finalctasection_tsx",
+      "community": 2,
+      "norm_label": "finalctasection.tsx"
+    },
+    {
+      "label": "FinalCTASection()",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/FinalCTASection.tsx",
+      "source_location": "L5",
+      "id": "landing_finalctasection_finalctasection",
+      "community": 2,
+      "norm_label": "finalctasection()"
+    },
+    {
+      "label": "HeroSection.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/HeroSection.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_landing_herosection_tsx",
+      "community": 2,
+      "norm_label": "herosection.tsx"
+    },
+    {
+      "label": "HowItWorksSection.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/HowItWorksSection.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_landing_howitworkssection_tsx",
+      "community": 20,
+      "norm_label": "howitworkssection.tsx"
+    },
+    {
+      "label": "HowItWorksSection()",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/HowItWorksSection.tsx",
+      "source_location": "L19",
+      "id": "landing_howitworkssection_howitworkssection",
+      "community": 20,
+      "norm_label": "howitworkssection()"
+    },
+    {
+      "label": "LandingFooter.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/LandingFooter.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_landing_landingfooter_tsx",
+      "community": 29,
+      "norm_label": "landingfooter.tsx"
+    },
+    {
+      "label": "LandingNav.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/LandingNav.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_landing_landingnav_tsx",
+      "community": 2,
+      "norm_label": "landingnav.tsx"
+    },
+    {
+      "label": "SampleTicketSection.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/SampleTicketSection.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_landing_sampleticketsection_tsx",
+      "community": 21,
+      "norm_label": "sampleticketsection.tsx"
+    },
+    {
+      "label": "SampleTicketSection()",
+      "file_type": "code",
+      "source_file": "frontend/components/landing/SampleTicketSection.tsx",
+      "source_location": "L21",
+      "id": "landing_sampleticketsection_sampleticketsection",
+      "community": 21,
+      "norm_label": "sampleticketsection()"
+    },
+    {
+      "label": "CodingSpace.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/CodingSpace.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_shared_codingspace_tsx",
+      "community": 5,
+      "norm_label": "codingspace.tsx"
+    },
+    {
+      "label": "languageExtension()",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/CodingSpace.tsx",
+      "source_location": "L32",
+      "id": "shared_codingspace_languageextension",
+      "community": 5,
+      "norm_label": "languageextension()"
+    },
+    {
+      "label": "PersonaHeader.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/PersonaHeader.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_shared_personaheader_tsx",
+      "community": 9,
+      "norm_label": "personaheader.tsx"
+    },
+    {
+      "label": "initials()",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/PersonaHeader.tsx",
+      "source_location": "L14",
+      "id": "shared_personaheader_initials",
+      "community": 9,
+      "norm_label": "initials()"
+    },
+    {
+      "label": "colorFor()",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/PersonaHeader.tsx",
+      "source_location": "L19",
+      "id": "shared_personaheader_colorfor",
+      "community": 9,
+      "norm_label": "colorfor()"
+    },
+    {
+      "label": "PersonaHeader()",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/PersonaHeader.tsx",
+      "source_location": "L25",
+      "id": "shared_personaheader_personaheader",
+      "community": 9,
+      "norm_label": "personaheader()"
+    },
+    {
+      "label": "TicketCard.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/TicketCard.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_shared_ticketcard_tsx",
+      "community": 30,
+      "norm_label": "ticketcard.tsx"
+    },
+    {
+      "label": "TicketDetail.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/shared/TicketDetail.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_shared_ticketdetail_tsx",
+      "community": 31,
+      "norm_label": "ticketdetail.tsx"
+    },
+    {
+      "label": "button.tsx",
+      "file_type": "code",
+      "source_file": "frontend/components/ui/button.tsx",
+      "source_location": "L1",
+      "id": "frontend_components_ui_button_tsx",
+      "community": 2,
+      "norm_label": "button.tsx"
+    },
+    {
+      "label": "cn()",
+      "file_type": "code",
+      "source_file": "frontend/components/ui/button.tsx",
+      "source_location": "L52",
+      "id": "ui_button_cn",
+      "community": 2,
+      "norm_label": "cn()"
+    },
+    {
+      "label": "admin-auth.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/admin-auth.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_admin_auth_ts",
+      "community": 1,
+      "norm_label": "admin-auth.ts"
+    },
+    {
+      "label": "getAdminUser()",
+      "file_type": "code",
+      "source_file": "frontend/lib/admin-auth.ts",
+      "source_location": "L8",
+      "id": "lib_admin_auth_getadminuser",
+      "community": 1,
+      "norm_label": "getadminuser()"
+    },
+    {
+      "label": "auth-client.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/auth-client.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_auth_client_ts",
+      "community": 32,
+      "norm_label": "auth-client.ts"
+    },
+    {
+      "label": "auth.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/auth.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_auth_ts",
+      "community": 33,
+      "norm_label": "auth.ts"
+    },
+    {
+      "label": "challenge-schema.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenge-schema.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_challenge_schema_ts",
+      "community": 1,
+      "norm_label": "challenge-schema.ts"
+    },
+    {
+      "label": "isStringArray()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenge-schema.ts",
+      "source_location": "L23",
+      "id": "lib_challenge_schema_isstringarray",
+      "community": 1,
+      "norm_label": "isstringarray()"
+    },
+    {
+      "label": "parseChallengeJson()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenge-schema.ts",
+      "source_location": "L27",
+      "id": "lib_challenge_schema_parsechallengejson",
+      "community": 1,
+      "norm_label": "parsechallengejson()"
+    },
+    {
+      "label": "challenges-server.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_challenges_server_ts",
+      "community": 3,
+      "norm_label": "challenges-server.ts"
+    },
+    {
+      "label": "persona()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L42",
+      "id": "lib_challenges_server_persona",
+      "community": 3,
+      "norm_label": "persona()"
+    },
+    {
+      "label": "mapSummary()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L51",
+      "id": "lib_challenges_server_mapsummary",
+      "community": 3,
+      "norm_label": "mapsummary()"
+    },
+    {
+      "label": "mapDetail()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L64",
+      "id": "lib_challenges_server_mapdetail",
+      "community": 3,
+      "norm_label": "mapdetail()"
+    },
+    {
+      "label": "challenges.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_challenges_ts",
+      "community": 6,
+      "norm_label": "challenges.ts"
+    },
+    {
+      "label": "challengeExcerpt()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges.ts",
+      "source_location": "L68",
+      "id": "lib_challenges_challengeexcerpt",
+      "community": 3,
+      "norm_label": "challengeexcerpt()"
+    },
+    {
+      "label": "asStringArray()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges.ts",
+      "source_location": "L77",
+      "id": "lib_challenges_asstringarray",
+      "community": 4,
+      "norm_label": "asstringarray()"
+    },
+    {
+      "label": "filterAndSort()",
+      "file_type": "code",
+      "source_file": "frontend/lib/challenges.ts",
+      "source_location": "L84",
+      "id": "lib_challenges_filterandsort",
+      "community": 6,
+      "norm_label": "filterandsort()"
+    },
+    {
+      "label": "feedback.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/feedback.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_feedback_ts",
+      "community": 4,
+      "norm_label": "feedback.ts"
+    },
+    {
+      "label": "summarizeResults()",
+      "file_type": "code",
+      "source_file": "frontend/lib/feedback.ts",
+      "source_location": "L23",
+      "id": "lib_feedback_summarizeresults",
+      "community": 4,
+      "norm_label": "summarizeresults()"
+    },
+    {
+      "label": "coachFeedback()",
+      "file_type": "code",
+      "source_file": "frontend/lib/feedback.ts",
+      "source_location": "L34",
+      "id": "lib_feedback_coachfeedback",
+      "community": 4,
+      "norm_label": "coachfeedback()"
+    },
+    {
+      "label": "personas.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/personas.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_personas_ts",
+      "community": 1,
+      "norm_label": "personas.ts"
+    },
+    {
+      "label": "levelForPersona()",
+      "file_type": "code",
+      "source_file": "frontend/lib/personas.ts",
+      "source_location": "L16",
+      "id": "lib_personas_levelforpersona",
+      "community": 1,
+      "norm_label": "levelforpersona()"
+    },
+    {
+      "label": "piston.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_piston_ts",
+      "community": 7,
+      "norm_label": "piston.ts"
+    },
+    {
+      "label": "pistonFetch()",
+      "file_type": "code",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L17",
+      "id": "lib_piston_pistonfetch",
+      "community": 7,
+      "norm_label": "pistonfetch()"
+    },
+    {
+      "label": "resolveRuntime()",
+      "file_type": "code",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L54",
+      "id": "lib_piston_resolveruntime",
+      "community": 7,
+      "norm_label": "resolveruntime()"
+    },
+    {
+      "label": "buildHarness()",
+      "file_type": "code",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L67",
+      "id": "lib_piston_buildharness",
+      "community": 7,
+      "norm_label": "buildharness()"
+    },
+    {
+      "label": "runChallenge()",
+      "file_type": "code",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L125",
+      "id": "lib_piston_runchallenge",
+      "community": 7,
+      "norm_label": "runchallenge()"
+    },
+    {
+      "label": "rate-limit.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/rate-limit.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_rate_limit_ts",
+      "community": 0,
+      "norm_label": "rate-limit.ts"
+    },
+    {
+      "label": "checkRateLimit()",
+      "file_type": "code",
+      "source_file": "frontend/lib/rate-limit.ts",
+      "source_location": "L13",
+      "id": "lib_rate_limit_checkratelimit",
+      "community": 0,
+      "norm_label": "checkratelimit()"
+    },
+    {
+      "label": "reviews.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/reviews.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_reviews_ts",
+      "community": 5,
+      "norm_label": "reviews.ts"
+    },
+    {
+      "label": "runCode()",
+      "file_type": "code",
+      "source_file": "frontend/lib/reviews.ts",
+      "source_location": "L8",
+      "id": "lib_reviews_runcode",
+      "community": 5,
+      "norm_label": "runcode()"
+    },
+    {
+      "label": "resetReviews()",
+      "file_type": "code",
+      "source_file": "frontend/lib/reviews.ts",
+      "source_location": "L24",
+      "id": "lib_reviews_resetreviews",
+      "community": 5,
+      "norm_label": "resetreviews()"
+    },
+    {
+      "label": "submitReview()",
+      "file_type": "code",
+      "source_file": "frontend/lib/reviews.ts",
+      "source_location": "L37",
+      "id": "lib_reviews_submitreview",
+      "community": 5,
+      "norm_label": "submitreview()"
+    },
+    {
+      "label": "session.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/session.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_session_ts",
+      "community": 0,
+      "norm_label": "session.ts"
+    },
+    {
+      "label": "getSessionUser()",
+      "file_type": "code",
+      "source_file": "frontend/lib/session.ts",
+      "source_location": "L6",
+      "id": "lib_session_getsessionuser",
+      "community": 0,
+      "norm_label": "getsessionuser()"
+    },
+    {
+      "label": "utils.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/utils.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_utils_ts",
+      "community": 2,
+      "norm_label": "utils.ts"
+    },
+    {
+      "label": "cn()",
+      "file_type": "code",
+      "source_file": "frontend/lib/utils.ts",
+      "source_location": "L4",
+      "id": "lib_utils_cn",
+      "community": 2,
+      "norm_label": "cn()"
+    },
+    {
+      "label": "admin.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/supabase/admin.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_supabase_admin_ts",
+      "community": 0,
+      "norm_label": "admin.ts"
+    },
+    {
+      "label": "createAdminClient()",
+      "file_type": "code",
+      "source_file": "frontend/lib/supabase/admin.ts",
+      "source_location": "L8",
+      "id": "supabase_admin_createadminclient",
+      "community": 0,
+      "norm_label": "createadminclient()"
+    },
+    {
+      "label": "client.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/supabase/client.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_supabase_client_ts",
+      "community": 22,
+      "norm_label": "client.ts"
+    },
+    {
+      "label": "createClient()",
+      "file_type": "code",
+      "source_file": "frontend/lib/supabase/client.ts",
+      "source_location": "L3",
+      "id": "supabase_client_createclient",
+      "community": 22,
+      "norm_label": "createclient()"
+    },
+    {
+      "label": "database.types.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/supabase/database.types.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_supabase_database_types_ts",
+      "community": 34,
+      "norm_label": "database.types.ts"
+    },
+    {
+      "label": "server.ts",
+      "file_type": "code",
+      "source_file": "frontend/lib/supabase/server.ts",
+      "source_location": "L1",
+      "id": "frontend_lib_supabase_server_ts",
+      "community": 3,
+      "norm_label": "server.ts"
+    },
+    {
+      "label": "createClient()",
+      "file_type": "code",
+      "source_file": "frontend/lib/supabase/server.ts",
+      "source_location": "L4",
+      "id": "supabase_server_createclient",
+      "community": 3,
+      "norm_label": "createclient()"
+    },
+    {
+      "label": "BrowsePage()",
+      "file_type": "code",
+      "source_file": "frontend/components/dashboard/BrowsePage.tsx",
+      "source_location": "L23",
+      "community": 6,
+      "norm_label": "browsepage()",
+      "id": "dashboard_browsepage_browsepage"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/proxy.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_proxy_ts",
+      "target": "frontend_proxy_proxy"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/layout.tsx",
+      "source_location": "L27",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_layout_tsx",
+      "target": "app_layout_rootlayout"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_page_tsx",
+      "target": "app_page_landingpage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/actions/auth.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_actions_auth_ts",
+      "target": "actions_auth_signout"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/dashboard/AppHeader.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_dashboard_appheader_tsx",
+      "target": "actions_auth_signout"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/layout.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_layout_tsx",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/layout.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_layout_tsx",
+      "target": "admin_layout_adminlayout"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/layout.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "admin_layout_adminlayout",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_actions_ts",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_actions_ts",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_actions_ts",
+      "target": "lib_challenge_schema_parsechallengejson"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_actions_ts",
+      "target": "challenges_actions_createchallenge"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L46",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_actions_ts",
+      "target": "challenges_actions_setchallengestatus"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L56",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_actions_ts",
+      "target": "challenges_actions_updatechallenge"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L56",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_actions_ts",
+      "target": "challenges_actions_deletechallenge"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/new/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_new_page_tsx",
+      "target": "challenges_actions_createchallenge"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "challenges_actions_createchallenge",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "challenges_actions_createchallenge",
+      "target": "lib_challenge_schema_parsechallengejson"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "challenges_actions_createchallenge",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/AdminChallengeActions.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_adminchallengeactions_tsx",
+      "target": "challenges_actions_setchallengestatus"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "challenges_actions_setchallengestatus",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L50",
+      "weight": 1.0,
+      "source": "challenges_actions_setchallengestatus",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_edit_editchallengeform_tsx",
+      "target": "challenges_actions_updatechallenge"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "challenges_actions_updatechallenge",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "challenges_actions_updatechallenge",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/AdminChallengeActions.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_adminchallengeactions_tsx",
+      "target": "challenges_actions_deletechallenge"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "challenges_actions_deletechallenge",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/actions.ts",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "challenges_actions_deletechallenge",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_page_tsx",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/new/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_new_page_tsx",
+      "target": "new_page_newchallengepage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/AdminChallengeActions.tsx",
+      "source_location": "L14",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_adminchallengeactions_tsx",
+      "target": "id_adminchallengeactions_change"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/AdminChallengeActions.tsx",
+      "source_location": "L21",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_adminchallengeactions_tsx",
+      "target": "id_adminchallengeactions_remove"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_page_tsx",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_page_tsx",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_edit_editchallengeform_tsx",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_edit_editchallengeform_tsx",
+      "target": "lib_personas_levelforpersona"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx",
+      "source_location": "L50",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_edit_editchallengeform_tsx",
+      "target": "edit_editchallengeform_set"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_edit_page_tsx",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/admin/challenges/[id]/edit/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_admin_challenges_id_edit_page_tsx",
+      "target": "edit_page_editchallengepage"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/admin/challenges/[id]/edit/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "edit_page_editchallengepage",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/reset/route.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_reset_route_ts",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/reset/route.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_reset_route_ts",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/reset/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_reset_route_ts",
+      "target": "reset_route_post"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/reset/route.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "reset_route_post",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/reset/route.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "reset_route_post",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "lib_piston_runchallenge"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "lib_rate_limit_checkratelimit"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "lib_feedback_coachfeedback"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "submit_route_err"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_reviews_submit_route_ts",
+      "target": "submit_route_post"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L35",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "submit_route_post",
+      "target": "submit_route_err"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "submit_route_post",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "submit_route_post",
+      "target": "lib_rate_limit_checkratelimit"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "submit_route_post",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "submit_route_post",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "submit_route_post",
+      "target": "lib_piston_runchallenge"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/reviews/submit/route.ts",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "submit_route_post",
+      "target": "lib_feedback_coachfeedback"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_run_route_ts",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_run_route_ts",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_run_route_ts",
+      "target": "lib_piston_runchallenge"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_run_route_ts",
+      "target": "lib_rate_limit_checkratelimit"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_run_route_ts",
+      "target": "run_route_err"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_run_route_ts",
+      "target": "run_route_post"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_api_run_route_ts",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "run_route_post",
+      "target": "run_route_err"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "run_route_post",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "run_route_post",
+      "target": "lib_rate_limit_checkratelimit"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "run_route_post",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/api/run/route.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "run_route_post",
+      "target": "lib_piston_runchallenge"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_page_tsx",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_page_tsx",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_page_tsx",
+      "target": "lib_challenges_server_mapsummary"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_page_tsx",
+      "target": "challenges_page_appchallengespage"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "challenges_page_appchallengespage",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/app/challenges/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "challenges_page_appchallengespage",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_page_tsx",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_page_tsx",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_page_tsx",
+      "target": "lib_challenges_server_mapdetail"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_page_tsx",
+      "target": "id_page_appchallengepage"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "id_page_appchallengepage",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/app/challenges/[id]/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "id_page_appchallengepage",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_code_page_tsx",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_code_page_tsx",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_code_page_tsx",
+      "target": "lib_challenges_server_mapdetail"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_challenges_id_code_page_tsx",
+      "target": "code_page_codingspacepage"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "code_page_codingspacepage",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/app/challenges/[id]/code/page.tsx",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "code_page_codingspacepage",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/settings/page.tsx",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_settings_page_tsx",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/app/settings/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_app_settings_page_tsx",
+      "target": "settings_page_settingspage"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/app/app/settings/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "settings_page_settingspage",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/challenges/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_challenges_page_tsx",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/challenges/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_challenges_page_tsx",
+      "target": "lib_challenges_server_mapsummary"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/challenges/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_challenges_page_tsx",
+      "target": "challenges_page_publicchallengespage"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/challenges/[id]/page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_challenges_id_page_tsx",
+      "target": "supabase_server_createclient"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/challenges/[id]/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_challenges_id_page_tsx",
+      "target": "lib_challenges_server_mapdetail"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/challenges/[id]/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_challenges_id_page_tsx",
+      "target": "id_page_publicchallengepage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/login/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_login_page_tsx",
+      "target": "login_page_loginpage"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_onboarding_page_tsx",
+      "target": "lib_utils_cn"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L69",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_onboarding_page_tsx",
+      "target": "onboarding_page_progressbar"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L85",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_onboarding_page_tsx",
+      "target": "onboarding_page_steplabel"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L100",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_onboarding_page_tsx",
+      "target": "onboarding_page_next"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L103",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_onboarding_page_tsx",
+      "target": "onboarding_page_back"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/onboarding/page.tsx",
+      "source_location": "L107",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_onboarding_page_tsx",
+      "target": "onboarding_page_toggledomain"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/app/signup/page.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_app_signup_page_tsx",
+      "target": "signup_page_signuppage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/auth/GitHubButton.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_auth_githubbutton_tsx",
+      "target": "auth_githubbutton_githubicon"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/auth/GitHubButton.tsx",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_auth_githubbutton_tsx",
+      "target": "auth_githubbutton_githubbutton"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/auth/GoogleButton.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_auth_googlebutton_tsx",
+      "target": "auth_googlebutton_googleicon"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/auth/GoogleButton.tsx",
+      "source_location": "L32",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_auth_googlebutton_tsx",
+      "target": "auth_googlebutton_googlebutton"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/auth/LoginForm.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_auth_loginform_tsx",
+      "target": "auth_loginform_loginform"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/auth/SignupForm.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_auth_signupform_tsx",
+      "target": "auth_signupform_signupform"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/dashboard/AppHeader.tsx",
+      "source_location": "L32",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_dashboard_appheader_tsx",
+      "target": "dashboard_appheader_handleclick"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/dashboard/BrowsePage.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_dashboard_browsepage_tsx",
+      "target": "lib_challenges_filterandsort"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/dashboard/BrowsePage.tsx",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_dashboard_browsepage_tsx",
+      "target": "dashboard_browsepage_cardhref"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/dashboard/BrowsePage.tsx",
+      "source_location": "L23",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_dashboard_browsepage_tsx",
+      "target": "dashboard_browsepage_browsepage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/landing/AudienceSection.tsx",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_landing_audiencesection_tsx",
+      "target": "landing_audiencesection_audiencesection"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/landing/FinalCTASection.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_landing_finalctasection_tsx",
+      "target": "lib_utils_cn"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/landing/FinalCTASection.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_landing_finalctasection_tsx",
+      "target": "landing_finalctasection_finalctasection"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/landing/HeroSection.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_landing_herosection_tsx",
+      "target": "lib_utils_cn"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/landing/HowItWorksSection.tsx",
+      "source_location": "L19",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_landing_howitworkssection_tsx",
+      "target": "landing_howitworkssection_howitworkssection"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/landing/LandingNav.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_landing_landingnav_tsx",
+      "target": "lib_utils_cn"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/landing/SampleTicketSection.tsx",
+      "source_location": "L21",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_landing_sampleticketsection_tsx",
+      "target": "landing_sampleticketsection_sampleticketsection"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/shared/CodingSpace.tsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_shared_codingspace_tsx",
+      "target": "lib_reviews_submitreview"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/shared/CodingSpace.tsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_shared_codingspace_tsx",
+      "target": "lib_reviews_runcode"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/shared/CodingSpace.tsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_shared_codingspace_tsx",
+      "target": "lib_reviews_resetreviews"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/shared/CodingSpace.tsx",
+      "source_location": "L31",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_shared_codingspace_tsx",
+      "target": "shared_codingspace_languageextension"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/shared/PersonaHeader.tsx",
+      "source_location": "L14",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_shared_personaheader_tsx",
+      "target": "shared_personaheader_initials"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/shared/PersonaHeader.tsx",
+      "source_location": "L19",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_shared_personaheader_tsx",
+      "target": "shared_personaheader_colorfor"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/shared/PersonaHeader.tsx",
+      "source_location": "L25",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_shared_personaheader_tsx",
+      "target": "shared_personaheader_personaheader"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/ui/button.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_ui_button_tsx",
+      "target": "lib_utils_cn"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/components/ui/button.tsx",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_components_ui_button_tsx",
+      "target": "ui_button_cn"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/admin-auth.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_admin_auth_ts",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/admin-auth.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_admin_auth_ts",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/admin-auth.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_admin_auth_ts",
+      "target": "lib_admin_auth_getadminuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/lib/admin-auth.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "lib_admin_auth_getadminuser",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/lib/admin-auth.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "lib_admin_auth_getadminuser",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenge-schema.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenge_schema_ts",
+      "target": "lib_challenge_schema_isstringarray"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenge-schema.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenge_schema_ts",
+      "target": "lib_challenge_schema_parsechallengejson"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenge-schema.ts",
+      "source_location": "L72",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_challenge_schema_parsechallengejson",
+      "target": "lib_challenge_schema_isstringarray"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_server_ts",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_server_ts",
+      "target": "lib_challenges_challengeexcerpt"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L42",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_server_ts",
+      "target": "lib_challenges_server_persona"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_server_ts",
+      "target": "lib_challenges_server_mapsummary"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L64",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_server_ts",
+      "target": "lib_challenges_server_mapdetail"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L58",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_challenges_server_mapsummary",
+      "target": "lib_challenges_server_persona"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L76",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_challenges_server_mapdetail",
+      "target": "lib_challenges_server_persona"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "lib_challenges_server_mapsummary",
+      "target": "lib_challenges_challengeexcerpt"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/lib/challenges-server.ts",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "lib_challenges_server_mapdetail",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges.ts",
+      "source_location": "L61",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_ts",
+      "target": "lib_challenges_challengeexcerpt"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges.ts",
+      "source_location": "L70",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_ts",
+      "target": "lib_challenges_asstringarray"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/challenges.ts",
+      "source_location": "L77",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_challenges_ts",
+      "target": "lib_challenges_filterandsort"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/components/dashboard/BrowsePage.tsx",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "dashboard_browsepage_browsepage",
+      "target": "lib_challenges_filterandsort"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/feedback.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_feedback_ts",
+      "target": "lib_feedback_summarizeresults"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/feedback.ts",
+      "source_location": "L34",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_feedback_ts",
+      "target": "lib_feedback_coachfeedback"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/feedback.ts",
+      "source_location": "L61",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_feedback_coachfeedback",
+      "target": "lib_feedback_summarizeresults"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/personas.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_personas_ts",
+      "target": "lib_personas_levelforpersona"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_piston_ts",
+      "target": "lib_piston_pistonfetch"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L39",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_piston_ts",
+      "target": "lib_piston_resolveruntime"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_piston_ts",
+      "target": "lib_piston_buildharness"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L110",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_piston_ts",
+      "target": "lib_piston_runchallenge"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L56",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_piston_resolveruntime",
+      "target": "lib_piston_pistonfetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L150",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_piston_runchallenge",
+      "target": "lib_piston_pistonfetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L126",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_piston_runchallenge",
+      "target": "lib_piston_resolveruntime"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/piston.ts",
+      "source_location": "L131",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "lib_piston_runchallenge",
+      "target": "lib_piston_buildharness"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/rate-limit.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_rate_limit_ts",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/rate-limit.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_rate_limit_ts",
+      "target": "lib_rate_limit_checkratelimit"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/lib/rate-limit.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "lib_rate_limit_checkratelimit",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/reviews.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_reviews_ts",
+      "target": "lib_reviews_runcode"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/reviews.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_reviews_ts",
+      "target": "lib_reviews_resetreviews"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/reviews.ts",
+      "source_location": "L37",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_reviews_ts",
+      "target": "lib_reviews_submitreview"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/session.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_session_ts",
+      "target": "lib_session_getsessionuser"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/utils.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_utils_ts",
+      "target": "lib_utils_cn"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/supabase/admin.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_supabase_admin_ts",
+      "target": "supabase_admin_createadminclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/supabase/client.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_supabase_client_ts",
+      "target": "supabase_client_createclient"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/lib/supabase/server.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_lib_supabase_server_ts",
+      "target": "supabase_server_createclient"
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "1e89ca2c427fe4a396c6c4412bf83b4792f0cb50"
+}

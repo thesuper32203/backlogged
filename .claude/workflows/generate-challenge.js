@@ -12,7 +12,7 @@ export const meta = {
 // The Workflow `args` global does NOT propagate to background scriptPath runs, so
 // the orchestrator sets the request HERE (edit these three lines) before invoking.
 // `args` is still honored first in case it ever arrives.
-const REQUEST = { domain: 'Automotive', difficulty: 'easy', language: 'python' }
+const REQUEST = { domain: 'Full Stack', difficulty: 'easy', language: 'javascript' }
 
 const domain = (args && args.domain) || REQUEST.domain
 const difficulty = (args && args.difficulty) || REQUEST.difficulty
@@ -34,6 +34,7 @@ const domainRow = await agent(
   {
     label: `lookup:${domain}`,
     phase: 'Lookup',
+    model: 'sonnet',
     schema: {
       type: 'object',
       additionalProperties: false,
@@ -101,7 +102,7 @@ const challenge = await agent(
     `expected values are exactly right under the grader's equality rules. Mentally run broken_code ` +
     `(must fail at least one test per bug) and solution_code (must pass all) before returning.\n` +
     `Set domain to "${domainRow.name}". Return ONLY the JSON object.`,
-  { label: `generate:${difficulty}:${domainRow.name}`, phase: 'Generate', schema: CHALLENGE_SCHEMA }
+  { label: `generate:${difficulty}:${domainRow.name}`, phase: 'Generate', model: 'sonnet', schema: CHALLENGE_SCHEMA }
 )
 
 // ── Phase 3: insert as a draft (challenge + solution + domain link) ───────────
@@ -130,6 +131,7 @@ const result = await agent(
   {
     label: `insert:${challenge.title}`,
     phase: 'Insert',
+    model: 'sonnet',
     schema: {
       type: 'object',
       additionalProperties: false,
