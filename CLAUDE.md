@@ -58,6 +58,11 @@ Vault path: `C:\Users\Thesu\OneDrive\Documents\Obsidian Vaults\backlogged Memory
 
 Do NOT manually edit files inside `graphify-out/`. Do NOT end a session without running `graphify --update` and writing the log.
 
+## Challenge Generation — Agent
+When the user asks to generate/create a challenge (e.g. "generate a fintech easy challenge", "make a hard logistics challenge"): edit the `REQUEST` block at the top of `.claude/workflows/generate-challenge.js` (`domain`, `difficulty`, optional `language`), then run that Workflow via `scriptPath`. (The Workflow `args` global does NOT propagate to background scriptPath runs, so the REQUEST block — not `args` — is the parameter source.) It is a 3-phase agent: resolve the domain UUID live → generate domain-grounded JSON per `CHALLENGE_SPEC.md` + `prompts/generate-<difficulty>.md` → insert into Supabase as `status='draft'` (challenges + challenge_solutions + challenge_domains). The user reviews drafts in the admin portal and publishes.
+- `CHALLENGE_SPEC.md` (root) is the binding ruleset — keep it in sync with `frontend/lib/challenge-schema.ts`, `frontend/lib/personas.ts`, and the Piston grader (`frontend/lib/piston.ts`).
+- Never invent personas (fixed list) or produce LeetCode-style puzzles (challenges must be domain-grounded).
+
 ## Key Rules
 - No comments unless the WHY is non-obvious
 - No new abstractions beyond what the task requires
