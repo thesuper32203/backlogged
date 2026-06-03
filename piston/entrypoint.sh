@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+# Piston's data_directory defaults to /piston; the official compose creates it via a
+# volume mount. On Railway the volume mounts elsewhere, so create it ourselves or the
+# API fails config validation ("Directory /piston does not exist") and never binds.
+mkdir -p /piston/packages /piston/jobs
+
 # Start Piston API in background
 node /piston_api/src/index.js &
 PISTON_PID=$!
