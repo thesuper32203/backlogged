@@ -32,9 +32,11 @@ install_runtime() {
   fi
 }
 
+# Grader only supports python + javascript (typescript runs on the js runtime).
+# Java is unused and is the largest package — installing it filled the volume
+# ("No space left on device" during python extraction). Keep this list minimal.
 install_runtime "python"     "3.10.0"
 install_runtime "javascript" "18.15.0"
-install_runtime "java"       "15.0.2"
 
 echo "All runtimes ready. Piston is live on port 2000."
 wait $PISTON_PID

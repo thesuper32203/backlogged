@@ -364,3 +364,7 @@
 ## 2026-06-03 — Fix Piston 502 (missing /piston data_directory)
 - Files changed: piston/entrypoint.sh
 - Piston crashed on Railway boot: "Config option data_directory failed validation: Directory /piston does not exist". The official compose creates /piston via a volume mount; on Railway the volume mounts elsewhere so /piston never existed and the API exited before binding (502 on all routes). entrypoint now `mkdir -p /piston/packages /piston/jobs` before launching the API.
+
+## 2026-06-03 — Drop unused Java runtime from Piston (disk full)
+- Files changed: piston/entrypoint.sh
+- Runtime install failed with "No space left on device" during python extraction. Grader only uses python + javascript (ts runs on js runtime); Java 15 was unused and the largest package. Removed it from entrypoint installs.
