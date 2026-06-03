@@ -368,3 +368,7 @@
 ## 2026-06-03 — Drop unused Java runtime from Piston (disk full)
 - Files changed: piston/entrypoint.sh
 - Runtime install failed with "No space left on device" during python extraction. Grader only uses python + javascript (ts runs on js runtime); Java 15 was unused and the largest package. Removed it from entrypoint installs.
+
+## 2026-06-03 — Migrate Piston to Fly.io
+- Files changed: piston/fly.toml (new)
+- Railway cannot run Piston (unprivileged container + capped Hobby volume). Fly Firecracker microVMs supply a real kernel for isolate; volume mounted at /piston for data_directory + runtime persistence. PISTON_URL will repoint to the Fly app; no frontend code changes.

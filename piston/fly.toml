@@ -1,23 +1,27 @@
-# fly.toml app configuration file generated for backlogged on 2026-06-03T19:25:43Z
-#
-# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
-#
-
-app = 'backlogged'
-primary_region = 'iad'
+# Fly.io config for the self-hosted Piston code-execution server.
+# Firecracker microVMs give Piston the real kernel its isolate sandbox needs
+# (no privileged-container problem like Railway). Volume mounted at /piston so
+# the data_directory exists and installed runtimes persist across restarts.
+app = "backlogged-piston"
+primary_region = "iad"
 
 [build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "2000"
 
 [http_service]
-  internal_port = 8080
+  internal_port = 2000
   force_https = true
-  auto_stop_machines = 'stop'
+  auto_stop_machines = false
   auto_start_machines = true
-  min_machines_running = 0
-  processes = ['app']
+  min_machines_running = 1
+
+[[mounts]]
+  source = "piston_data"
+  destination = "/piston"
 
 [[vm]]
-  memory = '1gb'
-  cpu_kind = 'shared'
-  cpus = 1
-  memory_mb = 256
+  size = "shared-cpu-1x"
+  memory = "1024"
