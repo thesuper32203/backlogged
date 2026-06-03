@@ -58,6 +58,21 @@ export async function POST(req: Request) {
     testCases: (row.test_cases as unknown as TestCase[]) ?? [],
   });
 
+  if (run.allPassed) {
+    db.from("reviews")
+      .insert({
+        challenge_id: challengeId,
+        user_id: user.id,
+        user_code: code,
+        test_results: run.results as unknown as never,
+        all_passed: true,
+        ai_feedback: null,
+      })
+      .then(({ error }) => {
+        if (error) console.error("completion insert failed:", error.message);
+      });
+  }
+
   const payload: RunResponse = {
     testResults: run.results,
     allPassed: run.allPassed,

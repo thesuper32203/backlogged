@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-03 — Fix: record completion when Submit passes all tests
+- Files changed: `frontend/app/api/run/route.ts`
+- When `/api/run` returns `allPassed: true`, now inserts a row into `reviews` (no AI feedback) so the challenge appears as "completed" on the ticket list. Root cause: Submit button called `/api/run` (no DB write) while only the Review button hit `/api/reviews/submit` (which writes to DB), so passing on first try was never stored.
+
 ## 2026-06-02 — Admin portal: edit fields + test-in-editor
 - Files changed: `frontend/app/admin/challenges/actions.ts`, `frontend/app/admin/challenges/[id]/page.tsx`, `frontend/app/admin/challenges/[id]/edit/page.tsx` (new), `frontend/app/admin/challenges/[id]/edit/EditChallengeForm.tsx` (new)
 - Added `updateChallenge` server action — patches title, description, expected_behavior, acceptance_criteria, constraints, difficulty, language, file_name, entry_function, all persona fields
