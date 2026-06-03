@@ -93,12 +93,16 @@ const SORT_DIFFICULTY: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 
 
 export function filterAndSort(
   items: ChallengeSummary[],
-  opts: { hideCompleted: boolean; sort: string; domain?: string }
+  opts: { hideCompleted: boolean; sort: string; domain?: string; language?: string }
 ): ChallengeSummary[] {
   let result = [...items];
 
   if (opts.domain) {
     result = result.filter((c) => c.domains.some((d) => d.slug === opts.domain));
+  }
+
+  if (opts.language) {
+    result = result.filter((c) => c.language === opts.language);
   }
 
   if (opts.hideCompleted) {

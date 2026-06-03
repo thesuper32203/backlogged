@@ -43,6 +43,9 @@ export default function BrowsePage({
   const hideCompleted = searchParams.get("hide_completed") === "true";
   const sort = searchParams.get("sort") ?? "newest";
   const domain = searchParams.get("domain") ?? "";
+  const language = searchParams.get("lang") ?? "";
+
+  const languages = Array.from(new Set(challenges.map((c) => c.language))).sort();
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -70,7 +73,7 @@ export default function BrowsePage({
     [router, basePath]
   );
 
-  const allFiltered = filterAndSort(challenges, { hideCompleted, sort, domain });
+  const allFiltered = filterAndSort(challenges, { hideCompleted, sort, domain, language });
   const visible = allFiltered.slice(0, visibleCount);
   const hasMore = visibleCount < allFiltered.length;
 
@@ -119,6 +122,20 @@ export default function BrowsePage({
               {types.map((t) => (
                 <option key={t.slug} value={t.slug}>
                   {t.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter by language"
+              value={language}
+              onChange={(e) => setParam("lang", e.target.value || null)}
+              className={SELECT_CLASS}
+            >
+              <option value="">All languages</option>
+              {languages.map((l) => (
+                <option key={l} value={l}>
+                  {l}
                 </option>
               ))}
             </select>

@@ -39,11 +39,16 @@ export default function ChallengeRow({ challenge, href, showCompleted = false }:
         </span>
       </span>
 
-      <span
-        className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground"
-        title={`${challenge.completedCount} solved`}
-      >
-        {pct}
+      <span className="flex shrink-0 items-center gap-3">
+        <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] lowercase text-muted-foreground">
+          {challenge.language}
+        </span>
+        <span
+          className="font-mono text-xs tabular-nums text-muted-foreground"
+          title={`${challenge.completedCount} solved`}
+        >
+          {pct}
+        </span>
       </span>
     </Link>
   );
