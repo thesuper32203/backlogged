@@ -372,3 +372,7 @@
 ## 2026-06-03 — Migrate Piston to Fly.io
 - Files changed: piston/fly.toml (new)
 - Railway cannot run Piston (unprivileged container + capped Hobby volume). Fly Firecracker microVMs supply a real kernel for isolate; volume mounted at /piston for data_directory + runtime persistence. PISTON_URL will repoint to the Fly app; no frontend code changes.
+
+## 2026-06-03 — Fix Piston execution (chain base cgroup init) + node package name
+- Files changed: piston/entrypoint.sh
+- /execute returned empty 500 (connection dropped): our custom ENTRYPOINT bypassed the base image startup (/piston_api/src/docker-entrypoint.sh) which sets up the isolate cgroup v2 hierarchy and runs the API as the piston user. Rewrote entrypoint to background the runtime install and exec the base startup. Also fixed install language "javascript" -> "node" (Piston package name; installs as runtime "javascript").
