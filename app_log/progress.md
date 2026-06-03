@@ -1,5 +1,16 @@
 # Progress Log
 
+## 2026-06-03 — Piston self-hosted deployment to Railway + Vercel prod setup
+- Files changed: `piston/Dockerfile` (new), `piston/entrypoint.sh` (new)
+- Added self-hosted Piston code execution server for production deployment
+- Created custom Docker image extending `ghcr.io/engineer-man/piston` with an entrypoint script that auto-installs Python, JavaScript, and Java runtimes on first boot; skips re-install if volume cache is present
+- Deployed to Railway (project: calm-communication, service: backlogged) — public URL: `https://backlogged-production.up.railway.app`; port 2000 exposed
+- Added Railway volume mounted at `/piston/packages` to persist installed runtimes across container restarts
+- Set `PISTON_URL=https://backlogged-production.up.railway.app` in Vercel production environment variables
+- No code changes required — `/api/run` already reads `PISTON_URL` dynamically
+- New tech: Railway (Docker hosting, free $5/mo credit tier), Vercel CLI (`vercel env add`)
+- Architecture note: Piston is stateless per-execution so horizontal scaling (multiple Railway replicas) is viable when traffic grows; vertical scaling (more RAM/CPU) is the simpler near-term option
+
 ## 2026-06-02 — feat: user profile avatar dropdown + settings page
 - Files changed: `frontend/components/dashboard/AppHeader.tsx`, `frontend/components/dashboard/BrowsePage.tsx`, `frontend/components/shared/TicketDetail.tsx`, `frontend/components/shared/CodingSpace.tsx`, `frontend/app/app/challenges/page.tsx`, `frontend/app/app/challenges/[id]/page.tsx`, `frontend/app/app/challenges/[id]/code/page.tsx`, `frontend/app/app/settings/page.tsx`
 - Replaced username text button in AppHeader with a circular avatar (shows OAuth profile image or initial letter fallback). Dropdown now has a username label, Settings link, and Sign out. Added outside-click handler to close menu. Created empty /app/settings page with auth guard.

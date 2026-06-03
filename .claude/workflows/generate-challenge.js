@@ -12,7 +12,7 @@ export const meta = {
 // The Workflow `args` global does NOT propagate to background scriptPath runs, so
 // the orchestrator sets the request HERE (edit these three lines) before invoking.
 // `args` is still honored first in case it ever arrives.
-const REQUEST = { domain: 'Backend', difficulty: 'easy', language: 'python' }
+const REQUEST = { domain: 'Automotive', difficulty: 'easy', language: 'python' }
 
 const domain = (args && args.domain) || REQUEST.domain
 const difficulty = (args && args.difficulty) || REQUEST.difficulty
