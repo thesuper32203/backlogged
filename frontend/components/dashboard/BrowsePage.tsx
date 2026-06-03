@@ -2,11 +2,11 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
-import TicketCard from "@/components/shared/TicketCard";
+import ChallengeRow from "@/components/shared/ChallengeRow";
 import AppHeader from "@/components/dashboard/AppHeader";
-import { filterAndSort, type ChallengeSummary } from "@/lib/challenges";
+import { filterAndSort, type ChallengeSummary, type TaxonomyRef } from "@/lib/challenges";
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 12;
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -14,40 +14,69 @@ const SORT_OPTIONS = [
   { value: "hardest", label: "Hardest first" },
 ] as const;
 
+const SELECT_CLASS =
+  "border border-border bg-background font-mono text-xs text-foreground px-2 py-1 focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer";
+
 interface BrowsePageProps {
   mode: "auth" | "public";
   username?: string;
   image?: string;
   challenges: ChallengeSummary[];
+  domains: TaxonomyRef[];
+  types: TaxonomyRef[];
+  /** Slug of the problem type this page is locked to (type landing pages). */
+  currentType?: string;
 }
 
-export default function BrowsePage({ mode, username, image, challenges }: BrowsePageProps) {
+export default function BrowsePage({
+  mode,
+  username,
+  image,
+  challenges,
+  domains,
+  types,
+  currentType,
+}: BrowsePageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const hideCompleted = searchParams.get("hide_completed") === "true";
   const sort = searchParams.get("sort") ?? "newest";
+  const domain = searchParams.get("domain") ?? "";
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const basePath = mode === "auth" ? "/app/challenges" : "/challenges";
 
   const setParam = useCallback(
     (key: string, value: string | null) => {
       const params = new URLSearchParams(searchParams.toString());
-      if (value === null) {
+      if (value === null || value === "") {
         params.delete(key);
       } else {
         params.set(key, value);
       }
-      params.delete("cursor");
       router.replace(`?${params.toString()}`, { scroll: false });
       setVisibleCount(PAGE_SIZE);
     },
     [router, searchParams]
   );
 
-  const allFiltered = filterAndSort(challenges, { hideCompleted, sort });
+  // Type filter navigates to a dedicated page (or back to the full list).
+  const onTypeChange = useCallback(
+    (slug: string) => {
+      router.push(slug ? `${basePath}/type/${slug}` : basePath);
+    },
+    [router, basePath]
+  );
+
+  const allFiltered = filterAndSort(challenges, { hideCompleted, sort, domain });
   const visible = allFiltered.slice(0, visibleCount);
   const hasMore = visibleCount < allFiltered.length;
+
+  const heading = currentType
+    ? types.find((t) => t.slug === currentType)?.name ?? "Challenges"
+    : "Challenges";
 
   function cardHref(id: string) {
     return mode === "auth" ? `/app/challenges/${id}` : `/challenges/${id}`;
@@ -55,29 +84,50 @@ export default function BrowsePage({ mode, username, image, challenges }: Browse
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader mode={mode} username={mode === "auth" ? username : undefined} image={mode === "auth" ? image : undefined} />
+      <AppHeader
+        mode={mode}
+        username={mode === "auth" ? username : undefined}
+        image={mode === "auth" ? image : undefined}
+      />
 
       <main className="mx-auto w-full max-w-[960px] flex-1 px-6 py-10">
-        <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
-          <h1 className="font-mono text-sm font-semibold text-foreground">Challenges</h1>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+          <h1 className="font-mono text-sm font-semibold text-foreground">{heading}</h1>
 
-          <div className="flex items-center gap-4">
-            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={hideCompleted}
-                onChange={(e) =>
-                  setParam("hide_completed", e.target.checked ? "true" : null)
-                }
-                className="h-3 w-3 accent-foreground"
-              />
-              Hide completed
-            </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              aria-label="Filter by domain"
+              value={domain}
+              onChange={(e) => setParam("domain", e.target.value || null)}
+              className={SELECT_CLASS}
+            >
+              <option value="">All domains</option>
+              {domains.map((d) => (
+                <option key={d.slug} value={d.slug}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
 
             <select
+              aria-label="Filter by problem type"
+              value={currentType ?? ""}
+              onChange={(e) => onTypeChange(e.target.value)}
+              className={SELECT_CLASS}
+            >
+              <option value="">All types</option>
+              {types.map((t) => (
+                <option key={t.slug} value={t.slug}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Sort"
               value={sort}
               onChange={(e) => setParam("sort", e.target.value)}
-              className="border border-border bg-background font-mono text-xs text-foreground px-2 py-1 focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer"
+              className={SELECT_CLASS}
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -85,6 +135,16 @@ export default function BrowsePage({ mode, username, image, challenges }: Browse
                 </option>
               ))}
             </select>
+
+            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={hideCompleted}
+                onChange={(e) => setParam("hide_completed", e.target.checked ? "true" : null)}
+                className="h-3 w-3 accent-foreground"
+              />
+              Hide completed
+            </label>
           </div>
         </div>
 
@@ -101,9 +161,9 @@ export default function BrowsePage({ mode, username, image, challenges }: Browse
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
             {visible.map((challenge) => (
-              <TicketCard
+              <ChallengeRow
                 key={challenge.id}
                 challenge={challenge}
                 href={cardHref(challenge.id)}

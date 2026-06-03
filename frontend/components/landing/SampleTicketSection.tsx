@@ -16,6 +16,9 @@ const sampleTicket: ChallengeSummary = {
   },
   completed: false,
   createdAt: new Date(0).toISOString(),
+  completedCount: 0,
+  completionPct: 0,
+  domains: [],
 };
 
 export default function SampleTicketSection() {

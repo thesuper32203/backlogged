@@ -100,6 +100,60 @@ export type Database = {
           },
         ]
       }
+      challenge_types: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      challenge_type_assignments: {
+        Row: {
+          challenge_id: string
+          type_id: string
+        }
+        Insert: {
+          challenge_id: string
+          type_id: string
+        }
+        Update: {
+          challenge_id?: string
+          type_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_type_assignments_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_type_assignments_type_id_fkey"
+            columns: ["type_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenge_solutions: {
         Row: {
           challenge_id: string

@@ -39,6 +39,11 @@ export interface Persona {
   message: string;
 }
 
+export interface TaxonomyRef {
+  name: string;
+  slug: string;
+}
+
 export interface ChallengeSummary {
   id: string;
   title: string;
@@ -48,6 +53,11 @@ export interface ChallengeSummary {
   persona: Persona;
   completed: boolean;
   createdAt: string;
+  /** Distinct users who have passed this challenge. */
+  completedCount: number;
+  /** completedCount / total registered accounts, 0..1. */
+  completionPct: number;
+  domains: TaxonomyRef[];
 }
 
 /** Everything the coding workspace needs. Excludes solution_code + test_cases (hidden). */
@@ -83,9 +93,13 @@ const SORT_DIFFICULTY: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 
 
 export function filterAndSort(
   items: ChallengeSummary[],
-  opts: { hideCompleted: boolean; sort: string }
+  opts: { hideCompleted: boolean; sort: string; domain?: string }
 ): ChallengeSummary[] {
   let result = [...items];
+
+  if (opts.domain) {
+    result = result.filter((c) => c.domains.some((d) => d.slug === opts.domain));
+  }
 
   if (opts.hideCompleted) {
     result = result.filter((c) => !c.completed);
