@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-02 — feat: user profile avatar dropdown + settings page
+- Files changed: `frontend/components/dashboard/AppHeader.tsx`, `frontend/components/dashboard/BrowsePage.tsx`, `frontend/components/shared/TicketDetail.tsx`, `frontend/components/shared/CodingSpace.tsx`, `frontend/app/app/challenges/page.tsx`, `frontend/app/app/challenges/[id]/page.tsx`, `frontend/app/app/challenges/[id]/code/page.tsx`, `frontend/app/app/settings/page.tsx`
+- Replaced username text button in AppHeader with a circular avatar (shows OAuth profile image or initial letter fallback). Dropdown now has a username label, Settings link, and Sign out. Added outside-click handler to close menu. Created empty /app/settings page with auth guard.
+
 ## 2026-06-03 — Fix: record completion when Submit passes all tests
 - Files changed: `frontend/app/api/run/route.ts`
 - When `/api/run` returns `allPassed: true`, now inserts a row into `reviews` (no AI feedback) so the challenge appears as "completed" on the ticket list. Root cause: Submit button called `/api/run` (no DB write) while only the Review button hit `/api/reviews/submit` (which writes to DB), so passing on first try was never stored.

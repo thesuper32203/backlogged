@@ -13,6 +13,7 @@ export const metadata = {
 export default async function AppChallengesPage() {
   const user = await getSessionUser();
   const username = user?.name ?? "you";
+  const image = user?.image ?? undefined;
   const db = createAdminClient();
 
   const [{ data: rows }, { data: passed }] = await Promise.all([
@@ -34,7 +35,7 @@ export default async function AppChallengesPage() {
 
   return (
     <Suspense>
-      <BrowsePage mode="auth" username={username} challenges={challenges} />
+      <BrowsePage mode="auth" username={username} image={image} challenges={challenges} />
     </Suspense>
   );
 }

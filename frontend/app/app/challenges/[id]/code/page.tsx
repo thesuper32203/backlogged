@@ -30,6 +30,7 @@ export default async function CodingSpacePage({ params }: Props) {
     <CodingSpace
       challenge={mapDetail(row)}
       username={user.name ?? "you"}
+      image={user.image ?? undefined}
       reviewsUsed={count ?? 0}
     />
   );

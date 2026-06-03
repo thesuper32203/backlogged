@@ -1,21 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { signOut } from "@/app/actions/auth";
 
 interface AppHeaderProps {
   mode: "auth" | "public";
   username?: string;
+  image?: string;
 }
 
-export default function AppHeader({ mode, username }: AppHeaderProps) {
+function Avatar({ username, image }: { username: string; image?: string }) {
+  const initial = username.charAt(0).toUpperCase();
+  return (
+    <div className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center bg-muted border border-border flex-shrink-0">
+      {image ? (
+        <img src={image} alt={username} className="h-full w-full object-cover" />
+      ) : (
+        <span className="font-mono text-xs font-semibold text-foreground">{initial}</span>
+      )}
+    </div>
+  );
+}
+
+export default function AppHeader({ mode, username, image }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleClick(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [menuOpen]);
 
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto flex max-w-[960px] items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-[960px] items-center justify-between px-6 py-3">
         <Link
           href={mode === "auth" ? "/app/challenges" : "/"}
           className="font-mono text-sm font-semibold tracking-tight text-orange"
@@ -24,16 +49,26 @@ export default function AppHeader({ mode, username }: AppHeaderProps) {
         </Link>
 
         {mode === "auth" && username ? (
-          <div className="relative">
+          <div className="relative" ref={menuRef}>
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className="flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center"
+              aria-label="Open user menu"
             >
-              {username}
-              <ChevronDown size={12} />
+              <Avatar username={username} image={image} />
             </button>
             {menuOpen && (
-              <div className="absolute right-0 top-full mt-1 w-32 border border-border bg-background shadow-sm z-10">
+              <div className="absolute right-0 top-full mt-2 w-40 border border-border bg-background shadow-sm z-10">
+                <div className="border-b border-border px-4 py-2">
+                  <p className="font-mono text-xs text-muted-foreground truncate">{username}</p>
+                </div>
+                <Link
+                  href="/app/settings"
+                  onClick={() => setMenuOpen(false)}
+                  className="block px-4 py-2 font-mono text-xs text-foreground hover:bg-muted transition-colors"
+                >
+                  Settings
+                </Link>
                 <form action={signOut}>
                   <button
                     type="submit"

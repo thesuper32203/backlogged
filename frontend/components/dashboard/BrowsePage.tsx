@@ -17,10 +17,11 @@ const SORT_OPTIONS = [
 interface BrowsePageProps {
   mode: "auth" | "public";
   username?: string;
+  image?: string;
   challenges: ChallengeSummary[];
 }
 
-export default function BrowsePage({ mode, username, challenges }: BrowsePageProps) {
+export default function BrowsePage({ mode, username, image, challenges }: BrowsePageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -54,7 +55,7 @@ export default function BrowsePage({ mode, username, challenges }: BrowsePagePro
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader mode={mode} username={mode === "auth" ? username : undefined} />
+      <AppHeader mode={mode} username={mode === "auth" ? username : undefined} image={mode === "auth" ? image : undefined} />
 
       <main className="mx-auto w-full max-w-[960px] flex-1 px-6 py-10">
         <div className="mb-6 flex items-center justify-between border-b border-border pb-4">

@@ -30,15 +30,16 @@ interface TicketDetailProps {
   challenge: ChallengeDetail;
   mode: "auth" | "public";
   username?: string;
+  image?: string;
 }
 
-export default function TicketDetail({ challenge, mode, username }: TicketDetailProps) {
+export default function TicketDetail({ challenge, mode, username, image }: TicketDetailProps) {
   const backHref = mode === "auth" ? "/app/challenges" : "/challenges";
   const { persona } = challenge;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader mode={mode} username={username} />
+      <AppHeader mode={mode} username={username} image={image} />
 
       <main className="mx-auto w-full max-w-[800px] flex-1 px-6 py-10">
         <Link
