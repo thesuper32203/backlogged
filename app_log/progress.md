@@ -429,3 +429,7 @@
 ## 2026-06-04 — Admin: publish all drafts button
 - Files changed: frontend/app/admin/challenges/actions.ts, frontend/app/admin/challenges/PublishAllDraftsButton.tsx, frontend/app/admin/challenges/page.tsx
 - Added publishAllDrafts server action + confirm button in admin challenges table header that flips all status=draft challenges to published in one update.
+
+## 2026-06-04 — Dashboard: admin-only draft review link
+- Files changed: frontend/app/app/dashboard/page.tsx
+- Added getAdminUser() check; admins see a "Review draft challenges" link to /admin/challenges?status=draft under the greeting.
