@@ -251,7 +251,7 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
         left: p.x,
         top: p.y,
         transform: "translate(-50%,-50%)",
-        zIndex: 20,
+        zIndex: hovered ? 40 : 20,
       }}
     >
       <motion.div
@@ -261,10 +261,11 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
       >
         <motion.div
           style={{ willChange: "transform" }}
-          animate={hovered ? { y: 0, x: 0 } : { y: ky, x: kx }}
+          animate={hovered ? { y: 0, x: 0, scale: 1.08 } : { y: ky, x: kx, scale: 1 }}
           transition={{
-            y: { duration: dur,       repeat: Infinity, ease: "easeInOut" },
-            x: { duration: dur * 1.4, repeat: Infinity, ease: "easeInOut" },
+            y:     { duration: dur,       repeat: hovered ? 0 : Infinity, ease: "easeInOut" },
+            x:     { duration: dur * 1.4, repeat: hovered ? 0 : Infinity, ease: "easeInOut" },
+            scale: { duration: 0.2, ease: "easeOut" },
           }}
         >
           <div
