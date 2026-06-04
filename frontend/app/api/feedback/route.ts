@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   }
 
   const db = createAdminClient();
-  const { error } = await db.from("app_feedback").insert({
+  const { error } = await (db as any).from("app_feedback").insert({
     user_id: user?.id ?? null,
     rating,
     comment: text ?? "",
