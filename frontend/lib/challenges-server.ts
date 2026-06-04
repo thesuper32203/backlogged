@@ -14,7 +14,7 @@ import {
 // Supabase client never leaks into a client bundle.
 
 export const SUMMARY_COLUMNS =
-  "id, title, description, difficulty, language, persona_name, persona_level, persona_channel, persona_message, created_at, challenge_domains(domains(name, slug))";
+  "id, title, description, difficulty, language, persona_name, persona_level, persona_channel, persona_message, created_at, challenge_domains(domains(name, slug)), challenge_type_assignments(challenge_types(name, slug))";
 
 export const DETAIL_COLUMNS =
   "id, title, description, expected_behavior, acceptance_criteria, constraints, difficulty, language, file_name, broken_code, persona_name, persona_level, persona_channel, persona_message";
@@ -32,6 +32,7 @@ type SummaryRow = {
   persona_message: string;
   created_at?: string;
   challenge_domains?: { domains: { name: string; slug: string } | null }[] | null;
+  challenge_type_assignments?: { challenge_types: { name: string; slug: string } | null }[] | null;
 };
 
 type DetailRow = {
@@ -66,6 +67,12 @@ function mapDomains(row: SummaryRow): TaxonomyRef[] {
     .filter((d): d is { name: string; slug: string } => d !== null);
 }
 
+function mapTypes(row: SummaryRow): TaxonomyRef[] {
+  return (row.challenge_type_assignments ?? [])
+    .map((ct) => ct.challenge_types)
+    .filter((t): t is { name: string; slug: string } => t !== null);
+}
+
 export function mapSummary(
   row: SummaryRow,
   completed: boolean,
@@ -84,6 +91,7 @@ export function mapSummary(
     completedCount,
     completionPct: totalAccounts > 0 ? completedCount / totalAccounts : 0,
     domains: mapDomains(row),
+    types: mapTypes(row),
   };
 }
 
