@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { signOut } from "@/app/actions/auth";
+import FeedbackModal from "@/components/dashboard/FeedbackModal";
 
 interface AppHeaderProps {
   mode: "auth" | "public";
@@ -25,6 +26,7 @@ function Avatar({ username, image }: { username: string; image?: string }) {
 
 export default function AppHeader({ mode, username, image }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function AppHeader({ mode, username, image }: AppHeaderProps) {
   }, [menuOpen]);
 
   return (
+    <>
     <header className="border-b border-border bg-nav">
       <div className="mx-auto flex max-w-[960px] items-center justify-between px-6 py-3">
         <Link
@@ -69,6 +72,12 @@ export default function AppHeader({ mode, username, image }: AppHeaderProps) {
                 >
                   Settings
                 </Link>
+                <button
+                  onClick={() => { setMenuOpen(false); setFeedbackOpen(true); }}
+                  className="block w-full px-4 py-2 text-left font-mono text-xs text-foreground hover:bg-muted transition-colors"
+                >
+                  Feedback
+                </button>
                 <form action={signOut}>
                   <button
                     type="submit"
@@ -98,5 +107,7 @@ export default function AppHeader({ mode, username, image }: AppHeaderProps) {
         )}
       </div>
     </header>
+    {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
+    </>
   );
 }

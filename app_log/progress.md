@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-04 — Feedback modal via profile dropdown
+- Files changed: `components/dashboard/AppHeader.tsx`, `components/dashboard/FeedbackModal.tsx` (new), `app/api/feedback/route.ts` (new), Supabase migration `create_app_feedback`
+- Added "Feedback" item to the profile dropdown. Clicking it closes the menu and slides up a bottom-sheet modal with a 5-star rating and a text field. On submit, POSTs to `/api/feedback` which inserts into `public.app_feedback` (user_id, rating, comment). Shows a thank-you state then auto-closes. Backdrop click also dismisses.
+
 ## 2026-06-04 — User dashboard with SectorOrbit progress + Challenge of the Day
 - Files changed: `app/app/dashboard/page.tsx` (new), `app/app/dashboard/DashboardClient.tsx` (new), `components/dashboard/ChallengeOfDay.tsx` (new), `components/dashboard/DomainChallengeList.tsx` (new), `lib/challenges-server.ts`, `components/landing/SectorOrbit.tsx`, `components/dashboard/AppHeader.tsx`, `components/auth/GoogleButton.tsx`, `components/auth/GitHubButton.tsx`, `components/landing/LandingNav.tsx`, `app/page.tsx`
 - Created `/app/dashboard` as the authenticated home page. Signed-in users are redirected there from `/` and after OAuth login. The page shows a greeting, a SectorOrbit visualization with per-user domain completion percentages drawn from the user's `reviews` table, and a Challenge of the Day card (deterministic daily pick via `dayOfYear % count`). Clicking a sector card shows a filtered challenge list inline without navigating away. All auth callback URLs updated from `/app/challenges` to `/app/dashboard`.
