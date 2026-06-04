@@ -36,7 +36,7 @@ function LanguageIcon({ language }: { language: string }) {
         alt={language}
         width={24}
         height={24}
-        className="rounded object-contain"
+        className="python-logo rounded object-contain"
       />
     );
   }
