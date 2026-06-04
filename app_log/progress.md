@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-04 — SectorOrbit moved to hero, demo editor removed
+- Files changed: `frontend/components/landing/HeroSection.tsx`, `frontend/app/page.tsx`
+- Replaced the interactive CodeMirror demo editor in the hero right column with the SectorOrbit animation. Grid ratio changed from equal `lg:grid-cols-2` to `lg:grid-cols-[5fr_7fr]` (wider right column) to match NeetCode-style layout. Removed standalone SectorOrbitSection from page.tsx. HeroSection simplified to a server-friendly client component — no state, no CodeMirror deps.
+
 ## 2026-06-03 — Piston migrated to Google Cloud VM
 - Files changed: `frontend/.env.local`, `memory/reference_piston_grading.md`
 - Moved Piston from Fly.io to GCE e2-micro (us-east1, 35.185.75.67). Railway had insufficient disk for Python runtime; Oracle Cloud had no free-tier capacity. GCP always-free e2-micro has 30GB disk — plenty for Python 3.10.0 + Node 18.15.0. Updated PISTON_URL in Vercel and local env.
@@ -389,6 +393,6 @@
 - Files changed: frontend/components/landing/SampleTicketSection.tsx, frontend/components/landing/HeroSection.tsx, frontend/app/api/demo/run/route.ts
 - Replaced static TicketCard in SampleTicketSection with a live CodeMirror editor running the average() Python demo via /api/demo/run. Hero section also has an inline editor. New public API route /api/demo/run runs the hardcoded challenge against Piston with IP-based rate limiting (no auth required).
 
-## 2026-06-04 � SectorOrbit component
+## 2026-06-04 � SectorOrbit component
 - Files changed: frontend/components/landing/SectorOrbit.tsx (new), frontend/components/landing/SectorOrbitSection.tsx (new), frontend/app/page.tsx, frontend/package.json
 - Implemented design_handoff_sector_graph spec as native TSX component: 12 sector cards at varied polar positions around a pulsing center node, framer-motion spring entrance + float animation, CSS keyframes for particle rings, concentric ring SVG + dotted radial guides. Installed framer-motion@12.40.0. Used dynamic(ssr:false) in a 'use client' wrapper to avoid SSR floating-point hydration mismatches. Fonts mapped to existing Geist/Geist_Mono CSS vars. Slotted in as SectorOrbitSection between AudienceSection and FinalCTASection.
