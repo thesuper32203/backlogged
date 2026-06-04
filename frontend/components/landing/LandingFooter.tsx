@@ -28,9 +28,6 @@ export default function LandingFooter() {
               >
                 Product
               </span>
-              <a href="/challenges" className="text-sm transition-opacity hover:opacity-60">
-                Browse challenges
-              </a>
               <a href="#how-it-works" className="text-sm transition-opacity hover:opacity-60">
                 How it works
               </a>
