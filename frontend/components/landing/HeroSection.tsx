@@ -1,63 +1,17 @@
 "use client";
 
-import { useState, useCallback } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import CodeMirror from "@uiw/react-codemirror";
-import { oneDark } from "@codemirror/theme-one-dark";
-import { python } from "@codemirror/lang-python";
-import { EditorView } from "@codemirror/view";
-import { Loader2 } from "lucide-react";
 
-const BROKEN_CODE = `def average(nums):
-    return sum(nums) / len(nums)`;
-
-const EXTENSIONS = [EditorView.lineWrapping, python()];
-
-interface TestResult {
-  name: string;
-  passed: boolean;
-  got?: string;
-  error?: string;
-}
-
-type RunState = "idle" | "running" | "done";
+const SectorOrbit = dynamic(() => import("./SectorOrbit"), { ssr: false });
 
 export default function HeroSection() {
-  const [code, setCode] = useState(BROKEN_CODE);
-  const [runState, setRunState] = useState<RunState>("idle");
-  const [results, setResults] = useState<TestResult[]>([]);
-  const [allPassed, setAllPassed] = useState(false);
-  const [runError, setRunError] = useState<string | undefined>();
-
-  const onRun = useCallback(async () => {
-    if (runState === "running") return;
-    setRunState("running");
-    setRunError(undefined);
-    try {
-      const res = await fetch("/api/demo/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const data = await res.json();
-      setResults(data.testResults ?? []);
-      setAllPassed(data.allPassed ?? false);
-      setRunError(data.error);
-    } catch {
-      setRunError("network error");
-      setResults([]);
-      setAllPassed(false);
-    } finally {
-      setRunState("done");
-    }
-  }, [code, runState]);
-
   return (
     <section className="flex min-h-[calc(100svh-3.5rem)] items-center px-4 py-20 sm:px-6">
       <div className="mx-auto w-full max-w-6xl">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[5fr_7fr]">
 
           {/* Left: headline + CTA */}
           <div>
@@ -92,112 +46,9 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right: interactive editor */}
-          <div
-            className="hidden lg:flex flex-col overflow-hidden"
-            style={{
-              background: "oklch(0.08 0 0)",
-              border: "1px solid oklch(0.26 0.005 265)",
-            }}
-          >
-            {/* File label + run button */}
-            <div
-              className="flex items-center justify-between px-4 py-2.5"
-              style={{ borderBottom: "1px solid oklch(0.26 0.005 265)" }}
-            >
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs" style={{ color: "oklch(0.55 0 0)" }}>
-                  utils.py
-                </span>
-                <span
-                  className="font-mono text-xs px-1.5 py-0.5"
-                  style={{
-                    background: "oklch(0.20 0.04 145 / 0.5)",
-                    color: "oklch(0.70 0.18 145)",
-                  }}
-                >
-                  live demo
-                </span>
-              </div>
-              <button
-                onClick={onRun}
-                disabled={runState === "running"}
-                className="inline-flex items-center gap-1.5 px-3 py-1 font-mono text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
-                style={{
-                  background: "oklch(0.65 0.20 50)",
-                  color: "oklch(0.98 0 0)",
-                }}
-              >
-                {runState === "running" ? (
-                  <Loader2 size={11} className="animate-spin" />
-                ) : (
-                  <span>▶</span>
-                )}
-                Run
-              </button>
-            </div>
-
-            {/* Editor */}
-            <div style={{ maxHeight: "160px", overflow: "hidden" }}>
-              <CodeMirror
-                value={code}
-                theme={oneDark}
-                extensions={EXTENSIONS}
-                onChange={setCode}
-                style={{ fontSize: "13px" }}
-                basicSetup={{
-                  lineNumbers: true,
-                  foldGutter: false,
-                  highlightActiveLine: true,
-                  autocompletion: false,
-                }}
-              />
-            </div>
-
-            {/* Test results */}
-            <div
-              className="px-4 py-3 font-mono text-xs"
-              style={{ borderTop: "1px solid oklch(0.26 0.005 265)", minHeight: "88px" }}
-            >
-              {runState === "idle" && (
-                <p style={{ color: "oklch(0.42 0 0)" }}>
-                  Fix the bug above, then hit Run ▶
-                </p>
-              )}
-
-              {runState === "running" && (
-                <p style={{ color: "oklch(0.55 0 0)" }} className="flex items-center gap-2">
-                  <Loader2 size={11} className="animate-spin" />
-                  running tests…
-                </p>
-              )}
-
-              {runState === "done" && (
-                <>
-                  <div className="flex items-center justify-between mb-2" style={{ color: "oklch(0.48 0 0)" }}>
-                    <span>test results</span>
-                    {results.length > 0 && (
-                      <span style={{ color: allPassed ? "oklch(0.70 0.18 145)" : "oklch(0.72 0.16 25)" }}>
-                        {results.filter((r) => r.passed).length} / {results.length} passed
-                      </span>
-                    )}
-                  </div>
-                  {runError && results.length === 0 && (
-                    <div style={{ color: "oklch(0.72 0.16 25)" }}>✗ {runError}</div>
-                  )}
-                  {results.map((t) => (
-                    <div
-                      key={t.name}
-                      style={{ color: t.passed ? "oklch(0.64 0.16 145)" : "oklch(0.72 0.16 25)" }}
-                    >
-                      {t.passed ? "✓" : "✗"} {t.name}
-                      {!t.passed && t.error ? ` — ${t.error}` : ""}
-                      {!t.passed && !t.error && t.got !== undefined ? ` — got ${t.got}` : ""}
-                    </div>
-                  ))}
-                </>
-              )}
-            </div>
+          {/* Right: sector orbit animation */}
+          <div className="hidden lg:block" style={{ minHeight: 560 }}>
+            <SectorOrbit />
           </div>
 
         </div>
