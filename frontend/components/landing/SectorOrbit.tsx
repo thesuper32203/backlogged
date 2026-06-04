@@ -283,7 +283,7 @@ function SectorCard({
           }}
         >
           <div
-            onMouseEnter={() => isClickable && setHovered(true)}
+            onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onClick={() => {
               if (!hasData || !sector.slug) return;
@@ -294,17 +294,19 @@ function SectorCard({
               width: 112,
               borderRadius: 16,
               padding: "10px 12px",
-              background: "rgba(24,25,28,.78)",
-              border: `1px solid ${hovered ? "rgba(224,138,79,.55)" : "rgba(255,255,255,.10)"}`,
+              background: hovered && !hasData ? "rgba(30,31,35,.88)" : "rgba(24,25,28,.78)",
+              border: `1px solid ${hovered ? (hasData ? "rgba(224,138,79,.55)" : "rgba(255,255,255,.28)") : "rgba(255,255,255,.10)"}`,
               outline: "1px solid rgba(255,255,255,.04)",
               display: "flex",
               flexDirection: "column",
               gap: 8,
               cursor: isClickable ? "pointer" : "default",
               boxShadow: hovered
-                ? "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px 4px rgba(224,138,79,.28)"
+                ? hasData
+                  ? "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px 4px rgba(224,138,79,.28)"
+                  : "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 14px 3px rgba(255,255,255,.08)"
                 : "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)",
-              transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+              transition: "border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease",
             }}
           >
             {/* header row: monogram + metric */}
@@ -328,7 +330,7 @@ function SectorCard({
               >
                 {sector.mono}
               </div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 2, color: t.fg, fontWeight: 700 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 2, color: hasData ? t.fg : "#5A5854", fontWeight: 700 }}>
                 <span style={{ fontSize: 18, letterSpacing: "-.01em" }}>{effectivePct}</span>
                 <span style={{ fontSize: 10.5, fontWeight: 600, opacity: 0.85 }}>%</span>
               </div>
@@ -375,7 +377,7 @@ function SectorCard({
                 initial={{ width: 0 }}
                 animate={{ width: `${effectivePct}%` }}
                 transition={{ delay: delay + 0.25, duration: 0.9, ease: "easeOut" }}
-                style={{ height: "100%", borderRadius: 5, background: t.fg, opacity: 0.85, width: `${effectivePct}%` }}
+                style={{ height: "100%", borderRadius: 5, background: hasData ? t.fg : "#3A3835", opacity: 0.85, width: `${effectivePct}%` }}
               />
             </div>
           </div>
