@@ -33,7 +33,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
           </Link>
           {isAuthenticated ? (
             <Link
-              href="/app/challenges"
+              href="/app/dashboard"
               className={cn(buttonVariants({ size: "sm" }))}
             >
               Open dashboard
@@ -70,7 +70,7 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
           </Link>
           {isAuthenticated ? (
             <Link
-              href="/app/challenges"
+              href="/app/dashboard"
               className="py-2 text-sm text-foreground"
               onClick={() => setMobileOpen(false)}
             >

@@ -232,11 +232,23 @@ function CenterCard() {
 }
 
 /* ── Sector card ────────────────────────────────────────────────── */
-function SectorCard({ sector, index }: { sector: Sector; index: number }) {
+function SectorCard({
+  sector,
+  index,
+  domainPct,
+  onSectorClick,
+}: {
+  sector: Sector;
+  index: number;
+  domainPct?: number;
+  onSectorClick?: (slug: string) => void;
+}) {
   const [hovered, setHovered] = useState(false);
   const router = useRouter();
   const p = pos(sector.angle, sector.r);
-  const t = TONE[sector.tone];
+  const effectivePct = domainPct !== undefined ? domainPct : sector.pct;
+  const effectiveTone: Tone = domainPct !== undefined ? (domainPct >= 70 ? "green" : "orange") : sector.tone;
+  const t = TONE[effectiveTone];
   const dur   = 4 + ((index * 1.37) % 4);
   const drift = 3 + ((index * 0.9) % 3);
   const delay = 0.5 + index * 0.12;
@@ -271,7 +283,11 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
           <div
             onMouseEnter={() => isClickable && setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            onClick={() => sector.slug && router.push(`/challenges?domain=${sector.slug}`)}
+            onClick={() => {
+              if (!sector.slug) return;
+              if (onSectorClick) onSectorClick(sector.slug);
+              else router.push(`/challenges?domain=${sector.slug}`);
+            }}
             style={{
               width: 112,
               borderRadius: 16,
@@ -311,7 +327,7 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
                 {sector.mono}
               </div>
               <div style={{ display: "flex", alignItems: "baseline", gap: 2, color: t.fg, fontWeight: 700 }}>
-                <span style={{ fontSize: 18, letterSpacing: "-.01em" }}>{sector.pct}</span>
+                <span style={{ fontSize: 18, letterSpacing: "-.01em" }}>{effectivePct}</span>
                 <span style={{ fontSize: 10.5, fontWeight: 600, opacity: 0.85 }}>%</span>
               </div>
             </div>
@@ -355,9 +371,9 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
             >
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: `${sector.pct}%` }}
+                animate={{ width: `${effectivePct}%` }}
                 transition={{ delay: delay + 0.25, duration: 0.9, ease: "easeOut" }}
-                style={{ height: "100%", borderRadius: 5, background: t.fg, opacity: 0.85 }}
+                style={{ height: "100%", borderRadius: 5, background: t.fg, opacity: 0.85, width: `${effectivePct}%` }}
               />
             </div>
           </div>
@@ -370,7 +386,12 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
 }
 
 /* ── Root export ────────────────────────────────────────────────── */
-export default function SectorOrbit() {
+interface SectorOrbitProps {
+  domainStats?: Record<string, number>;
+  onSectorClick?: (slug: string) => void;
+}
+
+export default function SectorOrbit({ domainStats, onSectorClick }: SectorOrbitProps = {}) {
   const [scale, setScale] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -429,7 +450,13 @@ export default function SectorOrbit() {
           <RadialField />
           <Particles />
           {SECTORS.map((s, i) => (
-            <SectorCard key={s.name} sector={s} index={i} />
+            <SectorCard
+              key={s.name}
+              sector={s}
+              index={i}
+              domainPct={s.slug && domainStats ? domainStats[s.slug] : undefined}
+              onSectorClick={onSectorClick}
+            />
           ))}
           <CenterCard />
         </div>

@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-04 — User dashboard with SectorOrbit progress + Challenge of the Day
+- Files changed: `app/app/dashboard/page.tsx` (new), `app/app/dashboard/DashboardClient.tsx` (new), `components/dashboard/ChallengeOfDay.tsx` (new), `components/dashboard/DomainChallengeList.tsx` (new), `lib/challenges-server.ts`, `components/landing/SectorOrbit.tsx`, `components/dashboard/AppHeader.tsx`, `components/auth/GoogleButton.tsx`, `components/auth/GitHubButton.tsx`, `components/landing/LandingNav.tsx`, `app/page.tsx`
+- Created `/app/dashboard` as the authenticated home page. Signed-in users are redirected there from `/` and after OAuth login. The page shows a greeting, a SectorOrbit visualization with per-user domain completion percentages drawn from the user's `reviews` table, and a Challenge of the Day card (deterministic daily pick via `dayOfYear % count`). Clicking a sector card shows a filtered challenge list inline without navigating away. All auth callback URLs updated from `/app/challenges` to `/app/dashboard`.
+
 ## 2026-06-04 — SectorOrbit moved to hero, demo editor removed
 - Files changed: `frontend/components/landing/HeroSection.tsx`, `frontend/app/page.tsx`
 - Replaced the interactive CodeMirror demo editor in the hero right column with the SectorOrbit animation. Grid ratio changed from equal `lg:grid-cols-2` to `lg:grid-cols-[5fr_7fr]` (wider right column) to match NeetCode-style layout. Removed standalone SectorOrbitSection from page.tsx. HeroSection simplified to a server-friendly client component — no state, no CodeMirror deps.
@@ -396,3 +400,7 @@
 ## 2026-06-04 � SectorOrbit component
 - Files changed: frontend/components/landing/SectorOrbit.tsx (new), frontend/components/landing/SectorOrbitSection.tsx (new), frontend/app/page.tsx, frontend/package.json
 - Implemented design_handoff_sector_graph spec as native TSX component: 12 sector cards at varied polar positions around a pulsing center node, framer-motion spring entrance + float animation, CSS keyframes for particle rings, concentric ring SVG + dotted radial guides. Installed framer-motion@12.40.0. Used dynamic(ssr:false) in a 'use client' wrapper to avoid SSR floating-point hydration mismatches. Fonts mapped to existing Geist/Geist_Mono CSS vars. Slotted in as SectorOrbitSection between AudienceSection and FinalCTASection.
+
+## 2026-06-04 — Sector orbit cards clickable with hover state
+- Files changed: frontend/components/landing/SectorOrbit.tsx
+- Added `slug?` field to Sector interface; mapped 6 sectors (fintech, ai-ml, frontend, backend, full-stack, logistics) to their domain slugs. Clicking navigates to /challenges?domain=<slug>. Hovering a linked card freezes its float animation (y/x → 0) and applies an orange glow border. Non-linked sectors (Big Tech, Healthcare, Transportation, Gov, Automotive, E-commerce) remain visually inert.
