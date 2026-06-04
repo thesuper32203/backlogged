@@ -425,3 +425,7 @@
 ## 2026-06-04 — Challenge table layout redesign
 - Files changed: frontend/lib/challenges.ts, frontend/lib/challenges-server.ts, frontend/components/shared/ChallengeRow.tsx, frontend/components/dashboard/BrowsePage.tsx
 - Added  to ChallengeSummary; extended SUMMARY_COLUMNS to join challenge_type_assignments; redesigned ChallengeRow as a <tr> with Topic/Discipline/Language/Difficulty columns; BrowsePage now renders a bordered table with column headers
+
+## 2026-06-04 — Admin: publish all drafts button
+- Files changed: frontend/app/admin/challenges/actions.ts, frontend/app/admin/challenges/PublishAllDraftsButton.tsx, frontend/app/admin/challenges/page.tsx
+- Added publishAllDrafts server action + confirm button in admin challenges table header that flips all status=draft challenges to published in one update.
