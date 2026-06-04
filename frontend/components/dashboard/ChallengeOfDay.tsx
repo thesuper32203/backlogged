@@ -94,19 +94,6 @@ export default function ChallengeOfDay({ challenge }: { challenge: ChallengeSumm
         )}
       </div>
 
-      {/* Excerpt */}
-      <p
-        style={{
-          margin: 0,
-          fontSize: 12.5,
-          lineHeight: 1.55,
-          color: "#A09E98",
-          flex: 1,
-        }}
-      >
-        {challenge.excerpt}
-      </p>
-
       {/* Persona context */}
       <div
         style={{

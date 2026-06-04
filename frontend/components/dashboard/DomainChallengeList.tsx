@@ -65,17 +65,6 @@ function ChallengeCard({ challenge }: { challenge: ChallengeSummary }) {
         </span>
       </div>
 
-      <p
-        style={{
-          margin: 0,
-          fontSize: 11.5,
-          lineHeight: 1.5,
-          color: "#8E8C84",
-        }}
-      >
-        {challenge.excerpt}
-      </p>
-
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <span
           style={{
