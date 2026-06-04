@@ -178,15 +178,31 @@ export default function BrowsePage({
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
-            {visible.map((challenge) => (
-              <ChallengeRow
-                key={challenge.id}
-                challenge={challenge}
-                href={cardHref(challenge.id)}
-                showCompleted={mode === "auth"}
-              />
-            ))}
+          <div className="overflow-hidden rounded-lg border border-border">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-border bg-card/40">
+                  {["Title", "Topic", "Discipline", "Languages", "Difficulty"].map((col) => (
+                    <th
+                      key={col}
+                      className="px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {visible.map((challenge) => (
+                  <ChallengeRow
+                    key={challenge.id}
+                    challenge={challenge}
+                    href={cardHref(challenge.id)}
+                    showCompleted={mode === "auth"}
+                  />
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
 

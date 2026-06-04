@@ -58,6 +58,7 @@ export interface ChallengeSummary {
   /** completedCount / total registered accounts, 0..1. */
   completionPct: number;
   domains: TaxonomyRef[];
+  types: TaxonomyRef[];
 }
 
 /** Everything the coding workspace needs. Excludes solution_code + test_cases (hidden). */

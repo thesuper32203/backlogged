@@ -404,3 +404,7 @@
 ## 2026-06-04 — Sector orbit cards clickable with hover state
 - Files changed: frontend/components/landing/SectorOrbit.tsx
 - Added `slug?` field to Sector interface; mapped 6 sectors (fintech, ai-ml, frontend, backend, full-stack, logistics) to their domain slugs. Clicking navigates to /challenges?domain=<slug>. Hovering a linked card freezes its float animation (y/x → 0) and applies an orange glow border. Non-linked sectors (Big Tech, Healthcare, Transportation, Gov, Automotive, E-commerce) remain visually inert.
+
+## 2026-06-04 — Challenge table layout redesign
+- Files changed: frontend/lib/challenges.ts, frontend/lib/challenges-server.ts, frontend/components/shared/ChallengeRow.tsx, frontend/components/dashboard/BrowsePage.tsx
+- Added  to ChallengeSummary; extended SUMMARY_COLUMNS to join challenge_type_assignments; redesigned ChallengeRow as a <tr> with Topic/Discipline/Language/Difficulty columns; BrowsePage now renders a bordered table with column headers

@@ -1,7 +1,9 @@
-import Link from "next/link";
-import { CheckCircle2, Circle } from "lucide-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ChallengeSummary } from "@/lib/challenges";
+import type { ChallengeSummary, Difficulty } from "@/lib/challenges";
 
 interface ChallengeRowProps {
   challenge: ChallengeSummary;
@@ -9,47 +11,91 @@ interface ChallengeRowProps {
   showCompleted?: boolean;
 }
 
+const DIFF_STYLE: Record<Difficulty, string> = {
+  easy: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
+  medium: "text-orange-400 border-orange-500/40 bg-orange-500/10",
+  hard: "text-red-400 border-red-500/40 bg-red-500/10",
+};
+
+const LANG_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
+  python: { label: "PY", color: "#4584b6", bg: "#ffde57" },
+  javascript: { label: "JS", color: "#000000", bg: "#f7df1e" },
+  typescript: { label: "TS", color: "#ffffff", bg: "#3178c6" },
+};
+
+function LanguageIcon({ language }: { language: string }) {
+  const cfg = LANG_CONFIG[language] ?? {
+    label: language.slice(0, 2).toUpperCase(),
+    color: "#fff",
+    bg: "#555",
+  };
+  return (
+    <span
+      className="inline-flex h-6 w-6 items-center justify-center rounded text-[10px] font-bold leading-none"
+      style={{ color: cfg.color, backgroundColor: cfg.bg }}
+    >
+      {cfg.label}
+    </span>
+  );
+}
+
+function TaxonomyBadge({ name }: { name: string }) {
+  return (
+    <span className="inline-block rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400">
+      {name}
+    </span>
+  );
+}
+
 export default function ChallengeRow({ challenge, href, showCompleted = false }: ChallengeRowProps) {
+  const router = useRouter();
   const completed = showCompleted && challenge.completed;
-  const pct = `${(challenge.completionPct * 100).toFixed(1)}%`;
 
   return (
-    <Link
-      href={href}
-      className={cn(
-        "flex items-center justify-between gap-4 rounded-lg border px-4 py-3.5 transition-colors",
-        completed
-          ? "border-emerald-500/60 bg-emerald-500/[0.06] shadow-[0_0_14px_-3px_rgba(16,185,129,0.55)] hover:bg-emerald-500/10"
-          : "border-border bg-card hover:border-foreground/30"
-      )}
+    <tr
+      onClick={() => router.push(href)}
+      className="cursor-pointer transition-colors hover:bg-card/60"
     >
-      <span className="flex min-w-0 items-center gap-3">
-        {completed ? (
-          <CheckCircle2 size={16} className="shrink-0 text-emerald-500" />
-        ) : (
-          <Circle size={16} className="shrink-0 text-muted-foreground/40" />
-        )}
-        <span
-          className={cn(
-            "truncate font-sans text-sm font-medium",
-            completed ? "text-emerald-300" : "text-foreground"
+      <td className="px-4 py-3.5">
+        <span className="flex items-center gap-2.5">
+          {showCompleted && (
+            completed ? (
+              <CheckCircle2 size={14} className="shrink-0 text-emerald-500" />
+            ) : (
+              <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-muted-foreground/30" />
+            )
           )}
-        >
-          {challenge.title}
+          <span className={cn("font-sans text-sm font-medium", completed ? "text-emerald-300" : "text-foreground")}>
+            {challenge.title}
+          </span>
         </span>
-      </span>
+      </td>
 
-      <span className="flex shrink-0 items-center gap-3">
-        <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] lowercase text-muted-foreground">
-          {challenge.language}
+      <td className="px-4 py-3.5">
+        <div className="flex flex-wrap gap-1">
+          {challenge.types.length > 0
+            ? challenge.types.map((t) => <TaxonomyBadge key={t.slug} name={t.name} />)
+            : <span className="text-muted-foreground/40 font-mono text-[10px]">—</span>}
+        </div>
+      </td>
+
+      <td className="px-4 py-3.5">
+        <div className="flex flex-wrap gap-1">
+          {challenge.domains.length > 0
+            ? challenge.domains.map((d) => <TaxonomyBadge key={d.slug} name={d.name} />)
+            : <span className="text-muted-foreground/40 font-mono text-[10px]">—</span>}
+        </div>
+      </td>
+
+      <td className="px-4 py-3.5">
+        <LanguageIcon language={challenge.language} />
+      </td>
+
+      <td className="px-4 py-3.5">
+        <span className={cn("inline-block rounded border px-2 py-0.5 font-mono text-[10px] capitalize", DIFF_STYLE[challenge.difficulty])}>
+          {challenge.difficulty}
         </span>
-        <span
-          className="font-mono text-xs tabular-nums text-muted-foreground"
-          title={`${challenge.completedCount} solved`}
-        >
-          {pct}
-        </span>
-      </span>
-    </Link>
+      </td>
+    </tr>
   );
 }
