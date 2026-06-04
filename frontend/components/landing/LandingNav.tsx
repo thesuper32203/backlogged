@@ -31,12 +31,19 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
           >
             Browse challenges
           </Link>
-          {isAuthenticated && (
+          {isAuthenticated ? (
             <Link
               href="/app/challenges"
               className={cn(buttonVariants({ size: "sm" }))}
             >
               Open dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              Sign in
             </Link>
           )}
         </div>
@@ -61,13 +68,21 @@ export default function LandingNav({ isAuthenticated = false }: LandingNavProps)
           >
             Browse challenges
           </Link>
-          {isAuthenticated && (
+          {isAuthenticated ? (
             <Link
               href="/app/challenges"
               className="py-2 text-sm text-foreground"
               onClick={() => setMobileOpen(false)}
             >
               Open dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="py-2 text-sm text-foreground"
+              onClick={() => setMobileOpen(false)}
+            >
+              Sign in
             </Link>
           )}
         </div>
