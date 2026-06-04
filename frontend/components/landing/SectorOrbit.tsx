@@ -335,11 +335,11 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
                   fontSize: 8,
                   letterSpacing: ".15em",
                   textTransform: "uppercase",
-                  color: "#8E8C84",
+                  color: isClickable ? "#8E8C84" : "#5A5854",
                   marginTop: 3,
                 }}
               >
-                DEMAND
+                {isClickable ? "DEMAND" : "COMING SOON"}
               </div>
             </div>
 
