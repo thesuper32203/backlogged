@@ -87,20 +87,17 @@ function ChallengeCard({ challenge }: { challenge: ChallengeSummary }) {
         >
           {challenge.language}
         </span>
-        {challenge.completed && (
-          <span
-            style={{
-              fontFamily: "var(--font-geist-mono), monospace",
-              fontSize: 9,
-              letterSpacing: ".1em",
-              textTransform: "uppercase",
-              color: "#4FB389",
-              fontWeight: 700,
-            }}
-          >
-            ✓ completed
-          </span>
-        )}
+        <span
+          style={{
+            fontFamily: "var(--font-geist-mono), monospace",
+            fontSize: 9.5,
+            letterSpacing: ".06em",
+            color: challenge.completed ? "#4FB389" : "#5A5854",
+            fontWeight: challenge.completed ? 700 : 400,
+          }}
+        >
+          {Math.round(challenge.completionPct * 100)}% completed
+        </span>
       </div>
     </div>
   );
