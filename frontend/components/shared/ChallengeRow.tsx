@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,14 +18,29 @@ const DIFF_STYLE: Record<Difficulty, string> = {
   hard: "text-red-400 border-red-500/40 bg-red-500/10",
 };
 
-const LANG_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  python: { label: "PY", color: "#4584b6", bg: "#ffde57" },
+const LANG_LOGO: Record<string, string> = {
+  python: "/language_logo/python.png",
+};
+
+const LANG_BADGE: Record<string, { label: string; color: string; bg: string }> = {
   javascript: { label: "JS", color: "#000000", bg: "#f7df1e" },
   typescript: { label: "TS", color: "#ffffff", bg: "#3178c6" },
 };
 
 function LanguageIcon({ language }: { language: string }) {
-  const cfg = LANG_CONFIG[language] ?? {
+  const logo = LANG_LOGO[language];
+  if (logo) {
+    return (
+      <Image
+        src={logo}
+        alt={language}
+        width={24}
+        height={24}
+        className="rounded object-contain"
+      />
+    );
+  }
+  const badge = LANG_BADGE[language] ?? {
     label: language.slice(0, 2).toUpperCase(),
     color: "#fff",
     bg: "#555",
@@ -32,9 +48,9 @@ function LanguageIcon({ language }: { language: string }) {
   return (
     <span
       className="inline-flex h-6 w-6 items-center justify-center rounded text-[10px] font-bold leading-none"
-      style={{ color: cfg.color, backgroundColor: cfg.bg }}
+      style={{ color: badge.color, backgroundColor: badge.bg }}
     >
-      {cfg.label}
+      {badge.label}
     </span>
   );
 }
