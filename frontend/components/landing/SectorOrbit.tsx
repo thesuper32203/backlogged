@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
 /* ── Geometry ───────────────────────────────────────────────────── */
@@ -152,6 +151,7 @@ function CenterCard() {
         top: CY,
         transform: "translate(-50%,-50%)",
         zIndex: 30,
+        pointerEvents: "none",
       }}
     >
       {/* breathing glow */}
@@ -246,7 +246,6 @@ function SectorCard({
   hasData: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
-  const router = useRouter();
   const p = pos(sector.angle, sector.r);
   const effectivePct = domainPct !== undefined ? domainPct : sector.pct;
   const effectiveTone: Tone = domainPct !== undefined ? (domainPct >= 70 ? "green" : "orange") : sector.tone;
@@ -285,11 +284,6 @@ function SectorCard({
           <div
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            onClick={() => {
-              if (!hasData || !sector.slug) return;
-              if (onSectorClick) onSectorClick(sector.slug);
-              else router.push(`/challenges?domain=${sector.slug}`);
-            }}
             style={{
               width: 112,
               borderRadius: 16,
@@ -300,7 +294,7 @@ function SectorCard({
               display: "flex",
               flexDirection: "column",
               gap: 8,
-              cursor: isClickable ? "pointer" : "default",
+              cursor: "pointer",
               boxShadow: hovered
                 ? hasData
                   ? "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px 4px rgba(224,138,79,.28)"

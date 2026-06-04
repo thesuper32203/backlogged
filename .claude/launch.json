@@ -12,7 +12,8 @@
       "runtimeExecutable": "cmd",
       "runtimeArgs": ["/c", "cd frontend && npm run dev"],
       "port": 3000,
-      "autoPort": false
+      "autoPort": false,
+      "reuseExistingServer": true
     }
   ]
 }
