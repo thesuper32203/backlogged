@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-03 — Piston migrated to Google Cloud VM
+- Files changed: `frontend/.env.local`, `memory/reference_piston_grading.md`
+- Moved Piston from Fly.io to GCE e2-micro (us-east1, 35.185.75.67). Railway had insufficient disk for Python runtime; Oracle Cloud had no free-tier capacity. GCP always-free e2-micro has 30GB disk — plenty for Python 3.10.0 + Node 18.15.0. Updated PISTON_URL in Vercel and local env.
+
 ## 2026-06-03 — Piston self-hosted deployment to Railway + Vercel prod setup
 - Files changed: `piston/Dockerfile` (new), `piston/entrypoint.sh` (new)
 - Added self-hosted Piston code execution server for production deployment
@@ -380,3 +384,7 @@
 ## 2026-06-03 — Remount pure cgroup v2 for Piston on Fly
 - Files changed: piston/entrypoint.sh
 - Fly Machines boot hybrid cgroup v1+v2; Piston isolate needs pure v2 (base startup aborted "Combined cgroup v1+v2 mode is not supported", machine crash-looped). entrypoint now umounts /sys/fs/cgroup and remounts cgroup2 before handoff (root in Firecracker VM). Fallback if this fails: VPS with docker-compose privileged.
+
+## 2026-06-04 — Interactive demo editor on landing page
+- Files changed: frontend/components/landing/SampleTicketSection.tsx, frontend/components/landing/HeroSection.tsx, frontend/app/api/demo/run/route.ts
+- Replaced static TicketCard in SampleTicketSection with a live CodeMirror editor running the average() Python demo via /api/demo/run. Hero section also has an inline editor. New public API route /api/demo/run runs the hardcoded challenge against Piston with IP-based rate limiting (no auth required).

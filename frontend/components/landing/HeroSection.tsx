@@ -1,23 +1,59 @@
+"use client";
+
+import { useState, useCallback } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import CodeMirror from "@uiw/react-codemirror";
+import { oneDark } from "@codemirror/theme-one-dark";
+import { python } from "@codemirror/lang-python";
+import { EditorView } from "@codemirror/view";
+import { Loader2 } from "lucide-react";
 
-const codeLines = [
-  { type: "ctx",    text: "  async function getUser(id) {" },
-  { type: "remove", text: "-   const url = '/api/users'" },
-  { type: "add",    text: "+   const url = `/api/users/${id}`" },
-  { type: "ctx",    text: "    const res = await fetch(url)" },
-  { type: "ctx",    text: "    return res.json()" },
-  { type: "ctx",    text: "  }" },
-];
+const BROKEN_CODE = `def average(nums):
+    return sum(nums) / len(nums)`;
 
-const tests = [
-  "returns correct user by id",
-  "throws on unknown id",
-  "handles missing argument",
-];
+const EXTENSIONS = [EditorView.lineWrapping, python()];
+
+interface TestResult {
+  name: string;
+  passed: boolean;
+  got?: string;
+  error?: string;
+}
+
+type RunState = "idle" | "running" | "done";
 
 export default function HeroSection() {
+  const [code, setCode] = useState(BROKEN_CODE);
+  const [runState, setRunState] = useState<RunState>("idle");
+  const [results, setResults] = useState<TestResult[]>([]);
+  const [allPassed, setAllPassed] = useState(false);
+  const [runError, setRunError] = useState<string | undefined>();
+
+  const onRun = useCallback(async () => {
+    if (runState === "running") return;
+    setRunState("running");
+    setRunError(undefined);
+    try {
+      const res = await fetch("/api/demo/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      setResults(data.testResults ?? []);
+      setAllPassed(data.allPassed ?? false);
+      setRunError(data.error);
+    } catch {
+      setRunError("network error");
+      setResults([]);
+      setAllPassed(false);
+    } finally {
+      setRunState("done");
+    }
+  }, [code, runState]);
+
   return (
     <section className="flex min-h-[calc(100svh-3.5rem)] items-center px-4 py-20 sm:px-6">
       <div className="mx-auto w-full max-w-6xl">
@@ -56,7 +92,7 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right: code diff mockup */}
+          {/* Right: interactive editor */}
           <div
             className="hidden lg:flex flex-col overflow-hidden"
             style={{
@@ -64,75 +100,103 @@ export default function HeroSection() {
               border: "1px solid oklch(0.26 0.005 265)",
             }}
           >
-            {/* File label */}
+            {/* File label + run button */}
             <div
-              className="flex items-center gap-3 px-4 py-2.5"
+              className="flex items-center justify-between px-4 py-2.5"
               style={{ borderBottom: "1px solid oklch(0.26 0.005 265)" }}
             >
-              <span className="font-mono text-xs" style={{ color: "oklch(0.55 0 0)" }}>
-                getUser.js
-              </span>
-              <span
-                className="font-mono text-xs px-1.5 py-0.5"
-                style={{
-                  background: "oklch(0.20 0.04 145 / 0.5)",
-                  color: "oklch(0.70 0.18 145)",
-                }}
-              >
-                challenge #42
-              </span>
-            </div>
-
-            {/* Diff */}
-            <div
-              className="overflow-x-auto p-4"
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.8rem",
-                lineHeight: "1.85",
-              }}
-            >
-              {codeLines.map((line, i) => (
-                <div
-                  key={i}
-                  className="px-2"
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs" style={{ color: "oklch(0.55 0 0)" }}>
+                  utils.py
+                </span>
+                <span
+                  className="font-mono text-xs px-1.5 py-0.5"
                   style={{
-                    background:
-                      line.type === "remove"
-                        ? "oklch(0.18 0.10 25 / 0.35)"
-                        : line.type === "add"
-                        ? "oklch(0.16 0.08 145 / 0.35)"
-                        : undefined,
-                    color:
-                      line.type === "remove"
-                        ? "oklch(0.72 0.16 25)"
-                        : line.type === "add"
-                        ? "oklch(0.78 0.18 145)"
-                        : "oklch(0.48 0 0)",
+                    background: "oklch(0.20 0.04 145 / 0.5)",
+                    color: "oklch(0.70 0.18 145)",
                   }}
                 >
-                  {line.text}
-                </div>
-              ))}
+                  live demo
+                </span>
+              </div>
+              <button
+                onClick={onRun}
+                disabled={runState === "running"}
+                className="inline-flex items-center gap-1.5 px-3 py-1 font-mono text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
+                style={{
+                  background: "oklch(0.65 0.20 50)",
+                  color: "oklch(0.98 0 0)",
+                }}
+              >
+                {runState === "running" ? (
+                  <Loader2 size={11} className="animate-spin" />
+                ) : (
+                  <span>▶</span>
+                )}
+                Run
+              </button>
+            </div>
+
+            {/* Editor */}
+            <div style={{ maxHeight: "160px", overflow: "hidden" }}>
+              <CodeMirror
+                value={code}
+                theme={oneDark}
+                extensions={EXTENSIONS}
+                onChange={setCode}
+                style={{ fontSize: "13px" }}
+                basicSetup={{
+                  lineNumbers: true,
+                  foldGutter: false,
+                  highlightActiveLine: true,
+                  autocompletion: false,
+                }}
+              />
             </div>
 
             {/* Test results */}
             <div
               className="px-4 py-3 font-mono text-xs"
-              style={{ borderTop: "1px solid oklch(0.26 0.005 265)" }}
+              style={{ borderTop: "1px solid oklch(0.26 0.005 265)", minHeight: "88px" }}
             >
-              <div
-                className="flex items-center justify-between mb-2"
-                style={{ color: "oklch(0.48 0 0)" }}
-              >
-                <span>test results</span>
-                <span style={{ color: "oklch(0.70 0.18 145)" }}>3 / 3 passed</span>
-              </div>
-              {tests.map((t) => (
-                <div key={t} style={{ color: "oklch(0.64 0.16 145)" }}>
-                  ✓ {t}
-                </div>
-              ))}
+              {runState === "idle" && (
+                <p style={{ color: "oklch(0.42 0 0)" }}>
+                  Fix the bug above, then hit Run ▶
+                </p>
+              )}
+
+              {runState === "running" && (
+                <p style={{ color: "oklch(0.55 0 0)" }} className="flex items-center gap-2">
+                  <Loader2 size={11} className="animate-spin" />
+                  running tests…
+                </p>
+              )}
+
+              {runState === "done" && (
+                <>
+                  <div className="flex items-center justify-between mb-2" style={{ color: "oklch(0.48 0 0)" }}>
+                    <span>test results</span>
+                    {results.length > 0 && (
+                      <span style={{ color: allPassed ? "oklch(0.70 0.18 145)" : "oklch(0.72 0.16 25)" }}>
+                        {results.filter((r) => r.passed).length} / {results.length} passed
+                      </span>
+                    )}
+                  </div>
+                  {runError && results.length === 0 && (
+                    <div style={{ color: "oklch(0.72 0.16 25)" }}>✗ {runError}</div>
+                  )}
+                  {results.map((t) => (
+                    <div
+                      key={t.name}
+                      style={{ color: t.passed ? "oklch(0.64 0.16 145)" : "oklch(0.72 0.16 25)" }}
+                    >
+                      {t.passed ? "✓" : "✗"} {t.name}
+                      {!t.passed && t.error ? ` — ${t.error}` : ""}
+                      {!t.passed && !t.error && t.got !== undefined ? ` — got ${t.got}` : ""}
+                    </div>
+                  ))}
+                </>
+              )}
             </div>
           </div>
 
