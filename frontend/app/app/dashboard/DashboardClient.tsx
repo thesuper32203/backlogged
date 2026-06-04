@@ -6,7 +6,7 @@ import ChallengeOfDay from "@/components/dashboard/ChallengeOfDay";
 import DomainChallengeList from "@/components/dashboard/DomainChallengeList";
 import type { ChallengeSummary, TaxonomyRef } from "@/lib/challenges";
 
-const SectorOrbit = dynamic(() => import("@/components/landing/SectorOrbit"), { ssr: false });
+const SectorOrbit = dynamic(() => import("@/components/dashboard/SectorOrbit"), { ssr: false });
 
 interface DashboardClientProps {
   domainStats: Record<string, number>;

@@ -1,5 +1,11 @@
 # Progress Log
 
+## 2026-06-04 — Dashboard sector orbit made clickable + separated from landing orbit
+- Files changed: `components/dashboard/SectorOrbit.tsx` (new), `app/app/dashboard/DashboardClient.tsx`
+- The dashboard previously imported the landing `SectorOrbit`, whose `SectorCard` received an `onSectorClick` prop but never attached an `onClick` handler — so dashboard sectors did nothing when clicked. Forked a dashboard-specific copy at `components/dashboard/SectorOrbit.tsx` and wired `onClick` on the card div to call `onSectorClick(sector.slug)` when the sector has challenges (`isClickable`/`hasData`).
+- Cursor now reflects clickability (`pointer` only when the sector has challenges), and the dashboard label under each clickable sector reads `VIEW CHALLENGES` instead of the marketing `DEMAND`.
+- `DashboardClient` now imports the dashboard copy; the landing `components/landing/SectorOrbit.tsx` is unchanged and stays decorative on the home page. Clicking a sector with challenges sets `selectedSlug`, which renders `DomainChallengeList` (filtered by `c.domains.some(d => d.slug === slug)`) at the bottom of the screen — wiring that already existed but was unreachable.
+
 ## 2026-06-04 — Landing CTAs gated behind a "try it" challenge
 - Files changed: `app/api/public-run/route.ts` (new), `app/start/page.tsx` (new), `components/shared/CodingSpace.tsx`, `lib/reviews.ts`, `components/landing/HeroSection.tsx`, `components/landing/LandingNav.tsx`, `components/landing/FinalCTASection.tsx`
 - The "Get started" (hero), "Browse challenges" (nav, desktop + mobile), and "Browse challenges →" (final CTA) buttons now route to `/start` instead of `/onboarding` / `/challenges`. `/start` renders the published challenge `apply_promo_code divides by 10 instead of 100` (id `9bc42198-…`) in a new public mode of `CodingSpace`.
