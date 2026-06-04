@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
 /* ── Geometry ───────────────────────────────────────────────────── */
@@ -18,15 +19,16 @@ interface Sector {
   tone: Tone;
   angle: number;
   r: number;
+  slug?: string;
 }
 
 const SECTORS: Sector[] = [
-  { name: "Fintech",               mono: "Fi", pct: 94, tone: "green",  angle: -90,  r: 16  },
-  { name: "AI / ML",               mono: "AI", pct: 98, tone: "green",  angle: -60,  r: -26 },
-  { name: "Frontend",              mono: "FE", pct: 82, tone: "green",  angle: -30,  r: 12  },
-  { name: "Backend",               mono: "BE", pct: 76, tone: "orange", angle: 0,    r: -17 },
-  { name: "Full Stack",            mono: "FS", pct: 88, tone: "green",  angle: 30,   r: 17  },
-  { name: "Logistics",             mono: "Lo", pct: 61, tone: "orange", angle: 60,   r: -32 },
+  { name: "Fintech",               mono: "Fi", pct: 94, tone: "green",  angle: -90,  r: 16,  slug: "fintech"    },
+  { name: "AI / ML",               mono: "AI", pct: 98, tone: "green",  angle: -60,  r: -26, slug: "ai-ml"      },
+  { name: "Frontend",              mono: "FE", pct: 82, tone: "green",  angle: -30,  r: 12,  slug: "frontend"   },
+  { name: "Backend",               mono: "BE", pct: 76, tone: "orange", angle: 0,    r: -17, slug: "backend"    },
+  { name: "Full Stack",            mono: "FS", pct: 88, tone: "green",  angle: 30,   r: 17,  slug: "full-stack" },
+  { name: "Logistics",             mono: "Lo", pct: 61, tone: "orange", angle: 60,   r: -32, slug: "logistics"  },
   { name: "Big Tech",              mono: "BT", pct: 91, tone: "green",  angle: 90,   r: 16  },
   { name: "Healthcare & Biotech",  mono: "HB", pct: 73, tone: "orange", angle: 120,  r: -11 },
   { name: "Transportation",        mono: "Tr", pct: 58, tone: "orange", angle: 150,  r: 14  },
@@ -231,6 +233,8 @@ function CenterCard() {
 
 /* ── Sector card ────────────────────────────────────────────────── */
 function SectorCard({ sector, index }: { sector: Sector; index: number }) {
+  const [hovered, setHovered] = useState(false);
+  const router = useRouter();
   const p = pos(sector.angle, sector.r);
   const t = TONE[sector.tone];
   const dur   = 4 + ((index * 1.37) % 4);
@@ -238,15 +242,16 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
   const delay = 0.5 + index * 0.12;
   const ky = index % 2 === 0 ? [0, -9, 0] : [0, 9, 0];
   const kx = index % 3 === 0 ? [0, drift, 0] : [0, -drift, 0];
+  const isClickable = !!sector.slug;
 
-  return (
+  const inner = (
     <div
       style={{
         position: "absolute",
         left: p.x,
         top: p.y,
         transform: "translate(-50%,-50%)",
-        zIndex: 20,
+        zIndex: hovered ? 40 : 20,
       }}
     >
       <motion.div
@@ -256,25 +261,32 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
       >
         <motion.div
           style={{ willChange: "transform" }}
-          animate={{ y: ky, x: kx }}
+          animate={hovered ? { y: 0, x: 0, scale: 1.08 } : { y: ky, x: kx, scale: 1 }}
           transition={{
-            y: { duration: dur,       repeat: Infinity, ease: "easeInOut" },
-            x: { duration: dur * 1.4, repeat: Infinity, ease: "easeInOut" },
+            y:     { duration: dur,       repeat: hovered ? 0 : Infinity, ease: "easeInOut" },
+            x:     { duration: dur * 1.4, repeat: hovered ? 0 : Infinity, ease: "easeInOut" },
+            scale: { duration: 0.2, ease: "easeOut" },
           }}
         >
           <div
+            onMouseEnter={() => isClickable && setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onClick={() => sector.slug && router.push(`/challenges?domain=${sector.slug}`)}
             style={{
               width: 112,
               borderRadius: 16,
               padding: "10px 12px",
               background: "rgba(24,25,28,.78)",
-              border: "1px solid rgba(255,255,255,.10)",
+              border: `1px solid ${hovered ? "rgba(224,138,79,.55)" : "rgba(255,255,255,.10)"}`,
               outline: "1px solid rgba(255,255,255,.04)",
               display: "flex",
               flexDirection: "column",
               gap: 8,
-              boxShadow:
-                "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)",
+              cursor: isClickable ? "pointer" : "default",
+              boxShadow: hovered
+                ? "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px 4px rgba(224,138,79,.28)"
+                : "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)",
+              transition: "border-color 0.2s ease, box-shadow 0.2s ease",
             }}
           >
             {/* header row: monogram + metric */}
@@ -324,11 +336,11 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
                   fontSize: 8,
                   letterSpacing: ".15em",
                   textTransform: "uppercase",
-                  color: "#8E8C84",
+                  color: isClickable ? "#8E8C84" : "#5A5854",
                   marginTop: 3,
                 }}
               >
-                DEMAND
+                {isClickable ? "DEMAND" : "COMING SOON"}
               </div>
             </div>
 
@@ -353,6 +365,8 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
       </motion.div>
     </div>
   );
+
+  return inner;
 }
 
 /* ── Root export ────────────────────────────────────────────────── */
