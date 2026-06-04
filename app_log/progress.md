@@ -1,5 +1,12 @@
 # Progress Log
 
+## 2026-06-04 — Landing CTAs gated behind a "try it" challenge
+- Files changed: `app/api/public-run/route.ts` (new), `app/start/page.tsx` (new), `components/shared/CodingSpace.tsx`, `lib/reviews.ts`, `components/landing/HeroSection.tsx`, `components/landing/LandingNav.tsx`, `components/landing/FinalCTASection.tsx`
+- The "Get started" (hero), "Browse challenges" (nav, desktop + mobile), and "Browse challenges →" (final CTA) buttons now route to `/start` instead of `/onboarding` / `/challenges`. `/start` renders the published challenge `apply_promo_code divides by 10 instead of 100` (id `9bc42198-…`) in a new public mode of `CodingSpace`.
+- Added `isPublic` prop to `CodingSpace`: hides the AI-review/reviews UI, makes Reset client-only, swaps the app header to `mode="public"`, points the panel back-link to `/`, and on a passing run shows a success state and `router.push("/onboarding")` after 2.5s.
+- `runCode(challengeId, code, isPublic)` routes to the new `/api/public-run` endpoint, which grades via Piston without a session. Abuse is bounded by an IP-keyed rate limit and by restricting execution to `status='published'` challenges; it writes no `reviews` rows.
+- Note: the footer's small "Browse challenges" text link (LandingFooter) still points to `/challenges` — left as-is since it isn't one of the three named buttons.
+
 ## 2026-06-04 — Feedback modal via profile dropdown
 - Files changed: `components/dashboard/AppHeader.tsx`, `components/dashboard/FeedbackModal.tsx` (new), `app/api/feedback/route.ts` (new), Supabase migration `create_app_feedback`
 - Added "Feedback" item to the profile dropdown. Clicking it closes the menu and slides up a bottom-sheet modal with a 5-star rating and a text field. On submit, POSTs to `/api/feedback` which inserts into `public.app_feedback` (user_id, rating, comment). Shows a thank-you state then auto-closes. Backdrop click also dismisses.

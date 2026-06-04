@@ -5,10 +5,14 @@ import type { RunResponse } from "@/app/api/run/route";
 
 export type { ReviewResponse, RunResponse };
 
-export async function runCode(challengeId: string, code: string): Promise<RunResponse> {
+export async function runCode(
+  challengeId: string,
+  code: string,
+  isPublic = false
+): Promise<RunResponse> {
   let res: Response;
   try {
-    res = await fetch(`/api/run`, {
+    res = await fetch(isPublic ? `/api/public-run` : `/api/run`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ challengeId, code }),

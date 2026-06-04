@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
@@ -51,9 +52,18 @@ interface Props {
   username: string;
   image?: string;
   reviewsUsed: number;
+  // Pre-onboarding "try it" mode: no auth, no AI review, success routes to /onboarding.
+  isPublic?: boolean;
 }
 
-export default function CodingSpace({ challenge, username, image, reviewsUsed: initialUsed }: Props) {
+export default function CodingSpace({
+  challenge,
+  username,
+  image,
+  reviewsUsed: initialUsed,
+  isPublic = false,
+}: Props) {
+  const router = useRouter();
   const [panelOpen, setPanelOpen] = useState(true);
   const [code, setCode] = useState(challenge.brokenCode);
   const [loading, setLoading] = useState<"submit" | "review" | "reset" | null>(null);
@@ -73,6 +83,13 @@ export default function CodingSpace({ challenge, username, image, reviewsUsed: i
     }
   }, [attempts, terminalOpen]);
 
+  // In the public try-it flow, a passing run sends the visitor into onboarding.
+  useEffect(() => {
+    if (!isPublic || !solved) return;
+    const t = setTimeout(() => router.push("/onboarding"), 2500);
+    return () => clearTimeout(t);
+  }, [isPublic, solved, router]);
+
   const extensions = useMemo(
     () => [EditorView.lineWrapping, languageExtension(challenge.language, challenge.fileName)],
     [challenge.language, challenge.fileName]
@@ -82,7 +99,7 @@ export default function CodingSpace({ challenge, username, image, reviewsUsed: i
     if (loading) return;
     setLoading("submit");
     try {
-      const r = await runCode(challenge.id, code);
+      const r = await runCode(challenge.id, code, isPublic);
       setAttempts((prev) => [
         ...prev,
         { allPassed: r.allPassed, testResults: r.testResults, error: r.error, kind: "submit" },
@@ -92,7 +109,7 @@ export default function CodingSpace({ challenge, username, image, reviewsUsed: i
     } finally {
       setLoading(null);
     }
-  }, [challenge.id, code, loading]);
+  }, [challenge.id, code, loading, isPublic]);
 
   const onReview = useCallback(async () => {
     if (remaining <= 0 || loading || !lastSubmitFailed) return;
@@ -113,17 +130,18 @@ export default function CodingSpace({ challenge, username, image, reviewsUsed: i
 
   const onReset = useCallback(async () => {
     setCode(challenge.brokenCode);
+    setAttempts([]);
+    setLastSubmitFailed(false);
+    if (isPublic) return;
     setLoading("reset");
     await resetReviews(challenge.id);
     setReviewsUsed(0);
-    setAttempts([]);
-    setLastSubmitFailed(false);
     setLoading(null);
-  }, [challenge.id, challenge.brokenCode]);
+  }, [challenge.id, challenge.brokenCode, isPublic]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <AppHeader mode="auth" username={username} image={image} />
+      <AppHeader mode={isPublic ? "public" : "auth"} username={username} image={image} />
 
       <div className="flex flex-1 overflow-hidden">
         {/* Left: brief + coaching thread */}
@@ -136,10 +154,10 @@ export default function CodingSpace({ challenge, username, image, reviewsUsed: i
             <>
               <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
                 <Link
-                  href={`/app/challenges/${challenge.id}`}
+                  href={isPublic ? "/" : `/app/challenges/${challenge.id}`}
                   className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  ← back to ticket
+                  {isPublic ? "← home" : "← back to ticket"}
                 </Link>
                 <button
                   onClick={() => setPanelOpen(false)}
@@ -210,40 +228,63 @@ export default function CodingSpace({ challenge, username, image, reviewsUsed: i
               </div>
 
               <div className="border-t border-border p-4">
-                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-                  <span>Reviews: {reviewsUsed} / {MAX_REVIEWS}</span>
-                  <button
-                    type="button"
-                    onClick={onReset}
-                    disabled={!!loading}
-                    className="inline-flex items-center gap-1 transition-colors hover:text-foreground disabled:opacity-50"
-                    title="Reset code and clear attempts"
-                  >
-                    {loading === "reset" ? <Loader2 size={11} className="animate-spin" /> : <RotateCcw size={11} />}
-                    Reset
-                  </button>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={onSubmit}
-                    disabled={!!loading || solved}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 border border-border bg-background px-4 py-2 font-mono text-xs font-semibold text-foreground transition-opacity hover:opacity-80 disabled:opacity-50"
-                  >
-                    {loading === "submit" ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
-                    {solved ? "Solved" : "Submit"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onReview}
-                    disabled={!!loading || !lastSubmitFailed || remaining <= 0}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-                    title={!lastSubmitFailed ? "Submit first to unlock review" : remaining <= 0 ? "No reviews left" : ""}
-                  >
-                    {loading === "review" ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                    {remaining <= 0 ? "No reviews left" : "Review"}
-                  </button>
-                </div>
+                {isPublic && solved ? (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2 font-mono text-xs text-emerald-400">
+                      <Check size={14} />
+                      Nice — you fixed it. Taking you to onboarding…
+                    </div>
+                    <Link
+                      href="/onboarding"
+                      className="inline-flex items-center justify-center gap-1.5 bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground transition-opacity hover:opacity-90"
+                    >
+                      Continue →
+                    </Link>
+                  </div>
+                ) : (
+                  <>
+                    <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+                      {isPublic ? (
+                        <span>Free try — no account needed</span>
+                      ) : (
+                        <span>Reviews: {reviewsUsed} / {MAX_REVIEWS}</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={onReset}
+                        disabled={!!loading}
+                        className="inline-flex items-center gap-1 transition-colors hover:text-foreground disabled:opacity-50"
+                        title="Reset code and clear attempts"
+                      >
+                        {loading === "reset" ? <Loader2 size={11} className="animate-spin" /> : <RotateCcw size={11} />}
+                        Reset
+                      </button>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={onSubmit}
+                        disabled={!!loading || solved}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 border border-border bg-background px-4 py-2 font-mono text-xs font-semibold text-foreground transition-opacity hover:opacity-80 disabled:opacity-50"
+                      >
+                        {loading === "submit" ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
+                        {solved ? "Solved" : "Submit"}
+                      </button>
+                      {!isPublic && (
+                        <button
+                          type="button"
+                          onClick={onReview}
+                          disabled={!!loading || !lastSubmitFailed || remaining <= 0}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                          title={!lastSubmitFailed ? "Submit first to unlock review" : remaining <= 0 ? "No reviews left" : ""}
+                        >
+                          {loading === "review" ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                          {remaining <= 0 ? "No reviews left" : "Review"}
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </>
           ) : (
