@@ -35,7 +35,7 @@ export default function GoogleButton({
   async function handleClick() {
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/app/challenges",
+      callbackURL: "/app/dashboard",
     });
     if (error) {
       console.error("[auth] Google sign-in failed:", error);

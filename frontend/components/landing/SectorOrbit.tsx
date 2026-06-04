@@ -232,17 +232,31 @@ function CenterCard() {
 }
 
 /* ── Sector card ────────────────────────────────────────────────── */
-function SectorCard({ sector, index }: { sector: Sector; index: number }) {
+function SectorCard({
+  sector,
+  index,
+  domainPct,
+  onSectorClick,
+  hasData,
+}: {
+  sector: Sector;
+  index: number;
+  domainPct?: number;
+  onSectorClick?: (slug: string) => void;
+  hasData: boolean;
+}) {
   const [hovered, setHovered] = useState(false);
   const router = useRouter();
   const p = pos(sector.angle, sector.r);
-  const t = TONE[sector.tone];
+  const effectivePct = domainPct !== undefined ? domainPct : sector.pct;
+  const effectiveTone: Tone = domainPct !== undefined ? (domainPct >= 70 ? "green" : "orange") : sector.tone;
+  const t = TONE[effectiveTone];
   const dur   = 4 + ((index * 1.37) % 4);
   const drift = 3 + ((index * 0.9) % 3);
   const delay = 0.5 + index * 0.12;
   const ky = index % 2 === 0 ? [0, -9, 0] : [0, 9, 0];
   const kx = index % 3 === 0 ? [0, drift, 0] : [0, -drift, 0];
-  const isClickable = !!sector.slug;
+  const isClickable = hasData;
 
   const inner = (
     <div
@@ -269,24 +283,30 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
           }}
         >
           <div
-            onMouseEnter={() => isClickable && setHovered(true)}
+            onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            onClick={() => sector.slug && router.push(`/challenges?domain=${sector.slug}`)}
+            onClick={() => {
+              if (!hasData || !sector.slug) return;
+              if (onSectorClick) onSectorClick(sector.slug);
+              else router.push(`/challenges?domain=${sector.slug}`);
+            }}
             style={{
               width: 112,
               borderRadius: 16,
               padding: "10px 12px",
-              background: "rgba(24,25,28,.78)",
-              border: `1px solid ${hovered ? "rgba(224,138,79,.55)" : "rgba(255,255,255,.10)"}`,
+              background: hovered && !hasData ? "rgba(30,31,35,.88)" : "rgba(24,25,28,.78)",
+              border: `1px solid ${hovered ? (hasData ? "rgba(224,138,79,.55)" : "rgba(255,255,255,.28)") : "rgba(255,255,255,.10)"}`,
               outline: "1px solid rgba(255,255,255,.04)",
               display: "flex",
               flexDirection: "column",
               gap: 8,
               cursor: isClickable ? "pointer" : "default",
               boxShadow: hovered
-                ? "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px 4px rgba(224,138,79,.28)"
+                ? hasData
+                  ? "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px 4px rgba(224,138,79,.28)"
+                  : "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 14px 3px rgba(255,255,255,.08)"
                 : "0 10px 26px -12px rgba(0,0,0,.55), 0 26px 56px -30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)",
-              transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+              transition: "border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease",
             }}
           >
             {/* header row: monogram + metric */}
@@ -310,8 +330,8 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
               >
                 {sector.mono}
               </div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 2, color: t.fg, fontWeight: 700 }}>
-                <span style={{ fontSize: 18, letterSpacing: "-.01em" }}>{sector.pct}</span>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 2, color: hasData ? t.fg : "#5A5854", fontWeight: 700 }}>
+                <span style={{ fontSize: 18, letterSpacing: "-.01em" }}>{effectivePct}</span>
                 <span style={{ fontSize: 10.5, fontWeight: 600, opacity: 0.85 }}>%</span>
               </div>
             </div>
@@ -355,9 +375,9 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
             >
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: `${sector.pct}%` }}
+                animate={{ width: `${effectivePct}%` }}
                 transition={{ delay: delay + 0.25, duration: 0.9, ease: "easeOut" }}
-                style={{ height: "100%", borderRadius: 5, background: t.fg, opacity: 0.85 }}
+                style={{ height: "100%", borderRadius: 5, background: hasData ? t.fg : "#3A3835", opacity: 0.85, width: `${effectivePct}%` }}
               />
             </div>
           </div>
@@ -370,7 +390,12 @@ function SectorCard({ sector, index }: { sector: Sector; index: number }) {
 }
 
 /* ── Root export ────────────────────────────────────────────────── */
-export default function SectorOrbit() {
+interface SectorOrbitProps {
+  domainStats?: Record<string, number>;
+  onSectorClick?: (slug: string) => void;
+}
+
+export default function SectorOrbit({ domainStats, onSectorClick }: SectorOrbitProps = {}) {
   const [scale, setScale] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -429,7 +454,14 @@ export default function SectorOrbit() {
           <RadialField />
           <Particles />
           {SECTORS.map((s, i) => (
-            <SectorCard key={s.name} sector={s} index={i} />
+            <SectorCard
+              key={s.name}
+              sector={s}
+              index={i}
+              domainPct={domainStats ? (s.slug ? (domainStats[s.slug] ?? 0) : 0) : undefined}
+              onSectorClick={onSectorClick}
+              hasData={domainStats ? !!(s.slug && s.slug in domainStats) : !!s.slug}
+            />
           ))}
           <CenterCard />
         </div>

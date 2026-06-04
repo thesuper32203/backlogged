@@ -190,6 +190,80 @@ export async function loadBrowseChallenges(opts: {
   return { challenges, type };
 }
 
+/**
+ * Per-domain completion percentage (0–100) for a specific user.
+ * Keys are domain slugs; missing slugs mean 0 challenges in that domain.
+ */
+export async function getUserDomainStats(userId: string): Promise<Record<string, number>> {
+  const db = createAdminClient();
+
+  const [{ data: challenges }, { data: passed }] = await Promise.all([
+    db
+      .from("challenges")
+      .select("id, challenge_domains(domains(slug))")
+      .eq("status", "published"),
+    db
+      .from("reviews")
+      .select("challenge_id")
+      .eq("user_id", userId)
+      .eq("all_passed", true),
+  ]);
+
+  const passedIds = new Set((passed ?? []).map((r) => r.challenge_id));
+
+  const domainTotal = new Map<string, number>();
+  const domainDone = new Map<string, number>();
+
+  for (const c of (challenges ?? []) as Array<{ id: string; challenge_domains?: { domains: { slug: string } | null }[] }>) {
+    const slugs = (c.challenge_domains ?? [])
+      .map((cd) => cd.domains?.slug)
+      .filter((s): s is string => typeof s === "string");
+    for (const slug of slugs) {
+      domainTotal.set(slug, (domainTotal.get(slug) ?? 0) + 1);
+      if (passedIds.has(c.id)) {
+        domainDone.set(slug, (domainDone.get(slug) ?? 0) + 1);
+      }
+    }
+  }
+
+  const stats: Record<string, number> = {};
+  for (const [slug, total] of domainTotal) {
+    stats[slug] = total > 0 ? Math.round(((domainDone.get(slug) ?? 0) / total) * 100) : 0;
+  }
+  return stats;
+}
+
+/** Deterministic daily challenge — changes once per day, consistent across users. */
+export async function getChallengeOfDay(): Promise<ChallengeSummary | null> {
+  const db = createAdminClient();
+
+  const { count } = await db
+    .from("challenges")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "published");
+
+  if (!count || count === 0) return null;
+
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now.getTime() - startOfYear.getTime()) / (1000 * 60 * 60 * 24));
+  const index = dayOfYear % count;
+
+  const [{ data: rows }, stats] = await Promise.all([
+    db
+      .from("challenges")
+      .select(SUMMARY_COLUMNS)
+      .eq("status", "published")
+      .order("id")
+      .range(index, index),
+    completionStats(),
+  ]);
+
+  if (!rows || rows.length === 0) return null;
+  const row = rows[0] as SummaryRow;
+  return mapSummary(row, false, stats.counts.get(row.id) ?? 0, stats.totalAccounts);
+}
+
 /** Challenge ids the given user has passed (empty set when no user). */
 export async function completedIdsForUser(userId: string | undefined): Promise<Set<string>> {
   if (!userId) return new Set();

@@ -20,7 +20,7 @@ export default function GitHubButton({
   async function handleClick() {
     const { error } = await authClient.signIn.social({
       provider: "github",
-      callbackURL: "/app/challenges",
+      callbackURL: "/app/dashboard",
     });
     if (error) {
       console.error("[auth] GitHub sign-in failed:", error);
