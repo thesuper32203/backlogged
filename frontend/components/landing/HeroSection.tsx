@@ -19,10 +19,10 @@ export default function HeroSection() {
               className="mb-6 font-bold tracking-tight text-foreground leading-[0.95] [overflow-wrap:anywhere] min-w-0"
               style={{ fontSize: "clamp(2.5rem, 6.5vw, 5.5rem)" }}
             >
-              Fix real bugs.
+              Drop todo apps.
               <br />
-              Become{" "}
-              <span className="text-orange">formidable.</span>
+              Learn{" "}
+              <span className="text-orange">open source.</span>
             </h1>
 
             <p className="mb-8 max-w-md text-base leading-relaxed text-muted-foreground">
