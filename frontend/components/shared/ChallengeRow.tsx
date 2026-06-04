@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,7 +18,7 @@ const DIFF_STYLE: Record<Difficulty, string> = {
 };
 
 const LANG_LOGO: Record<string, string> = {
-  python: "/language_logo/python.png",
+  python: "/language_logo/python.svg",
 };
 
 const LANG_BADGE: Record<string, { label: string; color: string; bg: string }> = {
@@ -31,13 +30,8 @@ function LanguageIcon({ language }: { language: string }) {
   const logo = LANG_LOGO[language];
   if (logo) {
     return (
-      <Image
-        src={logo}
-        alt={language}
-        width={24}
-        height={24}
-        className="python-logo rounded object-contain"
-      />
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={logo} alt={language} width={24} height={24} className="object-contain" />
     );
   }
   const badge = LANG_BADGE[language] ?? {
