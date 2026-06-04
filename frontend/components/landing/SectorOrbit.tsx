@@ -454,7 +454,7 @@ export default function SectorOrbit({ domainStats, onSectorClick }: SectorOrbitP
               key={s.name}
               sector={s}
               index={i}
-              domainPct={s.slug && domainStats ? domainStats[s.slug] : undefined}
+              domainPct={s.slug && domainStats ? (domainStats[s.slug] ?? 0) : undefined}
               onSectorClick={onSectorClick}
             />
           ))}
