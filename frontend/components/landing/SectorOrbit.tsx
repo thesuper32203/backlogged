@@ -237,11 +237,13 @@ function SectorCard({
   index,
   domainPct,
   onSectorClick,
+  hasData,
 }: {
   sector: Sector;
   index: number;
   domainPct?: number;
   onSectorClick?: (slug: string) => void;
+  hasData: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const router = useRouter();
@@ -254,7 +256,7 @@ function SectorCard({
   const delay = 0.5 + index * 0.12;
   const ky = index % 2 === 0 ? [0, -9, 0] : [0, 9, 0];
   const kx = index % 3 === 0 ? [0, drift, 0] : [0, -drift, 0];
-  const isClickable = !!sector.slug;
+  const isClickable = hasData;
 
   const inner = (
     <div
@@ -284,7 +286,7 @@ function SectorCard({
             onMouseEnter={() => isClickable && setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onClick={() => {
-              if (!sector.slug) return;
+              if (!hasData || !sector.slug) return;
               if (onSectorClick) onSectorClick(sector.slug);
               else router.push(`/challenges?domain=${sector.slug}`);
             }}
@@ -456,6 +458,7 @@ export default function SectorOrbit({ domainStats, onSectorClick }: SectorOrbitP
               index={i}
               domainPct={domainStats ? (s.slug ? (domainStats[s.slug] ?? 0) : 0) : undefined}
               onSectorClick={onSectorClick}
+              hasData={domainStats ? !!(s.slug && s.slug in domainStats) : !!s.slug}
             />
           ))}
           <CenterCard />
