@@ -174,6 +174,7 @@ export default function CodingSpace({
             if (recommendation) router.push(`/app/challenges/${recommendation.id}/code`);
           }}
           onDashboard={() => router.push("/app")}
+          onClose={() => setShowModal(false)}
         />
       )}
       <AppHeader mode={isPublic ? "public" : "auth"} username={username} image={image} />
@@ -481,10 +482,12 @@ function RecommendationModal({
   recommendation,
   onContinue,
   onDashboard,
+  onClose,
 }: {
   recommendation: { id: string; title: string; difficulty: string; domainName: string } | null | undefined;
   onContinue: () => void;
   onDashboard: () => void;
+  onClose: () => void;
 }) {
   const loading = recommendation === undefined;
   const empty = recommendation === null;
@@ -492,13 +495,23 @@ function RecommendationModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="mx-4 w-full max-w-sm border border-border bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-        <div className="border-b border-border px-5 py-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">
-            ✓ Challenge complete
-          </p>
-          <h2 className="mt-1 font-sans text-base font-semibold text-foreground">
-            {empty ? "Sector cleared!" : "Up next in your sector"}
-          </h2>
+        <div className="flex items-start justify-between border-b border-border px-5 py-4">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">
+              ✓ Challenge complete
+            </p>
+            <h2 className="mt-1 font-sans text-base font-semibold text-foreground">
+              {empty ? "Sector cleared!" : "Up next in your sector"}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="ml-4 mt-0.5 text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="Dismiss"
+          >
+            <X size={16} />
+          </button>
         </div>
 
         <div className="px-5 py-4">
