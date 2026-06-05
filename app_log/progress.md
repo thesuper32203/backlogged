@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-05 — Added root README.md for contributor onboarding
+- Files changed: `README.md` (new)
+- Wrote a root README so a new collaborator can understand the app and set it up: overview, tech stack, repo layout, prerequisites, step-by-step local setup (npm install in `frontend/`, copy `.env.example` → `frontend/.env.local`, run `migrations/` + `npx @better-auth/cli migrate`, start Piston via `infra/piston`, `npm run dev` on :3000), full env-var table sourced from `.env.example`, key API routes, DB table overview, and the branch-off-`main` git workflow. Placeholders only — no secrets.
+
 ## 2026-06-04 — Dashboard sector orbit made clickable + separated from landing orbit
 - Files changed: `components/dashboard/SectorOrbit.tsx` (new), `app/app/dashboard/DashboardClient.tsx`
 - The dashboard previously imported the landing `SectorOrbit`, whose `SectorCard` received an `onSectorClick` prop but never attached an `onClick` handler — so dashboard sectors did nothing when clicked. Forked a dashboard-specific copy at `components/dashboard/SectorOrbit.tsx` and wired `onClick` on the card div to call `onSectorClick(sector.slug)` when the sector has challenges (`isClickable`/`hasData`).
