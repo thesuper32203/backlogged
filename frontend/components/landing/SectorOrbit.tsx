@@ -33,7 +33,7 @@ const SECTORS: Sector[] = [
   { name: "Transportation",        mono: "Tr", pct: 58, tone: "orange", angle: 150,  r: 14  },
   { name: "Government & Defense",  mono: "GD", pct: 49, tone: "orange", angle: 180,  r: -26 },
   { name: "Automotive",            mono: "Au", pct: 66, tone: "orange", angle: 210,  r: 17  },
-  { name: "E-commerce & Retail",   mono: "EC", pct: 84, tone: "green",  angle: 240,  r: -20 },
+  { name: "E-comm",   mono: "EC", pct: 84, tone: "green",  angle: 240,  r: -20 },
 ];
 
 const TONE: Record<Tone, { fg: string }> = {

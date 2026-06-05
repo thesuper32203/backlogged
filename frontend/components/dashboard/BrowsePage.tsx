@@ -182,7 +182,7 @@ export default function BrowsePage({
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-border bg-card/40">
-                  {["Title", "Topic", "Discipline", "Languages", "Difficulty"].map((col) => (
+                  {["Title", "Topic", "Sector", "Languages", "Difficulty"].map((col) => (
                     <th
                       key={col}
                       className="px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
@@ -192,7 +192,7 @@ export default function BrowsePage({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-foreground/15">
                 {visible.map((challenge) => (
                   <ChallengeRow
                     key={challenge.id}
