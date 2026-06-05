@@ -76,6 +76,28 @@ export default function CodingSpace({
   const { persona } = challenge;
   const remaining = Math.max(0, MAX_REVIEWS - reviewsUsed);
   const solved = attempts.some((a) => a.allPassed);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [recommendation, setRecommendation] = useState<{
+    id: string;
+    title: string;
+    difficulty: Difficulty;
+    domainName: string;
+  } | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (solved) setShowSuccess(true);
+  }, [solved]);
+
+  useEffect(() => {
+    if (!solved || isPublic) return;
+    fetch(`/api/challenges/recommend?challengeId=${challenge.id}`)
+      .then((r) => r.json())
+      .then((data) => setRecommendation(data ?? null))
+      .catch(() => setRecommendation(null));
+    const t = setTimeout(() => setShowModal(true), 1300);
+    return () => clearTimeout(t);
+  }, [solved, isPublic, challenge.id]);
 
   useEffect(() => {
     if (terminalOpen && terminalBodyRef.current) {
@@ -141,6 +163,16 @@ export default function CodingSpace({
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
+      {showSuccess && <SuccessOverlay />}
+      {showModal && (
+        <RecommendationModal
+          recommendation={recommendation}
+          onContinue={() => {
+            if (recommendation) router.push(`/app/challenges/${recommendation.id}/code`);
+          }}
+          onDashboard={() => router.push("/app")}
+        />
+      )}
       <AppHeader mode={isPublic ? "public" : "auth"} username={username} image={image} />
 
       <div className="flex flex-1 overflow-hidden">
@@ -384,6 +416,98 @@ export default function CodingSpace({
             )}
           </div>
         </main>
+      </div>
+    </div>
+  );
+}
+
+const difficultyDotsFull: Record<string, string> = {
+  easy: "●○○",
+  medium: "●●○",
+  hard: "●●●",
+};
+
+function RecommendationModal({
+  recommendation,
+  onContinue,
+  onDashboard,
+}: {
+  recommendation: { id: string; title: string; difficulty: string; domainName: string } | null | undefined;
+  onContinue: () => void;
+  onDashboard: () => void;
+}) {
+  const loading = recommendation === undefined;
+  const empty = recommendation === null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="mx-4 w-full max-w-sm border border-border bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="border-b border-border px-5 py-4">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">
+            ✓ Challenge complete
+          </p>
+          <h2 className="mt-1 font-sans text-base font-semibold text-foreground">
+            {empty ? "Sector cleared!" : "Up next in your sector"}
+          </h2>
+        </div>
+
+        <div className="px-5 py-4">
+          {loading && (
+            <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <Loader2 size={12} className="animate-spin" />
+              Finding your next challenge…
+            </div>
+          )}
+
+          {empty && (
+            <p className="font-sans text-sm text-muted-foreground">
+              You've finished all available challenges in this sector. Check the dashboard for more.
+            </p>
+          )}
+
+          {recommendation && (
+            <div className="rounded-sm border border-border bg-card p-3">
+              <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+                <span>{difficultyDotsFull[recommendation.difficulty] ?? "●○○"}</span>
+                <span>{recommendation.difficulty}</span>
+                <span>·</span>
+                <span className="text-foreground/60">{recommendation.domainName}</span>
+              </div>
+              <p className="font-sans text-sm font-medium text-foreground leading-snug">
+                {recommendation.title}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-2 border-t border-border px-5 py-4">
+          <button
+            type="button"
+            onClick={onDashboard}
+            className="inline-flex flex-1 items-center justify-center border border-border bg-background px-4 py-2 font-mono text-xs font-semibold text-foreground transition-opacity hover:opacity-80"
+          >
+            Dashboard
+          </button>
+          {recommendation && (
+            <button
+              type="button"
+              onClick={onContinue}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 bg-orange px-4 py-2 font-mono text-xs font-semibold text-orange-foreground transition-opacity hover:opacity-90"
+            >
+              Start challenge <ChevronRight size={12} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SuccessOverlay() {
+  return (
+    <div className="success-glow-overlay pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
+      <div className="success-check-icon flex h-28 w-28 items-center justify-center rounded-full border-2 border-emerald-400/70 bg-emerald-500/15 shadow-[0_0_40px_8px_rgba(52,211,153,0.25)]">
+        <Check size={52} className="text-emerald-400" strokeWidth={2.5} />
       </div>
     </div>
   );

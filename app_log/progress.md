@@ -445,3 +445,12 @@
 ## 2026-06-04 — Dashboard: admin-only draft review link
 - Files changed: frontend/app/app/dashboard/page.tsx
 - Added getAdminUser() check; admins see a "Review draft challenges" link to /admin/challenges?status=draft under the greeting.
+
+## 2026-06-05 — Success animation on challenge completion
+- Files changed: frontend/components/shared/CodingSpace.tsx, frontend/app/globals.css
+- Added full-screen green glow + bouncy checkmark overlay when a challenge is solved. Triggered by showSuccess state set on first solved=true. SuccessOverlay is pointer-events-none so it doesn't block interaction. Animates out over 2.6s via CSS keyframes.
+
+## 2026-06-05 — Post-completion recommendation modal
+- Files changed: frontend/components/shared/CodingSpace.tsx, frontend/app/api/challenges/recommend/route.ts
+- Added /api/challenges/recommend GET route: looks up current challenge domains, finds a random unpassed published challenge in the same sector, returns null if none.
+- CodingSpace fetches recommendation when solved=true (skipped in isPublic mode). Modal appears at 2.7s (after success animation). Shows challenge title/difficulty/domain with Start challenge + Dashboard buttons. While fetch is in flight the modal shows a spinner.
