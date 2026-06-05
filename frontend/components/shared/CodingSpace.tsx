@@ -168,7 +168,7 @@ export default function CodingSpace({
                 </button>
               </div>
 
-              <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5">
+              <div className="themed-scroll flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5">
                 <div>
                   <div className="mb-3 flex items-center gap-2 font-mono text-xs text-muted-foreground">
                     <span title={challenge.difficulty}>{difficultyDots[challenge.difficulty]}</span>
@@ -367,7 +367,7 @@ export default function CodingSpace({
             {terminalOpen && (
               <div
                 ref={terminalBodyRef}
-                className="flex-1 overflow-y-auto p-3 font-mono text-xs"
+                className="themed-scroll flex-1 overflow-y-auto p-3 font-mono text-xs"
               >
                 {attempts.length === 0 && !loading && (
                   <p className="text-muted-foreground">No output yet — hit Submit to run tests.</p>

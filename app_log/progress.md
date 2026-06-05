@@ -1,5 +1,13 @@
 # Progress Log
 
+## 2026-06-05 — Themed scrollbars for code editor + terminal
+- Files changed: `frontend/app/globals.css`, `frontend/components/shared/CodingSpace.tsx`
+- The CodeMirror editor, terminal output panel, and ticket panel used the browser's default scrollbars, which clashed with the dark page chrome. Added custom scrollbar styling (`.cm-scroller` + a reusable `.themed-scroll` class): thin, transparent track, rounded `--border`-colored thumb that turns `--orange` on hover, using `scrollbar-width`/`scrollbar-color` for Firefox and `::-webkit-scrollbar*` for Chromium. Applied `themed-scroll` to the terminal output and ticket panels in `CodingSpace`.
+
+## 2026-06-05 — Shortened all challenge titles (theme-based, LeetCode-style)
+- Files changed: none (Supabase `backlogged` project, `challenges.title` data only)
+- All 61 published challenges had long bug-describing titles (e.g. "merge_configs applies defaults over user settings instead of the reverse"). Renamed each to a short, themed, hint-keeping title (e.g. "Defaults Override User", "Off by a Zero", "Page Zero Wrap") via a single keyed UPDATE. Full bug detail still lives in `description`/`persona_message`, so no information lost. Old→new mapping retained in session for easy revert/tweak.
+
 ## 2026-06-05 — Added root README.md for contributor onboarding
 - Files changed: `README.md` (new)
 - Wrote a root README so a new collaborator can understand the app and set it up: overview, tech stack, repo layout, prerequisites, step-by-step local setup (npm install in `frontend/`, copy `.env.example` → `frontend/.env.local`, run `migrations/` + `npx @better-auth/cli migrate`, start Piston via `infra/piston`, `npm run dev` on :3000), full env-var table sourced from `.env.example`, key API routes, DB table overview, and the branch-off-`main` git workflow. Placeholders only — no secrets.
