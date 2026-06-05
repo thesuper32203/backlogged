@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LEVEL_LABEL, type PersonaLevel } from "@/lib/challenges";
+import PublishAllDraftsButton from "./PublishAllDraftsButton";
 
 interface Props {
   searchParams: Promise<{ status?: string }>;
@@ -29,6 +30,11 @@ export default async function AdminChallengesPage({ searchParams }: Props) {
 
   const { data: rows } = await query;
 
+  const { count: draftCount } = await db
+    .from("challenges")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "draft");
+
   return (
     <div>
       <div className="mb-6 flex items-center gap-2">
@@ -45,6 +51,9 @@ export default async function AdminChallengesPage({ searchParams }: Props) {
             {f}
           </Link>
         ))}
+        <span className="ml-auto">
+          <PublishAllDraftsButton count={draftCount ?? 0} />
+        </span>
       </div>
 
       {!rows || rows.length === 0 ? (

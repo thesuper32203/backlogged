@@ -53,6 +53,15 @@ export async function setChallengeStatus(id: string, status: ChallengeStatus) {
   revalidatePath(`/admin/challenges/${id}`);
 }
 
+export async function publishAllDrafts() {
+  const admin = await getAdminUser();
+  if (!admin) return;
+
+  const db = createAdminClient();
+  await db.from("challenges").update({ status: "published" }).eq("status", "draft");
+  revalidatePath("/admin/challenges");
+}
+
 export async function updateChallenge(
   id: string,
   _prev: ActionState,
