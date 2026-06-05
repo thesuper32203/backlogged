@@ -12,6 +12,8 @@ import {
 export interface RunResponse {
   testResults: { name: string; passed: boolean; got?: string; error?: string }[];
   allPassed: boolean;
+  stdout?: string;
+  stderr?: string;
   error?: string;
 }
 
@@ -76,6 +78,8 @@ export async function POST(req: Request) {
   const payload: RunResponse = {
     testResults: run.results,
     allPassed: run.allPassed,
+    stdout: run.stdout,
+    stderr: run.stderr,
     error: run.error,
   };
   return Response.json(payload);

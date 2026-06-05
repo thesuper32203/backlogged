@@ -29,6 +29,8 @@ export interface TestResult {
   name: string;
   passed: boolean;
   got?: string;
+  expected?: string;
+  args?: string[];
   error?: string;
 }
 

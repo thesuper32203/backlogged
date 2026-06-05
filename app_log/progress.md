@@ -1,5 +1,9 @@
 # Progress Log
 
+## 2026-06-05 — Terminal stdout tab
+- Files changed: `frontend/lib/piston.ts`, `frontend/app/api/run/route.ts`, `frontend/app/api/public-run/route.ts`, `frontend/app/api/reviews/submit/route.ts`, `frontend/components/shared/CodingSpace.tsx`
+- Added a second "Output" tab to the terminal panel so users can see raw stdout from their code. The Piston harness now captures user print/console.log calls (Python via StringIO capture, JS via console.log intercept) and emits them on a `__BL_STDOUT__` sentinel line alongside the existing `__BL_RESULTS__` line. The API routes pass `stdout` through to the client. CodingSpace gains a `terminalTab` state and renders "Tests" (existing attempt list) or "Output" (last run's stdout) depending on which tab is active.
+
 ## 2026-06-05 — Themed scrollbars for code editor + terminal
 - Files changed: `frontend/app/globals.css`, `frontend/components/shared/CodingSpace.tsx`
 - The CodeMirror editor, terminal output panel, and ticket panel used the browser's default scrollbars, which clashed with the dark page chrome. Added custom scrollbar styling (`.cm-scroller` + a reusable `.themed-scroll` class): thin, transparent track, rounded `--border`-colored thumb that turns `--orange` on hover, using `scrollbar-width`/`scrollbar-color` for Firefox and `::-webkit-scrollbar*` for Chromium. Applied `themed-scroll` to the terminal output and ticket panels in `CodingSpace`.

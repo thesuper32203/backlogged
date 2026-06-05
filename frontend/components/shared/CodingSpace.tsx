@@ -43,6 +43,8 @@ interface Attempt {
   allPassed: boolean;
   feedback?: string;
   testResults: TestResult[];
+  stdout?: string;
+  stderr?: string;
   error?: string;
   kind: "submit" | "review";
 }
@@ -71,6 +73,7 @@ export default function CodingSpace({
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [lastSubmitFailed, setLastSubmitFailed] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [terminalTab, setTerminalTab] = useState<"tests" | "output">("tests");
   const terminalBodyRef = useRef<HTMLDivElement>(null);
 
   const { persona } = challenge;
@@ -124,7 +127,7 @@ export default function CodingSpace({
       const r = await runCode(challenge.id, code, isPublic);
       setAttempts((prev) => [
         ...prev,
-        { allPassed: r.allPassed, testResults: r.testResults, error: r.error, kind: "submit" },
+        { allPassed: r.allPassed, testResults: r.testResults, stdout: r.stdout, stderr: r.stderr, error: r.error, kind: "submit" },
       ]);
       setLastSubmitFailed(!r.allPassed);
       setTerminalOpen(true);
@@ -140,7 +143,7 @@ export default function CodingSpace({
       const r = await submitReview(challenge.id, code);
       setAttempts((prev) => [
         ...prev,
-        { allPassed: r.allPassed, feedback: r.feedback, testResults: r.testResults, error: r.error, kind: "review" },
+        { allPassed: r.allPassed, feedback: r.feedback, testResults: r.testResults, stdout: r.stdout, stderr: r.stderr, error: r.error, kind: "review" },
       ]);
       if (typeof r.reviewsUsed === "number" && r.reviewsUsed > 0) setReviewsUsed(r.reviewsUsed);
       setLastSubmitFailed(!r.allPassed);
@@ -361,14 +364,15 @@ export default function CodingSpace({
               terminalOpen ? "h-64" : "h-8"
             }`}
           >
-            <button
-              type="button"
-              onClick={() => setTerminalOpen((o) => !o)}
-              className="flex w-full shrink-0 items-center justify-between px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <span className="flex items-center gap-2">
+            {/* Header row */}
+            <div className="flex shrink-0 items-stretch border-b border-border/50">
+              <button
+                type="button"
+                onClick={() => setTerminalOpen((o) => !o)}
+                className="flex items-center gap-2 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+              >
                 <span className="text-orange">▶</span>
-                Output
+                Terminal
                 {loading && (
                   <span className="flex items-center gap-1 normal-case text-muted-foreground">
                     <Loader2 size={10} className="animate-spin" />
@@ -376,42 +380,88 @@ export default function CodingSpace({
                   </span>
                 )}
                 {!loading && attempts.length > 0 && (
-                  <span
-                    className={
-                      attempts[attempts.length - 1].allPassed
-                        ? "text-emerald-400"
-                        : "text-amber-400"
-                    }
-                  >
-                    ·{" "}
-                    {attempts[attempts.length - 1].allPassed
-                      ? "passed"
-                      : "failed"}
+                  <span className={attempts[attempts.length - 1].allPassed ? "text-emerald-400" : "text-amber-400"}>
+                    · {attempts[attempts.length - 1].allPassed ? "passed" : "failed"}
                   </span>
                 )}
-              </span>
-              <ChevronDown
-                size={12}
-                className={`transition-transform duration-200 ${terminalOpen ? "rotate-180" : ""}`}
-              />
-            </button>
+              </button>
+
+              {terminalOpen && (
+                <div className="ml-2 flex items-stretch gap-0.5">
+                  {(["tests", "output"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setTerminalTab(tab)}
+                      className={`px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest transition-colors ${
+                        terminalTab === tab
+                          ? "border-b-2 border-orange text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setTerminalOpen((o) => !o)}
+                className="ml-auto px-3 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ChevronDown
+                  size={12}
+                  className={`transition-transform duration-200 ${terminalOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+            </div>
 
             {terminalOpen && (
               <div
                 ref={terminalBodyRef}
                 className="themed-scroll flex-1 overflow-y-auto p-3 font-mono text-xs"
               >
-                {attempts.length === 0 && !loading && (
-                  <p className="text-muted-foreground">No output yet — hit Submit to run tests.</p>
+                {terminalTab === "tests" && (
+                  <>
+                    {attempts.length === 0 && !loading && (
+                      <p className="text-muted-foreground">No output yet — hit Submit to run tests.</p>
+                    )}
+                    {attempts.length > 0 && (
+                      <TerminalAttempt
+                        attempt={attempts[attempts.length - 1]}
+                        index={attempts.length}
+                        personaName={persona.name}
+                      />
+                    )}
+                  </>
                 )}
-                {attempts.map((a, i) => (
-                  <TerminalAttempt
-                    key={i}
-                    attempt={a}
-                    index={i + 1}
-                    personaName={persona.name}
-                  />
-                ))}
+
+                {terminalTab === "output" && (
+                  <>
+                    {attempts.length === 0 && !loading && (
+                      <p className="text-muted-foreground">No output yet — hit Submit to run your code.</p>
+                    )}
+                    {attempts.length > 0 && (() => {
+                      const last = attempts[attempts.length - 1];
+                      const hasStderr = !!last.stderr?.trim();
+                      const hasStdout = !!last.stdout?.trim();
+                      if (!hasStderr && !hasStdout) {
+                        return <p className="text-muted-foreground">No output — your code produced no print/log output and no errors.</p>;
+                      }
+                      return (
+                        <>
+                          {hasStderr && (
+                            <pre className="whitespace-pre-wrap text-red-400/90">{last.stderr}</pre>
+                          )}
+                          {hasStdout && (
+                            <pre className={`whitespace-pre-wrap text-foreground/80 ${hasStderr ? "mt-3 border-t border-border/40 pt-3" : ""}`}>{last.stdout}</pre>
+                          )}
+                        </>
+                      );
+                    })()}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -533,44 +583,73 @@ function TerminalAttempt({
   index: number;
   personaName: string;
 }) {
+  const passed = attempt.testResults.filter((t) => t.passed).length;
+  const total = attempt.testResults.length;
+
   return (
-    <div className="mb-4">
-      <div className="mb-1 flex items-center gap-2 text-muted-foreground">
-        <span className="select-none">$</span>
-        <span className="text-foreground/50">
-          {attempt.kind === "review" ? "review" : "run"} #{index}
-        </span>
-        <span
-          className={
-            attempt.allPassed ? "text-emerald-400" : "text-amber-400"
-          }
-        >
-          {attempt.allPassed ? "✓ all tests passed" : "✗ tests failed"}
+    <div className="mb-5">
+      <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+        <span className="select-none text-foreground/30">$</span>
+        <span className="text-foreground/40">{attempt.kind === "review" ? "review" : "run"} #{index}</span>
+        <span className={attempt.allPassed ? "text-emerald-400" : "text-amber-400"}>
+          {attempt.allPassed ? `✓ ${total}/${total} passed` : `✗ ${passed}/${total} passed`}
         </span>
       </div>
 
-      {attempt.testResults.map((t) => (
-        <div
-          key={t.name}
-          className={`ml-4 flex items-start gap-2 leading-relaxed ${
-            t.passed ? "text-emerald-400/80" : "text-red-400/90"
-          }`}
-        >
-          <span className="shrink-0">{t.passed ? "✓" : "✗"}</span>
-          <span>
-            {t.name}
-            {!t.passed && t.error ? ` — ${t.error}` : ""}
-            {!t.passed && !t.error && t.got !== undefined ? ` — got ${t.got}` : ""}
-          </span>
-        </div>
-      ))}
-
       {attempt.error && attempt.testResults.length === 0 && (
-        <div className="ml-4 text-red-400">{attempt.error}</div>
+        <div className="ml-3 rounded border border-red-500/20 bg-red-500/5 px-3 py-2 text-red-400">
+          {attempt.error}
+        </div>
       )}
 
+      <div className="flex flex-col gap-1.5">
+        {attempt.testResults.map((t) => (
+          <div
+            key={t.name}
+            className={`ml-3 rounded border px-3 py-2 ${
+              t.passed
+                ? "border-emerald-500/20 bg-emerald-500/5"
+                : "border-red-500/20 bg-red-500/5"
+            }`}
+          >
+            <div className={`mb-1 flex items-center gap-1.5 font-semibold ${t.passed ? "text-emerald-400" : "text-red-400"}`}>
+              <span>{t.passed ? "✓" : "✗"}</span>
+              <span>{t.name}</span>
+            </div>
+
+            {!t.passed && (
+              <div className="mt-1.5 flex flex-col gap-1 text-[11px]">
+                {t.args && t.args.length > 0 && (
+                  <div className="flex gap-2">
+                    <span className="w-20 shrink-0 text-muted-foreground">Input</span>
+                    <span className="text-foreground/80">{t.args.join(", ")}</span>
+                  </div>
+                )}
+                {t.error ? (
+                  <div className="flex gap-2">
+                    <span className="w-20 shrink-0 text-muted-foreground">Error</span>
+                    <span className="text-red-400/90">{t.error}</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex gap-2">
+                      <span className="w-20 shrink-0 text-muted-foreground">Output</span>
+                      <span className="text-red-400/90">{t.got ?? "—"}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <span className="w-20 shrink-0 text-muted-foreground">Expected</span>
+                      <span className="text-emerald-400/90">{t.expected ?? "—"}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
       {attempt.kind === "review" && attempt.feedback && (
-        <div className="ml-4 mt-2 border-l-2 border-orange/40 pl-3">
+        <div className="ml-3 mt-3 border-l-2 border-orange/40 pl-3">
           <span className="mb-0.5 block text-[10px] uppercase tracking-widest text-orange">
             Coach · {personaName}
           </span>

@@ -8,6 +8,7 @@ import type { TestCase, TestResult } from "@/lib/challenges";
 
 const PISTON = (process.env.PISTON_URL ?? "https://emkc.org/api/v2/piston").replace(/\/$/, "");
 const RESULTS_MARKER = "__BL_RESULTS__";
+const STDOUT_MARKER = "__BL_STDOUT__";
 
 // Wall-clock ceiling on each Piston HTTP call. Piston's own run_timeout caps
 // execution, but a hung/slow instance (DNS, network, /runtimes) could still tie
@@ -86,17 +87,20 @@ for __c in __bl_cases:
         if not callable(__bl_fn):
             raise NameError(${JSON.stringify(entry)} + " is not defined")
         __got = __bl_fn(*__c["args"])
-        __bl_results.append({"name": __c["name"], "passed": bool(__bl_equal(__got, __c["expected"])), "got": repr(__got)})
+        __bl_results.append({"name": __c["name"], "passed": bool(__bl_equal(__got, __c["expected"])), "got": repr(__got), "expected": repr(__c["expected"]), "args": [repr(a) for a in __c["args"]]})
     except Exception as __e:
-        __bl_results.append({"name": __c["name"], "passed": False, "error": str(__e)})
+        __bl_results.append({"name": __c["name"], "passed": False, "error": str(__e), "expected": repr(__c["expected"]), "args": [repr(a) for a in __c["args"]]})
+__bl_captured = __sys.stdout.getvalue()
 __sys.stdout = __bl_real_stdout
+print("${STDOUT_MARKER}" + __json.dumps(__bl_captured))
 print("${RESULTS_MARKER}" + __json.dumps(__bl_results))
 `;
   }
 
   // javascript / typescript (both run under Node on Piston; Buffer is available)
   return `const __bl_real_log = console.log;
-console.log = () => {};
+const __bl_stdout_lines = [];
+console.log = (...args) => __bl_stdout_lines.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '));
 ${userCode}
 console.log = __bl_real_log;
 const __bl_cases = JSON.parse(Buffer.from("${b64}", "base64").toString("utf8"));
@@ -110,11 +114,12 @@ const __bl_results = __bl_cases.map((c) => {
   try {
     if (typeof __bl_fn !== "function") throw new Error(${JSON.stringify(entry)} + " is not defined");
     const got = __bl_fn(...c.args);
-    return { name: c.name, passed: __bl_equal(got, c.expected), got: JSON.stringify(got) ?? String(got) };
+    return { name: c.name, passed: __bl_equal(got, c.expected), got: JSON.stringify(got) ?? String(got), expected: JSON.stringify(c.expected), args: c.args.map(a => JSON.stringify(a)) };
   } catch (e) {
-    return { name: c.name, passed: false, error: String((e && e.message) || e) };
+    return { name: c.name, passed: false, error: String((e && e.message) || e), expected: JSON.stringify(c.expected), args: c.args.map(a => JSON.stringify(a)) };
   }
 });
+console.log("${STDOUT_MARKER}" + JSON.stringify(__bl_stdout_lines.join('\\n')));
 console.log("${RESULTS_MARKER}" + JSON.stringify(__bl_results));
 `;
 }
@@ -123,6 +128,8 @@ export interface RunOutcome {
   results: TestResult[];
   allPassed: boolean;
   raw: string;
+  stdout?: string;
+  stderr?: string;
   error?: string;
 }
 
@@ -182,27 +189,40 @@ export async function runChallenge(opts: {
   const stderr = [body.compile?.stderr, body.run?.stderr].filter(Boolean).join("\n").trim();
 
 
-  const line = stdout.split("\n").find((l) => l.startsWith(RESULTS_MARKER));
-  if (!line) {
+  const lines = stdout.split("\n");
+  const resultsLine = lines.find((l) => l.startsWith(RESULTS_MARKER));
+  const stdoutLine = lines.find((l) => l.startsWith(STDOUT_MARKER));
+
+  let capturedStdout: string | undefined;
+  if (stdoutLine) {
+    try { capturedStdout = JSON.parse(stdoutLine.slice(STDOUT_MARKER.length)) as string; } catch { /* ignore */ }
+  }
+
+  if (!resultsLine) {
     // Harness never printed results — almost always a syntax/compile error in the user code.
+    const raw = stderr || stdout || body.message || "no output";
     return {
       results: [],
       allPassed: false,
-      raw: stderr || stdout || body.message || "no output",
+      raw,
+      stdout: capturedStdout,
+      stderr: raw,
       error: stderr ? "code did not run" : "no test output",
     };
   }
 
   let results: TestResult[];
   try {
-    results = JSON.parse(line.slice(RESULTS_MARKER.length)) as TestResult[];
+    results = JSON.parse(resultsLine.slice(RESULTS_MARKER.length)) as TestResult[];
   } catch {
-    return { results: [], allPassed: false, raw: stdout, error: "could not parse test output" };
+    return { results: [], allPassed: false, raw: stdout, stdout: capturedStdout, stderr, error: "could not parse test output" };
   }
 
   return {
     results,
     allPassed: results.length > 0 && results.every((r) => r.passed),
     raw: stderr,
+    stdout: capturedStdout,
+    stderr: stderr || undefined,
   };
 }

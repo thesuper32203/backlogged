@@ -24,6 +24,8 @@ export interface ReviewResponse {
   feedback: string;
   reviewsUsed: number;
   reviewsRemaining: number;
+  stdout?: string;
+  stderr?: string;
   error?: string;
 }
 
@@ -132,6 +134,8 @@ export async function POST(req: Request) {
     feedback,
     reviewsUsed,
     reviewsRemaining: Math.max(0, MAX_REVIEWS - reviewsUsed),
+    stdout: run.stdout,
+    stderr: run.stderr,
     error: run.error,
   };
   return Response.json(payload);

@@ -66,6 +66,8 @@ export async function POST(req: Request) {
   const payload: RunResponse = {
     testResults: run.results,
     allPassed: run.allPassed,
+    stdout: run.stdout,
+    stderr: run.stderr,
     error: run.error,
   };
   return Response.json(payload);
